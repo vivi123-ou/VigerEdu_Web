@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ManageAboutPage;
+use App\Filament\Resources\Banners\Schemas\BannerForm;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Models\Page;
 use App\Models\Setting;
@@ -115,5 +116,17 @@ class AboutPageAdminTest extends TestCase
 
         Livewire::test(EditPage::class, ['record' => $page->getKey()])
             ->assertRedirect(ManageAboutPage::getUrl());
+    }
+
+    public function test_image_over_upload_limit_is_rejected_with_message(): void
+    {
+        $tooBigKb = BannerForm::maxUploadKb() + 100;
+
+        Livewire::test(ManageAboutPage::class)
+            ->fillForm(['about_hero_image' => UploadedFile::fake()->image('big.jpg')->size($tooBigKb)])
+            ->call('save')
+            ->assertHasFormErrors(['about_hero_image']);
+
+        $this->assertNull(Setting::get('about_hero_image'));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Forms\Components\TranslatableTabs;
+use App\Filament\Resources\Banners\Schemas\BannerForm;
 use App\Models\Setting;
 use App\Support\AboutPage;
 use BackedEnum;
@@ -118,9 +119,10 @@ class ManageAboutPage extends Page
     {
         return $this->shared(FileUpload::make($key))
             ->label($label)
-            ->helperText(fn ($state) => blank($state)
+            ->helperText(fn ($state) => (blank($state)
                 ? 'Đang dùng ảnh mặc định. Tải ảnh lên để thay; xóa ảnh đã tải để quay về ảnh mặc định.'
                 : 'Xóa ảnh để quay về ảnh mặc định.')
+                .' JPG, PNG hoặc WebP, tối đa '.BannerForm::maxUploadLabel().'.')
             ->hintAction(
                 Action::make("view_default_{$key}")
                     ->label('Xem ảnh mặc định')
@@ -129,6 +131,7 @@ class ManageAboutPage extends Page
             )
             ->image()
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+            ->maxSize(BannerForm::maxUploadKb())
             ->imageEditor()
             ->disk('public')
             ->directory('about');
