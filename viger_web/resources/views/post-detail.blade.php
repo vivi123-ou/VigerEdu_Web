@@ -2,6 +2,15 @@
 
 @section('title', $post->title)
 
+{{-- Ảnh đại diện bài viết làm ảnh xem trước khi chia sẻ link --}}
+@section('og_title', $post->title)
+@if ($post->excerpt)
+  @section('og_description', \Illuminate\Support\Str::limit(strip_tags($post->excerpt), 200))
+@endif
+@if ($post->featured_image_url)
+  @section('og_image', url($post->featured_image_url))
+@endif
+
 @push('styles')
   <style>
     /* Layout trang bài viết chi tiết */
