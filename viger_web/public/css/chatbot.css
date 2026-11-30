@@ -133,6 +133,49 @@
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* Phóng to / kéo giãn khung chat */
+.chatbot-window {
+  position: relative;
+  max-width: calc(100vw - 3rem);
+  transition: width 0.2s ease, height 0.2s ease;
+}
+.chatbot-window.is-resizing {
+  transition: none;
+  user-select: none;
+}
+.chatbot-window.is-expanded {
+  width: min(760px, calc(100vw - 3rem));
+  height: calc(100vh - 7rem);
+}
+.chatbot-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.chatbot-icon-shrink,
+.chatbot-window.is-expanded .chatbot-icon-expand {
+  display: none;
+}
+.chatbot-window.is-expanded .chatbot-icon-shrink {
+  display: block;
+}
+.chatbot-resize {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 2px, transparent 2px 5px, rgba(255, 255, 255, 0.55) 5px 7px, transparent 7px);
+  border-top-left-radius: 1rem;
+  opacity: 0.6;
+}
+.chatbot-resize:hover {
+  opacity: 1;
+}
+
 /* Tin nhắn */
 .chatbot-messages {
   flex: 1;
@@ -274,9 +317,15 @@
     padding: 0;
     justify-content: center;
   }
-  .chatbot-window {
-    width: calc(100vw - 2rem);
-    height: calc(100vh - 6.5rem);
+  .chatbot-window,
+  .chatbot-window.is-expanded {
+    width: calc(100vw - 2rem) !important;
+    height: calc(100vh - 6.5rem) !important;
+  }
+  /* Điện thoại: khung đã chiếm gần hết màn hình */
+  .chatbot-resize,
+  .chatbot-expand {
+    display: none;
   }
 }
 

@@ -13,6 +13,9 @@
     aria-labelledby="chatbot-title"
     hidden
   >
+    {{-- Góc kéo giãn (trên-trái, vì khung neo ở góc phải dưới) --}}
+    <div class="chatbot-resize" id="chatbot-resize" title="{{ __('chatbot.resize') }}" aria-hidden="true"></div>
+
     <div class="chatbot-header">
       <div class="chatbot-header-info">
         <span class="chatbot-avatar" aria-hidden="true">
@@ -29,11 +32,21 @@
           <div class="chatbot-status"><span class="chatbot-dot"></span> {{ __('chatbot.status') }}</div>
         </div>
       </div>
+      <div class="chatbot-header-actions">
+      <button type="button" class="chatbot-close chatbot-expand" id="chatbot-expand" aria-label="{{ __('chatbot.expand') }}" title="{{ __('chatbot.expand') }}" aria-pressed="false">
+        <svg class="chatbot-icon-expand" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+        </svg>
+        <svg class="chatbot-icon-shrink" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+        </svg>
+      </button>
       <button type="button" class="chatbot-close" id="chatbot-close" aria-label="{{ __('chatbot.close') }}">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M18 6 6 18M6 6l12 12" />
         </svg>
       </button>
+      </div>
     </div>
 
     <div class="chatbot-messages" id="chatbot-messages" aria-live="polite">

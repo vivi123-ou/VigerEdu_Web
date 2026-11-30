@@ -39,6 +39,72 @@
         if (e.key === 'Escape' && !chatWindow.hidden) closeChat();
     });
 
+    /* Phóng to / thu nhỏ và kéo giãn khung chat */
+    var expandBtn = document.getElementById('chatbot-expand');
+    var resizeHandle = document.getElementById('chatbot-resize');
+
+    function clearCustomSize() {
+        chatWindow.style.width = '';
+        chatWindow.style.height = '';
+    }
+
+    function setExpanded(on) {
+        clearCustomSize();
+        chatWindow.classList.toggle('is-expanded', on);
+        if (expandBtn) {
+            var label = on ? t.collapse : t.expand;
+            expandBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            expandBtn.setAttribute('aria-label', label);
+            expandBtn.title = label;
+        }
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    if (expandBtn) {
+        expandBtn.addEventListener('click', function () {
+            setExpanded(!chatWindow.classList.contains('is-expanded'));
+        });
+    }
+
+    if (resizeHandle) {
+        resizeHandle.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            var rect = chatWindow.getBoundingClientRect();
+            var startX = e.clientX, startY = e.clientY;
+            var startW = rect.width, startH = rect.height;
+            var maxW = window.innerWidth - 48, maxH = window.innerHeight - 112;
+
+            chatWindow.classList.remove('is-expanded');
+            chatWindow.classList.add('is-resizing');
+            resizeHandle.setPointerCapture(e.pointerId);
+
+            function move(ev) {
+                // Khung neo góc phải dưới: kéo sang trái / lên trên thì to ra
+                var w = Math.min(maxW, Math.max(320, startW + (startX - ev.clientX)));
+                var h = Math.min(maxH, Math.max(380, startH + (startY - ev.clientY)));
+                chatWindow.style.width = w + 'px';
+                chatWindow.style.height = h + 'px';
+            }
+            function up() {
+                chatWindow.classList.remove('is-resizing');
+                resizeHandle.removeEventListener('pointermove', move);
+                resizeHandle.removeEventListener('pointerup', up);
+                resizeHandle.removeEventListener('pointercancel', up);
+                if (expandBtn) {
+                    expandBtn.setAttribute('aria-pressed', 'false');
+                    expandBtn.setAttribute('aria-label', t.expand);
+                    expandBtn.title = t.expand;
+                }
+            }
+            resizeHandle.addEventListener('pointermove', move);
+            resizeHandle.addEventListener('pointerup', up);
+            resizeHandle.addEventListener('pointercancel', up);
+        });
+
+        // Nhấp đúp vào góc kéo: về kích thước mặc định
+        resizeHandle.addEventListener('dblclick', function () { setExpanded(false); });
+    }
+
     function addMessage(text, from, allowHtml) {
         var el = document.createElement('div');
         el.className = 'chatbot-msg chatbot-msg-' + from;
