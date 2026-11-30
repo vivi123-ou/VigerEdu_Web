@@ -17,7 +17,7 @@ class EducationPageLocalizationTest extends TestCase
             ->assertSeeInOrder(['<title>', 'Giáo dục tại Đức', 'VIGER.EDU.VN</title>'], false)
             ->assertSee('GIÁO DỤC TẠI ĐỨC')
             ->assertSee('Miễn Phí 100% Học Phí')
-            ->assertSee('Sẵn Sàng Chinh Phục Giảng Đường Đức?')
+            ->assertSee('Khởi đầu hành trình chinh phục tương lai')
             ->assertDontSee('Why Do Students Love Germany?');
     }
 
@@ -30,9 +30,9 @@ class EducationPageLocalizationTest extends TestCase
             ->assertSee('STUDY IN GERMANY')
             ->assertSee('Why Do Students Love Germany?')
             ->assertSee('100% Tuition-Free')
-            ->assertSee('Ready to Conquer a German University?')
+            ->assertSee('Begin your journey toward the future')
             ->assertDontSee('Miễn Phí 100% Học Phí')
-            ->assertDontSee('Sẵn Sàng Chinh Phục Giảng Đường Đức?');
+            ->assertDontSee('Khởi đầu hành trình chinh phục tương lai');
     }
 
     public function test_english_mode_ignores_page_content_that_only_exists_in_vietnamese(): void

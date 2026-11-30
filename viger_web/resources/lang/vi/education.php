@@ -37,9 +37,4 @@ return [
         ],
     ],
 
-    // CTA
-    'cta_pretitle' => '✨ Biến ước mơ thành hiện thực',
-    'cta_title' => 'Sẵn Sàng Chinh Phục Giảng Đường Đức?',
-    'cta_description' => 'Hàng ngàn sinh viên đã thành công. Hãy để VIGER EDU vẽ lộ trình dành riêng cho bạn ngay hôm nay.',
-    'cta_button' => 'Bắt đầu ngay',
 ];

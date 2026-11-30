@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 class ManagePostDetailPage extends Page
@@ -46,7 +47,6 @@ class ManagePostDetailPage extends Page
         'post_detail_show_related' => 'Chi tiết bài viết › Bài liên quan',
         'post_detail_related_' => 'Chi tiết bài viết › Bài liên quan',
         'post_detail_show_cta' => 'Chi tiết bài viết › CTA',
-        'post_detail_cta_' => 'Chi tiết bài viết › CTA',
     ];
 
     /** @var array<string, mixed>|null */
@@ -128,27 +128,13 @@ class ManagePostDetailPage extends Page
                     ])->columns(2),
 
                 Section::make('Hộp kêu gọi tư vấn (sidebar)')
+                    ->description(new HtmlString(
+                        'Nội dung (tiêu đề, mô tả, nút) dùng chung với khối kêu gọi cuối trang, sửa ở <a href="'
+                        .e(ManageCtaSection::getUrl()).'" style="text-decoration: underline; font-weight: 600;">Khối kêu gọi cuối trang</a>.'
+                    ))
                     ->schema([
-                        Toggle::make('post_detail_show_cta')->label('Hiển thị')->live()->columnSpanFull(),
-                        TextInput::make('post_detail_cta_title')
-                            ->label('Tiêu đề')
-                            ->maxLength(255)
-                            ->columnSpanFull()
-                            ->visible(fn (Get $get) => $get('post_detail_show_cta')),
-                        Textarea::make('post_detail_cta_description')
-                            ->label('Mô tả')
-                            ->rows(2)
-                            ->columnSpanFull()
-                            ->visible(fn (Get $get) => $get('post_detail_show_cta')),
-                        TextInput::make('post_detail_cta_button_text')
-                            ->label('Nút: chữ')
-                            ->maxLength(100)
-                            ->visible(fn (Get $get) => $get('post_detail_show_cta')),
-                        TextInput::make('post_detail_cta_button_url')
-                            ->label('Nút: liên kết')
-                            ->maxLength(255)
-                            ->visible(fn (Get $get) => $get('post_detail_show_cta')),
-                    ])->columns(2),
+                        Toggle::make('post_detail_show_cta')->label('Hiển thị'),
+                    ]),
             ]);
     }
 

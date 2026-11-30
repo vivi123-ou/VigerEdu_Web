@@ -14,10 +14,6 @@ return [
     'latest_heading' => 'Bài viết mới nhất về du học tại Đức',
     'read_more' => 'Đọc thêm →',
     'no_results' => 'Không tìm thấy bài viết nào.',
-    'cta_pretitle' => '✨ Bắt đầu hành trình của riêng bạn',
-    'cta_title' => 'Khởi đầu hành trình chinh phục tương lai',
-    'cta_description' => 'Liên hệ với chúng tôi ngay hôm nay để được tư vấn lộ trình học tập và sự nghiệp vững chắc tại nước ngoài.',
-    'cta_button' => 'Bắt đầu ngay',
 
     // Chuyên mục /blog/hieu-ve-duc
     'understand_germany' => [

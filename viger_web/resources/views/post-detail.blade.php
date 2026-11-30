@@ -448,6 +448,7 @@
 @section('content')
   @php
     $detail = \App\Support\PostDetailPage::all();
+    $cta = \App\Support\CtaSection::all();
     $showAuthorBox = \App\Support\PostDetailPage::enabled('post_detail_show_author_box');
     $showRelated = \App\Support\PostDetailPage::enabled('post_detail_show_related');
     $showCta = \App\Support\PostDetailPage::enabled('post_detail_show_cta');
@@ -588,13 +589,16 @@
             </div>
           @endif
 
-          <!-- Box CTA Tư vấn -->
+          <!-- Box CTA Tư vấn: nội dung dùng chung với khối kêu gọi cuối trang (Admin > Khối kêu gọi cuối trang) -->
           @if ($showCta)
             <div class="sidebar-cta animate-hidden delay-200">
-              <h3>{{ $detail['post_detail_cta_title'] }}</h3>
-              <p>{{ $detail['post_detail_cta_description'] }}</p>
-              <a href="{{ localized_url($detail['post_detail_cta_button_url']) }}" class="btn-cta">{{ $detail['post_detail_cta_button_text'] }}</a>
+              <h3>{{ $cta['cta_title'] }}</h3>
+              <p>{{ $cta['cta_description'] }}</p>
+              <a href="{{ localized_url($cta['cta_button_url'] ?: '/lien-he') }}" class="btn-cta">{{ $cta['cta_button_text'] }}</a>
             </div>
+
+            <!-- Banner Holland (quản trị ở Admin > Khối kêu gọi cuối trang); tắt hộp tư vấn => tắt luôn banner -->
+            @include('partials.cta-banner', ['bannerClass' => 'cta-banner-wrap--sidebar'])
           @endif
         </aside>
       </div>

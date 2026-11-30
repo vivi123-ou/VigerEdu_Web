@@ -81,12 +81,6 @@ class HomePage extends SiteContent
             ],
         ],
 
-        // 6. CTA cuối trang
-        'home_cta_pretitle' => '✨ Bắt đầu hành trình của riêng bạn',
-        'home_cta_title' => 'Khởi đầu hành trình chinh phục tương lai',
-        'home_cta_description' => 'Liên hệ với chúng tôi ngay hôm nay để được tư vấn lộ trình học tập và sự nghiệp vững chắc tại nước ngoài.',
-        'home_cta_button_text' => 'Bắt đầu ngay',
-        'home_cta_button_url' => '/lien-he',
     ];
 
     /** Trường cần dịch trong mỗi mục của các danh sách (số liệu, ảnh, tên học viên dùng chung). */
@@ -137,11 +131,6 @@ class HomePage extends SiteContent
                 ['content' => 'I never thought studying abroad could be this easy! VIGER EDU made every procedure fast and stress-free.'],
             ],
 
-            // 6. CTA cuối trang
-            'home_cta_pretitle' => '✨ Start your own journey',
-            'home_cta_title' => 'Begin your journey to a brighter future',
-            'home_cta_description' => 'Contact us today for guidance on a solid study and career path abroad.',
-            'home_cta_button_text' => 'Get started',
         ],
     ];
 

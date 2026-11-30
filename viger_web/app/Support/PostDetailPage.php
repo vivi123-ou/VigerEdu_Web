@@ -25,12 +25,8 @@ class PostDetailPage extends SiteContent
         'post_detail_related_count' => '5',
         'post_detail_related_placeholder' => null, // ảnh khi bài viết không có ảnh đại diện
 
-        // Hộp kêu gọi tư vấn ở sidebar
+        // Hộp kêu gọi tư vấn ở sidebar (nội dung dùng chung: CtaSection)
         'post_detail_show_cta' => '1',
-        'post_detail_cta_title' => 'Cần Tư Vấn Du Học Đức?',
-        'post_detail_cta_description' => 'Nhận lộ trình du học cá nhân hóa hoàn toàn miễn phí từ các chuyên gia giáo dục Đức tại VIGER EDU.',
-        'post_detail_cta_button_text' => 'Đăng ký tư vấn ngay',
-        'post_detail_cta_button_url' => '/lien-he',
     ];
 
     public const TOGGLE_KEYS = ['post_detail_show_author_box', 'post_detail_show_related', 'post_detail_show_cta'];

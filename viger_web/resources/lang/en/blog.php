@@ -14,10 +14,6 @@ return [
     'latest_heading' => 'Latest articles about studying in Germany',
     'read_more' => 'Read more →',
     'no_results' => 'No articles found.',
-    'cta_pretitle' => '✨ Start your own journey',
-    'cta_title' => 'Begin your journey toward the future',
-    'cta_description' => 'Contact us today for guidance on a solid study and career pathway abroad.',
-    'cta_button' => 'Get started',
 
     // Chuyên mục /blog/hieu-ve-duc
     'understand_germany' => [

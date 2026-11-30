@@ -49,13 +49,6 @@ class AboutPage extends SiteContent
         'about_history_heading' => 'Di Sản Kiến Tạo Tương Lai Qua Đường Giáo Dục',
         'about_history_description' => "Kể từ khi thành lập, VIGER EDU luôn cống hiến hết mình để định hướng cho học viên Việt Nam đạt được những thành tựu học thuật xuất sắc và các cơ hội nghề nghiệp quốc tế giá trị.\n\nVới nhiều năm kinh nghiệm, chúng tôi đã khẳng định uy tín vững chắc trong việc đồng hành cùng học viên suốt chặng đường, mang lại vô số kết quả nhập học thành công tại Đức và Châu Âu.",
         'about_history_image' => null,
-
-        // Kêu gọi hành động cuối trang
-        'about_cta_pretitle' => '✨ Bắt đầu hành trình của riêng bạn',
-        'about_cta_title' => 'Khởi đầu hành trình chinh phục tương lai',
-        'about_cta_description' => 'Liên hệ với chúng tôi ngay hôm nay để được tư vấn lộ trình học tập và sự nghiệp vững chắc tại nước ngoài.',
-        'about_cta_button_text' => 'Bắt đầu ngay',
-        'about_cta_button_url' => '/lien-he',
     ];
 
     public const JSON_KEYS = ['about_values_items'];
@@ -105,12 +98,6 @@ class AboutPage extends SiteContent
             'about_history_label' => 'OUR JOURNEY',
             'about_history_heading' => 'A Legacy Shaping the Future Through Education',
             'about_history_description' => "Since its founding, VIGER EDU has been dedicated to guiding Vietnamese students toward outstanding academic achievements and valuable international career opportunities.\n\nWith years of experience, we have built a solid reputation for supporting students every step of the way, achieving countless successful admissions in Germany and across Europe.",
-
-            // Kêu gọi hành động cuối trang
-            'about_cta_pretitle' => '✨ Start your own journey',
-            'about_cta_title' => 'Begin your journey toward the future',
-            'about_cta_description' => 'Contact us today for guidance on a solid study and career pathway abroad.',
-            'about_cta_button_text' => 'Get started',
         ],
     ];
 

@@ -58,7 +58,6 @@ class ManageHomePage extends Page
         'home_about_' => 'Trang chủ › Về chúng tôi',
         'home_process_' => 'Trang chủ › Quy trình',
         'home_testimonial' => 'Trang chủ › Cảm nhận',
-        'home_cta_' => 'Trang chủ › CTA',
     ];
 
     /** @var array<string, mixed>|null */
@@ -147,9 +146,6 @@ class ManageHomePage extends Page
                         Tab::make('Cảm nhận học viên')
                             ->icon(Heroicon::OutlinedChatBubbleLeftRight)
                             ->schema($this->testimonialsSchema()),
-                        Tab::make('Kêu gọi cuối trang')
-                            ->icon(Heroicon::OutlinedMegaphone)
-                            ->schema($this->ctaSchema()),
                     ]),
             ]);
     }
@@ -308,20 +304,6 @@ class ManageHomePage extends Page
                         ->addActionLabel('Thêm cảm nhận')
                         ->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
                 ]),
-        ];
-    }
-
-    private function ctaSchema(): array
-    {
-        return [
-            Section::make('Khối kêu gọi hành động cuối trang')
-                ->schema([
-                    TextInput::make('home_cta_pretitle')->label('Nhãn nhỏ')->maxLength(100),
-                    TextInput::make('home_cta_title')->label('Tiêu đề')->maxLength(255),
-                    Textarea::make('home_cta_description')->label('Mô tả')->rows(2)->columnSpanFull(),
-                    TextInput::make('home_cta_button_text')->label('Nút: chữ')->maxLength(100),
-                    $this->shared(TextInput::make('home_cta_button_url'))->label('Nút: liên kết')->maxLength(255),
-                ])->columns(2),
         ];
     }
 

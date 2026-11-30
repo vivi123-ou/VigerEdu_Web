@@ -37,9 +37,4 @@ return [
         ],
     ],
 
-    // CTA
-    'cta_pretitle' => '✨ Turn your dream into reality',
-    'cta_title' => 'Ready to Conquer a German University?',
-    'cta_description' => 'Thousands of students have already succeeded. Let VIGER EDU map out a pathway just for you today.',
-    'cta_button' => 'Get started',
 ];

@@ -184,16 +184,7 @@
     </section>
 
     <!-- ĐĂNG KÝ TƯ VẤN (CTA SECTION) -->
-    <section class="cta-section animate-hidden">
-      <div class="page-container">
-        <div class="section-pretitle" style="justify-content: center;">
-          <span>{{ $content['consult_process_cta_pretitle'] }}</span>
-        </div>
-        <h2 class="cta-title">{{ $content['consult_process_cta_title'] }}</h2>
-        <p class="cta-desc">{{ $content['consult_process_cta_description'] }}</p>
-        <a class="cta-pill" href="{{ localized_url($content['consult_process_cta_button_url']) }}">{{ $content['consult_process_cta_button_text'] }}</a>
-      </div>
-    </section>
+    @include('partials.cta-section')
   </main>
 @endsection
 

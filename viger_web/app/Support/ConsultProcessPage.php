@@ -52,13 +52,6 @@ class ConsultProcessPage extends SiteContent
                 'icon' => 'users',
             ],
         ],
-
-        // Kêu gọi hành động cuối trang
-        'consult_process_cta_pretitle' => '✨ Bắt đầu hành trình của riêng bạn',
-        'consult_process_cta_title' => 'Khởi đầu hành trình chinh phục tương lai',
-        'consult_process_cta_description' => 'Liên hệ với chúng tôi ngay hôm nay để được tư vấn lộ trình học tập và sự nghiệp vững chắc tại nước ngoài.',
-        'consult_process_cta_button_text' => 'Bắt đầu ngay',
-        'consult_process_cta_button_url' => '/lien-he',
     ];
 
     public const JSON_KEYS = ['consult_process_steps', 'consult_process_services'];
@@ -110,12 +103,6 @@ class ConsultProcessPage extends SiteContent
                     'body' => 'Finding accommodation, airport pickup, guidance on residence registration (Anmeldung) and university enrollment.',
                 ],
             ],
-
-            // Kêu gọi hành động cuối trang
-            'consult_process_cta_pretitle' => '✨ Start your own journey',
-            'consult_process_cta_title' => 'Begin your journey toward the future',
-            'consult_process_cta_description' => 'Contact us today for guidance on a solid study and career pathway abroad.',
-            'consult_process_cta_button_text' => 'Get started',
         ],
     ];
 

@@ -534,18 +534,7 @@
       @endif
     </section>
 
-    <section class="cta-section animate-hidden">
-      <div class="page-container">
-        <div class="section-pretitle" style="justify-content: center">
-          <span>{{ __('blog.cta_pretitle') }}</span>
-        </div>
-        <h2 class="cta-title">{{ __('blog.cta_title') }}</h2>
-        <p class="cta-desc">
-          {{ __('blog.cta_description') }}
-        </p>
-        <a class="cta-pill" href="{{ localized_url('/lien-he') }}">{{ __('blog.cta_button') }}</a>
-      </div>
-    </section>
+    @include('partials.cta-section')
   </main>
 @endsection
 

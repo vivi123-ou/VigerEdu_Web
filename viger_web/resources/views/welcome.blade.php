@@ -387,16 +387,7 @@ html.fx-text .fx-cursor-ring {
     </section>
 
     <!-- 6. CTA SECTION -->
-    <section class="cta-section animate-hidden">
-      <div class="page-container">
-        <div class="section-pretitle" style="justify-content: center">
-          <span>{{ $h['home_cta_pretitle'] }}</span>
-        </div>
-        <h2 class="cta-title">{{ $h['home_cta_title'] }}</h2>
-        <p class="cta-desc">{{ $h['home_cta_description'] }}</p>
-        <a class="cta-pill" href="{{ localized_url($h['home_cta_button_url']) }}">{{ $h['home_cta_button_text'] }}</a>
-      </div>
-    </section>
+    @include('partials.cta-section')
   </main>
   </div>{{-- /.mouse-glow --}}
 

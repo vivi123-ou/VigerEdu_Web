@@ -6,6 +6,7 @@ use App\Enums\PostStatus;
 use App\Filament\Pages\ManagePostDetailPage;
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\Setting;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,7 +49,7 @@ class PostDetailPageTest extends TestCase
             ->assertOk()
             ->assertSee('VIGER.EDU.VN')
             ->assertSee('Bài Viết Liên Quan')
-            ->assertSee('Cần Tư Vấn Du Học Đức?')
+            ->assertSee('Khởi đầu hành trình chinh phục tương lai')
             ->assertSee('Bài lien-quan');
     }
 
@@ -65,8 +66,6 @@ class PostDetailPageTest extends TestCase
                 'post_detail_author_name' => 'Ban biên tập',
                 'post_detail_related_title' => 'Đọc thêm',
                 'post_detail_related_count' => 2,
-                'post_detail_cta_title' => 'Gọi ngay cho chúng tôi',
-                'post_detail_cta_button_url' => '/tu-van',
             ])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -75,8 +74,8 @@ class PostDetailPageTest extends TestCase
             ->assertOk()
             ->assertSee('Ban biên tập')
             ->assertSee('Đọc thêm')
-            ->assertSee('Gọi ngay cho chúng tôi')
-            ->assertSee('href="'.url('/tu-van').'"', false)
+            ->assertSee('Khởi đầu hành trình chinh phục tương lai')
+            ->assertSee('href="'.url('/lien-he').'"', false)
             ->getContent();
 
         $this->assertSame(2, substr_count($html, 'class="related-post-item"'));
@@ -87,9 +86,9 @@ class PostDetailPageTest extends TestCase
         $this->makePost('chinh');
         $this->makePost('lien-quan');
 
+        Setting::set('cta_title', 'Tiêu đề giữ lại', 'cta');
+
         Livewire::test(ManagePostDetailPage::class)
-            ->fillForm(['post_detail_cta_title' => 'Tiêu đề giữ lại'])
-            ->call('save')
             ->fillForm([
                 'post_detail_show_author_box' => false,
                 'post_detail_show_related' => false,
@@ -102,7 +101,8 @@ class PostDetailPageTest extends TestCase
             ->assertOk()
             ->assertDontSee('class="author-box"', false)
             ->assertDontSee('class="related-post-item"', false)
-            ->assertDontSee('Tiêu đề giữ lại');
+            ->assertDontSee('Tiêu đề giữ lại')
+            ->assertDontSee('cta-banner-wrap--sidebar', false);
 
         // Bật lại: nội dung cũ vẫn còn
         Livewire::test(ManagePostDetailPage::class)
@@ -110,5 +110,15 @@ class PostDetailPageTest extends TestCase
             ->call('save');
 
         $this->get('/bai-viet/chinh')->assertSee('Tiêu đề giữ lại');
+    }
+
+    public function test_sidebar_shows_holland_banner(): void
+    {
+        $this->makePost('chinh');
+
+        $this->get('/bai-viet/chinh')
+            ->assertOk()
+            ->assertSee('cta-banner-wrap--sidebar', false)
+            ->assertSee('href="'.config('crm.holland_url').'"', false);
     }
 }

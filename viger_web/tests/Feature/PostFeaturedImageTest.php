@@ -38,7 +38,7 @@ class PostFeaturedImageTest extends TestCase
 
         Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
             ->fillForm([
-                'featured_image' => [UploadedFile::fake()->image('new.jpg', 1200, 800)],
+                'featured_image' => [UploadedFile::fake()->image('new.jpg', 300, 200)],
                 'featured_image_fit' => 'contain',
             ])
             ->call('save')

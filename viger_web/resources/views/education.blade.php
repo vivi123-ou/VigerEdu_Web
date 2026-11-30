@@ -141,16 +141,7 @@
     </section>
 
     <!-- CTA SECTION -->
-    <section class="cta-section animate-hidden">
-      <div class="page-container">
-        <div class="section-pretitle" style="justify-content: center">
-          <span>{{ __('education.cta_pretitle') }}</span>
-        </div>
-        <h2 class="cta-title">{{ __('education.cta_title') }}</h2>
-        <p class="cta-desc">{{ __('education.cta_description') }}</p>
-        <a class="cta-pill" href="{{ localized_url('/lien-he') }}">{{ __('education.cta_button') }}</a>
-      </div>
-    </section>
+    @include('partials.cta-section')
   </main>
 @endsection
 
