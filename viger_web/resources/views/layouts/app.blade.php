@@ -24,7 +24,7 @@
     @php
       $ogTitle = trim($__env->yieldContent('og_title')) ?: (trim($__env->yieldContent('title')) ? trim($__env->yieldContent('title')) . ' - VIGER.EDU.VN' : 'VIGER.EDU.VN');
       $ogDescription = trim($__env->yieldContent('og_description')) ?: 'VIGER.EDU.VN — From Vietnam to Europe. Expert German education consultancy for Vietnamese students seeking world-class academic opportunities in Germany.';
-      $ogImageSrc = trim($__env->yieldContent('og_image')) ?: asset('img/trangchu.png');
+      $ogImageSrc = trim($__env->yieldContent('og_image')) ?: asset('img/logo.png');
     @endphp
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VIGER.EDU.VN" />
