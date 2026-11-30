@@ -8,7 +8,7 @@ return [
     'collapse' => 'Shrink chat',
     'resize' => 'Drag to resize',
     'greeting' => 'Hello! 👋 I am VIGER\'s AI assistant. How can I help you with studying in Germany?',
-    'chips' => ['Cost of studying in Germany', 'Admission requirements', 'Consulting process'],
+    'chips' => ['Tuition fees in Germany', 'Visa application documents', 'Study programs'],
     'placeholder' => 'Type your question...',
     'input_label' => 'Type your question',
     'send' => 'Send',

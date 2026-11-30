@@ -14,7 +14,7 @@ class ChatbotLocalizationTest extends TestCase
         $this->get('/lien-he')
             ->assertOk()
             ->assertSee('Trợ lý VIGER AI')
-            ->assertSee('Chi phí du học Đức')
+            ->assertSee('Hồ sơ visa du học')
             ->assertSee('placeholder="Nhập câu hỏi của bạn..."', false)
             ->assertDontSee('VIGER AI Assistant');
     }
@@ -25,10 +25,10 @@ class ChatbotLocalizationTest extends TestCase
             ->assertOk()
             ->assertSee('VIGER AI Assistant')
             ->assertSee('Online')
-            ->assertSee('Cost of studying in Germany')
+            ->assertSee('Visa application documents')
             ->assertSee('placeholder="Type your question..."', false)
             ->assertDontSee('Trợ lý VIGER AI')
-            ->assertDontSee('Chi phí du học Đức');
+            ->assertDontSee('Hồ sơ visa du học');
 
         // Câu trả lời tự động (truyền sang JS) cũng là tiếng Anh
         preg_match("/data-i18n='([^']*)'/", $response->getContent(), $m);

@@ -8,7 +8,7 @@ return [
     'collapse' => 'Thu nhỏ khung chat',
     'resize' => 'Kéo để đổi kích thước',
     'greeting' => 'Xin chào! 👋 Mình là trợ lý AI của VIGER. Bạn cần tư vấn gì về du học Đức?',
-    'chips' => ['Chi phí du học Đức', 'Điều kiện du học', 'Quy trình tư vấn'],
+    'chips' => ['Học phí ở Đức', 'Trường ở Berlin', 'Hồ sơ visa du học'],
     'placeholder' => 'Nhập câu hỏi của bạn...',
     'input_label' => 'Nhập câu hỏi',
     'send' => 'Gửi',
