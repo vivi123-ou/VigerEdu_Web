@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Tables;
 
+use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Models\Page;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -25,7 +26,9 @@ class PagesTable
                 TextColumn::make('title')
                     ->label('Tiêu đề trang')
                     ->searchable()
-                    ->description(fn (Page $record) => $record->subtitle),
+                    ->description(fn (Page $record) => isset(EditPage::DEDICATED_ADMIN_PAGES[$record->slug])
+                        ? 'Có trang quản trị riêng (sửa được hình ảnh) – bấm Sửa để mở.'
+                        : $record->subtitle),
                 TextColumn::make('slug')
                     ->label('Đường dẫn (URL)')
                     ->badge()

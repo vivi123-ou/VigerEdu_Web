@@ -317,15 +317,22 @@
     padding: 0;
     justify-content: center;
   }
-  .chatbot-window,
-  .chatbot-window.is-expanded {
-    width: calc(100vw - 2rem) !important;
-    height: calc(100vh - 6.5rem) !important;
+  /* Điện thoại: mặc định gọn hơn để còn chỗ kéo giãn; phóng to = gần full màn hình */
+  .chatbot-window {
+    width: calc(100vw - 2rem);
+    max-width: calc(100vw - 2rem);
+    height: min(520px, calc(100dvh - 6.5rem));
+    max-height: calc(100dvh - 6.5rem);
   }
-  /* Điện thoại: khung đã chiếm gần hết màn hình */
-  .chatbot-resize,
-  .chatbot-expand {
-    display: none;
+  .chatbot-window.is-expanded {
+    width: calc(100vw - 2rem);
+    height: calc(100dvh - 6.5rem);
+  }
+  /* Góc kéo to hơn cho dễ chạm bằng ngón tay */
+  .chatbot-resize {
+    width: 28px;
+    height: 28px;
+    opacity: 0.85;
   }
 }
 

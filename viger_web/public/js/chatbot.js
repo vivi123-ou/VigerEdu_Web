@@ -72,7 +72,11 @@
             var rect = chatWindow.getBoundingClientRect();
             var startX = e.clientX, startY = e.clientY;
             var startW = rect.width, startH = rect.height;
-            var maxW = window.innerWidth - 48, maxH = window.innerHeight - 112;
+            // Chừa lề theo vị trí thật của khung (điện thoại lề nhỏ hơn máy tính)
+            var gap = window.innerWidth - rect.right;
+            var maxW = window.innerWidth - gap * 2;
+            var maxH = rect.bottom - 16;
+            var minW = Math.min(320, maxW), minH = Math.min(380, maxH);
 
             chatWindow.classList.remove('is-expanded');
             chatWindow.classList.add('is-resizing');
@@ -80,8 +84,8 @@
 
             function move(ev) {
                 // Khung neo góc phải dưới: kéo sang trái / lên trên thì to ra
-                var w = Math.min(maxW, Math.max(320, startW + (startX - ev.clientX)));
-                var h = Math.min(maxH, Math.max(380, startH + (startY - ev.clientY)));
+                var w = Math.min(maxW, Math.max(minW, startW + (startX - ev.clientX)));
+                var h = Math.min(maxH, Math.max(minH, startH + (startY - ev.clientY)));
                 chatWindow.style.width = w + 'px';
                 chatWindow.style.height = h + 'px';
             }
