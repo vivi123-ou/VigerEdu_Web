@@ -37,7 +37,7 @@ class ConsultPages extends CategoryHeroPages
         'consult_master_page_title' => 'Tư vấn Du học Thạc sĩ',
         'consult_master_pretitle' => 'Tư vấn Du học',
         'consult_master_heading' => 'DU HỌC THẠC SĨ',
-        'consult_master_description' => 'Tổng hợp các bài viết thuộc chuyên mục Du học Tiến sĩ.',
+        'consult_master_description' => 'Tổng hợp các bài viết thuộc chuyên mục Du học Thạc sĩ.',
         'consult_master_image' => null,
     ];
 
