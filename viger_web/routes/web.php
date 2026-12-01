@@ -10,7 +10,7 @@ use App\Support\LocalizedUrl;
 use Illuminate\Support\Facades\Route;
 
 // CRM (TẠM THỜI chạy trong viger_web cho đến khi viger_crm thành app riêng) — phải nạp TRƯỚC route web chính
-require __DIR__.'/crm.php';
+require __DIR__ . '/crm.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -22,7 +22,7 @@ require __DIR__.'/crm.php';
 */
 foreach (config('app.supported_locales') as $locale) {
     $isPrimary = $locale === LocalizedUrl::primaryLocale();
-    $path = fn (string $vietnamesePath) => LocalizedUrl::path($vietnamesePath, $locale);
+    $path = fn(string $vietnamesePath) => LocalizedUrl::path($vietnamesePath, $locale);
 
     Route::middleware("locale:{$locale}")
         ->prefix(LocalizedUrl::prefix($locale))
@@ -55,7 +55,7 @@ foreach (config('app.supported_locales') as $locale) {
                 '/giao-duc-tai-duc/chi-phi-va-co-hoi' => ['chi-phi-va-co-hoi', 'education.costs-opportunities'],
                 '/giao-duc-tai-duc/co-hoi-nghe-nghiep' => ['co-hoi-nghe-nghiep', 'education.career-opportunities'],
                 '/tu-van/du-hoc-dai-hoc' => ['du-hoc-dai-hoc', 'consult.consult-bachelor'],        // CHƯA có view
-                '/tu-van/du-hoc-cao-hoc' => ['du-hoc-cao-hoc', 'consult.consult-master'],          // CHƯA có view
+                '/tu-van/du-hoc-thac-si' => ['du-hoc-thac-si', 'consult.consult-master'],          // CHƯA có view
                 '/chuong-trinh-hoc' => ['chuong-trinh-hoc', 'programs'],
                 '/blog/hieu-ve-duc' => ['hieu-ve-duc', 'blog.understand-germany'],         // CHƯA có view
                 '/blog/cuoc-song-o-duc' => ['cuoc-song-o-duc', 'blog.life-in-germany'],            // CHƯA có view
@@ -73,7 +73,7 @@ foreach (config('app.supported_locales') as $locale) {
             | Phải đặt SAU các route cố định ở trên để không đè lên chúng.
             */
             foreach (Category::GROUP_PREFIXES as $group => $prefix) {
-                Route::get($path($prefix).'/{slug}', [BlogController::class, 'groupCategory'])
+                Route::get($path($prefix) . '/{slug}', [BlogController::class, 'groupCategory'])
                     ->defaults('group', $group)
                     ->where('slug', '[a-z0-9-]+');
             }
@@ -82,12 +82,12 @@ foreach (config('app.supported_locales') as $locale) {
             | Blog
             */
             Route::get($path('/blog'), [BlogController::class, 'index']);
-            Route::get($path('/bai-viet').'/{slug}', [BlogController::class, 'show']);
+            Route::get($path('/bai-viet') . '/{slug}', [BlogController::class, 'show']);
 
             /*
             | Trang tĩnh động (quản trị từ Filament)
             */
-            Route::get($path('/trang').'/{slug}', function (string $slug) {
+            Route::get($path('/trang') . '/{slug}', function (string $slug) {
                 $page = Page::published()->where('slug', $slug)->firstOrFail();
 
                 return view('page', compact('page'));
