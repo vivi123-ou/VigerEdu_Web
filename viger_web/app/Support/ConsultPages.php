@@ -34,10 +34,10 @@ class ConsultPages extends CategoryHeroPages
         'consult_bachelor_image' => null, // null => ảnh mặc định trong PAGES
 
         // Du học Cao học
-        'consult_master_page_title' => 'Tư vấn Du học Cao học',
-        'consult_master_pretitle' => 'Bậc Thạc Sĩ & Tiến Sĩ',
-        'consult_master_heading' => 'DU HỌC CAO HỌC TẠI ĐỨC',
-        'consult_master_description' => 'Chương trình đào tạo Thạc sĩ và Tiến sĩ quốc tế bằng tiếng Đức và tiếng Anh, cơ hội học bổng và tham gia các viện nghiên cứu lớn của châu Âu.',
+        'consult_master_page_title' => 'Tư vấn Du học Thạc sĩ',
+        'consult_master_pretitle' => 'Tư vấn Du học',
+        'consult_master_heading' => 'DU HỌC THẠC SĨ',
+        'consult_master_description' => 'Tổng hợp các bài viết thuộc chuyên mục Du học Tiến sĩ.',
         'consult_master_image' => null,
     ];
 
