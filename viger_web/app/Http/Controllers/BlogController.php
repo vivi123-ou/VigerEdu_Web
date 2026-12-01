@@ -67,13 +67,18 @@ class BlogController extends Controller
         ]);
     }
 
-    /** Chi tiết bài viết: /bai-viet/{slug} */
+    /** Chi tiết bài viết: /bai-viet/{slug} hoặc /posts/{slug} */
     public function show(string $slug)
     {
-        $post = $this->visiblePosts()->with('category')->where('slug', $slug)->first();
+        $post = Post::findByUrlSlug($slug, $this->visiblePosts()->with('category'));
 
         if (! $post) {
             return redirect(localized_url('/blog'));
+        }
+
+        // Slug của ngôn ngữ khác (vd. vừa bấm chuyển ngôn ngữ) => chuyển về slug đúng của ngôn ngữ đang chọn
+        if ($post->urlSlug() !== $slug) {
+            return redirect($post->pageUrl(), 301);
         }
 
         // Bài liên quan: cùng chuyên mục, không có thì lấy bài khác (số lượng cấu hình trong admin)

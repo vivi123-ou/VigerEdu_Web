@@ -50,11 +50,30 @@ class PostForm
                 Section::make('Thông tin bài viết')
                     ->schema([
                         TextInput::make('slug')
-                            ->label('Đường dẫn (Slug)')
-                            ->helperText('Tự tạo từ tiêu đề Tiếng Việt; bài chỉ có tiếng Anh thì tạo từ tiêu đề English.')
+                            ->label('Đường dẫn Tiếng Việt (Slug)')
+                            ->helperText('Tự tạo từ tiêu đề Tiếng Việt; xóa trắng rồi bấm ra ngoài sẽ tự tạo lại.')
                             ->required()
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(function (?string $state, Get $get, Set $set, ?Post $record) {
+                                if (blank($state)) {
+                                    self::fillSlug($get, $set, 'edit', $record);
+                                }
+                            })
                             ->unique(ignoreRecord: true)
                             ->validationMessages(['unique' => 'Slug này đã được dùng cho bài viết khác.'])
+                            ->maxLength(500),
+                        TextInput::make('slug_en')
+                            ->label('Đường dẫn Tiếng Anh (Slug EN)')
+                            ->helperText('Tự tạo từ tiêu đề English; xóa trắng rồi bấm ra ngoài sẽ tự tạo lại.')
+                            ->nullable()
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(function (?string $state, Get $get, Set $set, ?Post $record) {
+                                if (blank($state)) {
+                                    self::fillSlug($get, $set, 'edit', $record);
+                                }
+                            })
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages(['unique' => 'Slug tiếng Anh này đã được dùng cho bài viết khác.'])
                             ->maxLength(500),
                         Select::make('category_id')
                             ->label('Chuyên mục')
@@ -105,33 +124,36 @@ class PostForm
     }
 
     /**
-     * Tự tạo slug từ tiêu đề: ưu tiên tiêu đề Tiếng Việt, bài chỉ có tiếng Anh thì dùng tiêu đề English.
-     * Khi sửa bài đã có slug thì giữ nguyên để không làm hỏng link cũ.
+     * Tự tạo slug từ tiêu đề khi đang tạo bài mới hoặc khi ô slug đang để trống.
      */
     private static function fillSlug(Get $get, Set $set, string $operation, ?Post $record): void
     {
-        if ($operation !== 'create' && filled($record?->slug)) {
-            return;
+        if ($operation === 'create' || blank($get('slug'))) {
+            $title = collect(config('app.supported_locales'))
+                ->map(fn (string $locale) => $get("title.{$locale}"))
+                ->first(fn ($title) => filled($title));
+
+            if (filled($title)) {
+                $set('slug', self::uniqueSlug('slug', Str::slug($title), $record?->getKey()));
+            }
         }
 
-        $title = collect(config('app.supported_locales'))
-            ->map(fn (string $locale) => $get("title.{$locale}"))
-            ->first(fn ($title) => filled($title));
+        if ($operation === 'create' || blank($get('slug_en'))) {
+            $englishTitle = $get('title.en');
 
-        if (blank($title)) {
-            return;
+            if (filled($englishTitle)) {
+                $set('slug_en', self::uniqueSlug('slug_en', Str::slug($englishTitle), $record?->getKey()));
+            }
         }
-
-        $set('slug', self::uniqueSlug(Str::slug($title), $record?->getKey()));
     }
 
     /** Thêm hậu tố -2, -3... nếu slug đã có bài khác dùng. */
-    private static function uniqueSlug(string $base, ?int $ignoreId = null): string
+    private static function uniqueSlug(string $column, string $base, ?int $ignoreId = null): string
     {
         $slug = $base;
         $suffix = 2;
 
-        while (Post::where('slug', $slug)->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))->exists()) {
+        while (Post::where($column, $slug)->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))->exists()) {
             $slug = $base.'-'.$suffix++;
         }
 

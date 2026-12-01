@@ -579,7 +579,7 @@
               <h3 class="sidebar-title">{{ $detail['post_detail_related_title'] }}</h3>
               <div class="related-post-list">
                 @foreach ($relatedPosts as $relPost)
-                  <a href="{{ localized_url('/bai-viet/' . $relPost->slug) }}" class="related-post-item">
+                  <a href="{{ $relPost->pageUrl() }}" class="related-post-item">
                     <div class="related-post-thumb">
                       <img
                         src="{{ $relPost->featured_image_url ?: $relatedPlaceholder }}"

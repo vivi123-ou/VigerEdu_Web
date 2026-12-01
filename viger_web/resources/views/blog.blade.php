@@ -453,7 +453,7 @@
               <span class="featured-card-meta">
                 {{ $featured->created_at?->format('d/m/Y') }} · Viger EDU
               </span>
-              <a href="{{ localized_url('/bai-viet/' . $featured->slug) }}" class="read-more-link">{{ __('blog.read_more') }}</a>
+              <a href="{{ $featured->pageUrl() }}" class="read-more-link">{{ __('blog.read_more') }}</a>
             </div>
           </div>
         </div>
@@ -470,7 +470,7 @@
       @if ($posts->isNotEmpty())
         <div class="post-grid">
           @foreach ($posts as $post)
-            <a href="{{ localized_url('/bai-viet/' . $post->slug) }}" class="post-card animate-hidden">
+            <a href="{{ $post->pageUrl() }}" class="post-card animate-hidden">
               <div class="post-card-img">
                 <img
                   src="{{ $post->featured_image_url ?: 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=600&q=80' }}"

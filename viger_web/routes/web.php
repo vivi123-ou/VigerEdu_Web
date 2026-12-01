@@ -14,24 +14,25 @@ require __DIR__ . '/crm.php';
 
 /*
 |--------------------------------------------------------------------------
-| Trang công khai: khai báo cho từng ngôn ngữ
+| Trang công khai: khai báo cho từng ngôn ngữ (không có tiền tố /en)
+| - Trang chủ "/" dùng chung cho cả 2 ngôn ngữ (đọc locale từ session).
 | - Tiếng Việt: /ve-chung-toi, tên route giữ nguyên (category.tong-quan, page.show...)
-| - Tiếng Anh:  /en/about-us,  tên route thêm tiền tố "en." (en.category.tong-quan...)
-| Slug tiếng Anh lấy từ App\Support\LocalizedUrl::SEGMENTS. URL quyết định ngôn ngữ (middleware locale:xx).
+| - Tiếng Anh:  /about-us,     tên route thêm tiền tố "en." (en.category.tong-quan...)
+| Slug tiếng Anh lấy từ App\Support\LocalizedUrl::SEGMENTS.
 |--------------------------------------------------------------------------
 */
+Route::view('/', 'welcome')->name('home');
+
 foreach (config('app.supported_locales') as $locale) {
     $isPrimary = $locale === LocalizedUrl::primaryLocale();
     $path = fn(string $vietnamesePath) => LocalizedUrl::path($vietnamesePath, $locale);
 
     Route::middleware("locale:{$locale}")
-        ->prefix(LocalizedUrl::prefix($locale))
         ->name($isPrimary ? '' : "{$locale}.")
         ->group(function () use ($path) {
             /*
             | Trang tĩnh
             */
-            Route::view('/', 'welcome')->name('home');
             Route::view($path('/ve-chung-toi'), 'about');
             Route::view($path('/giao-duc-tai-duc'), 'education');
             Route::view($path('/tu-van'), 'consult');
@@ -135,5 +136,12 @@ Route::get('/lang/{locale}', function (string $locale) {
 
     session()->put('locale', $locale);
 
-    return redirect(LocalizedUrl::switchTo($locale, url()->previous('/')));
+    $previousUrl = url()->previous('/');
+    $previousPath = parse_url($previousUrl, PHP_URL_PATH) ?: '/';
+
+    if ($previousPath === '/') {
+        return redirect(url('/'));
+    }
+
+    return redirect(LocalizedUrl::switchTo($locale, $previousUrl));
 })->name('switch.language');

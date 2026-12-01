@@ -30,6 +30,7 @@ class Post extends Model
         'content',
         'excerpt',
         'slug',
+        'slug_en',
         'status',
         'featured_image',
         'featured_image_fit',
@@ -95,5 +96,55 @@ class Post extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', PostStatus::Published);
+    }
+
+    /**
+     * Slug trên URL theo ngôn ngữ: tiếng Anh => slug_en (hoặc tự tạo từ tiêu đề tiếng Anh),
+     * chưa có => slug gốc.
+     */
+    public function urlSlug(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        if ($locale === 'en') {
+            if (filled($this->slug_en)) {
+                return $this->slug_en;
+            }
+
+            $englishSlug = Str::slug((string) $this->getTranslation('title', 'en', false));
+
+            if ($englishSlug !== '') {
+                return $englishSlug;
+            }
+        }
+
+        return $this->slug;
+    }
+
+    /** URL chi tiết bài viết theo ngôn ngữ đang chọn. */
+    public function pageUrl(?string $locale = null): string
+    {
+        return localized_url('/bai-viet/'.$this->urlSlug($locale), $locale);
+    }
+
+    /** Tìm bài viết theo slug trên URL (khớp slug gốc, slug_en hoặc slug tạo từ tiêu đề tiếng Anh). */
+    public static function findByUrlSlug(string $urlSlug, ?Builder $baseQuery = null): ?Post
+    {
+        $query = $baseQuery ?? static::query();
+
+        $post = (clone $query)
+            ->where(function (Builder $q) use ($urlSlug) {
+                $q->where('slug', $urlSlug)
+                    ->orWhere('slug_en', $urlSlug);
+            })
+            ->first();
+
+        if ($post) {
+            return $post;
+        }
+
+        return (clone $query)
+            ->get()
+            ->first(fn (Post $candidate) => $candidate->urlSlug('en') === $urlSlug);
     }
 }

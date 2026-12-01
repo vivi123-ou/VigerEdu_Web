@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Post;
 use Illuminate\Support\Str;
 
 /**
@@ -31,6 +32,7 @@ class LocalizedUrl
         'du-hoc-dai-hoc' => 'bachelor-studies',
         'du-hoc-thac-si' => 'master-studies',
         'chuong-trinh-hoc' => 'study-programs',
+        'blog' => 'articles',
         'hieu-ve-duc' => 'understanding-germany',
         'cuoc-song-o-duc' => 'life-in-germany',
         'lien-he' => 'contact',
@@ -43,10 +45,10 @@ class LocalizedUrl
         return config('app.supported_locales')[0];
     }
 
-    /** Tiền tố URL của ngôn ngữ: '' cho tiếng Việt, 'en' cho tiếng Anh. */
+    /** Tiền tố URL của ngôn ngữ: bỏ tiền tố /en, dùng slug riêng cho từng ngôn ngữ. */
     public static function prefix(string $locale): string
     {
-        return $locale === static::primaryLocale() ? '' : $locale;
+        return '';
     }
 
     /**
@@ -84,25 +86,38 @@ class LocalizedUrl
 
         [$pathOnly, $suffix] = static::splitSuffix($internalPath);
 
-        // Đã là link có tiền tố ngôn ngữ (vd. admin nhập /en/contact) => giữ nguyên
+        // Đã là đường dẫn tiếng Anh (vd. admin nhập /contact) => giữ nguyên
         if (static::localeOfPath($pathOnly) !== static::primaryLocale()) {
             return url($pathOnly) . $suffix;
         }
 
-        $prefix = static::prefix($locale);
         $localized = static::path($pathOnly, $locale);
 
-        return url(trim($prefix . $localized, '/') ?: '/') . $suffix;
+        return url(trim($localized, '/') ?: '/') . $suffix;
     }
 
-    /** Ngôn ngữ của một đường dẫn: /en/... => en, còn lại => ngôn ngữ chính. */
+    /** Ngôn ngữ của một đường dẫn dựa theo slug trong SEGMENTS; trang chủ "/" lấy theo locale hiện tại. */
     public static function localeOfPath(string $path): string
     {
-        $first = explode('/', trim($path, '/'))[0];
+        $segments = array_values(array_filter(explode('/', trim($path, '/')), 'strlen'));
 
-        foreach (config('app.supported_locales') as $locale) {
-            if ($locale !== static::primaryLocale() && $first === $locale) {
-                return $locale;
+        if ($segments === []) {
+            return app()->getLocale();
+        }
+
+        // Hỗ trợ ngược các đường dẫn cũ còn tiền tố /en/...
+        if ($segments[0] === 'en') {
+            return 'en';
+        }
+
+        $englishSegments = array_flip(array_values(static::SEGMENTS));
+
+        foreach ($segments as $segment) {
+            if (isset($englishSegments[$segment])) {
+                return 'en';
+            }
+            if (isset(static::SEGMENTS[$segment])) {
+                return static::primaryLocale();
             }
         }
 
@@ -111,28 +126,44 @@ class LocalizedUrl
 
     /**
      * URL của trang hiện tại ở ngôn ngữ $locale (cho nút chuyển ngôn ngữ).
-     * Vd. /en/study-in-germany/overview?page=2 => /giao-duc-tai-duc/tong-quan?page=2.
+     * Vd. /study-in-germany/overview?page=2 => /giao-duc-tai-duc/tong-quan?page=2.
      */
     public static function switchTo(string $locale, ?string $currentUrl = null): string
     {
         $internalPath = static::internalPath($currentUrl ?? request()->getRequestUri()) ?? '/';
         [$pathOnly, $suffix] = static::splitSuffix($internalPath);
 
-        return static::to(static::toVietnamesePath($pathOnly), $locale) . $suffix;
+        // Trang chủ "/" dùng chung URL cho cả 2 ngôn ngữ => đi qua /lang/{locale} để đổi session
+        if ($pathOnly === '/') {
+            return route('switch.language', ['locale' => $locale]).$suffix;
+        }
+
+        $vietnamesePath = static::toVietnamesePath($pathOnly);
+
+        // Chi tiết bài viết: chuyển sang đúng slug của ngôn ngữ đích (slug_en hoặc slug)
+        if (Str::startsWith($vietnamesePath, '/bai-viet/')) {
+            $postSlug = Str::after($vietnamesePath, '/bai-viet/');
+            $post = Post::findByUrlSlug($postSlug);
+
+            if ($post) {
+                $vietnamesePath = '/bai-viet/'.$post->urlSlug($locale);
+            }
+        }
+
+        return static::to($vietnamesePath, $locale).$suffix;
     }
 
-    /** Đưa đường dẫn của bất kỳ ngôn ngữ nào về đường dẫn tiếng Việt (bỏ tiền tố, dịch ngược slug). */
+    /** Đưa đường dẫn của bất kỳ ngôn ngữ nào về đường dẫn tiếng Việt (dịch ngược slug). */
     public static function toVietnamesePath(string $path): string
     {
-        $locale = static::localeOfPath($path);
         $segments = array_values(array_filter(explode('/', trim($path, '/')), 'strlen'));
 
-        if ($locale === static::primaryLocale()) {
-            return '/' . implode('/', $segments);
+        if (($segments[0] ?? null) === 'en') {
+            $segments = array_slice($segments, 1);
         }
 
         $reverse = array_flip(static::SEGMENTS);
-        $segments = array_map(fn(string $segment) => $reverse[$segment] ?? $segment, array_slice($segments, 1));
+        $segments = array_map(fn(string $segment) => $reverse[$segment] ?? $segment, $segments);
 
         return '/' . implode('/', $segments);
     }
