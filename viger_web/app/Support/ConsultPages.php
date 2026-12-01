@@ -50,9 +50,9 @@ class ConsultPages extends CategoryHeroPages
             'consult_bachelor_description' => 'Guidance on high school graduation requirements, language certificates, APS verification, the TestAS exam and obtaining an admission letter (Zulassung) from Germany\'s top universities.',
 
             'consult_master_page_title' => 'Master Study Consulting',
-            'consult_master_pretitle' => 'Master\'s & Doctoral Level',
-            'consult_master_heading' => 'GRADUATE STUDIES IN GERMANY',
-            'consult_master_description' => 'International Master\'s and doctoral programs taught in German and English, with scholarship opportunities and access to Europe\'s major research institutes.',
+            'consult_master_pretitle' => 'Study Abroad Consulting',
+            'consult_master_heading' => 'MASTER STUDIES IN GERMANY',
+            'consult_master_description' => 'Collection of articles in the Master\'s studies category.',
         ],
     ];
 }
