@@ -41,7 +41,6 @@ class ReportController extends Controller
 
     private const CONSENT_KEY = 'holland.consent';
 
-    private const DEV_CODE_KEY = 'holland.dev_code';
 
     public function __construct(
         private readonly ReportForm $form,
@@ -111,7 +110,6 @@ class ReportController extends Controller
             'maskedEmail' => self::maskEmail($email),
             'wait' => $this->otp->secondsUntilResend($session),
             'length' => OtpService::LENGTH,
-            'devCode' => $request->session()->get(self::DEV_CODE_KEY),
         ]);
     }
 
@@ -146,7 +144,6 @@ class ReportController extends Controller
         $this->tracker->record($session, 'report_unlocked');
         // Gửi khách sang CRM chạy nền: CRM lỗi hay chưa bật thì khách vẫn xem báo cáo bình thường.
         $this->crm->queueLead($session);
-        $request->session()->forget(self::DEV_CODE_KEY);
         $key = Str::random(48);
         $request->session()->put(self::REPORT_KEY, ['uuid' => $session->uuid, 'hash' => hash('sha256', $key)]);
         $request->session()->flash(self::FRESH_KEY, $key);
@@ -301,11 +298,6 @@ class ReportController extends Controller
         $code = $this->otp->issue($session, $email);
         if ($code === null) {
             throw ValidationException::withMessages([$errorKey => setting('otp_send_error', 'Chưa gửi được mã. Bạn kiểm tra lại email hoặc thử lại sau ít phút.')]);
-        }
-
-        // Máy chạy thử: hiện mã trên màn hình để thử nhanh. Máy chủ thật (APP_ENV=production) không bao giờ hiện.
-        if (app()->isLocal() && config('app.debug')) {
-            $request->session()->put(self::DEV_CODE_KEY, $code);
         }
 
         return redirect()->route('report.code');

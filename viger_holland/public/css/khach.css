@@ -138,7 +138,6 @@
 .k .otp-in:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(18,38,63,.1)}
 .k .otp-in.is-err{border-color:#e7a3a8}
 .k .otp-tools{display:flex;justify-content:center;gap:10px;margin-top:14px;font-size:14px;color:var(--ink2)}
-.k .devcode{margin:14px 0 0;padding:8px 12px;border:1px dashed #d99a00;border-radius:6px;font-size:14px;color:#8a5a00}
 .k .okmsg{margin:14px 0 0;font-size:14px;color:#1d6b45}
 
 /* Báo cáo đầy đủ */

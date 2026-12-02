@@ -1,7 +1,6 @@
 {{--
     Nhập mã xác nhận (H4) theo mẫu luong-khach.html (màn hình 3b): email che bớt, ô nhập 6 số, nút "Xem báo cáo",
     "Gửi lại mã" (đếm ngược theo cài đặt otp_resend_seconds), "Sửa email" (về form, giữ chữ đã điền).
-    Máy chạy thử (APP_ENV=local, APP_DEBUG=true) hiện luôn mã để thử nhanh; máy chủ thật không bao giờ hiện.
 --}}
 @extends('layouts.public')
 
@@ -14,9 +13,6 @@
             <h1 class="uf__title">{{ setting('otp_title', 'Nhập mã xác nhận') }}</h1>
             <p class="muted">{{ str_replace('{email}', $maskedEmail, (string) setting('otp_sent_text', 'Mã 6 số đã gửi tới {email}.')) }}</p>
 
-            @if ($devCode)
-                <p class="devcode">Máy chạy thử: mã là <b>{{ $devCode }}</b></p>
-            @endif
             @if (session('status'))
                 <p class="okmsg" role="status">{{ session('status') }}</p>
             @endif
