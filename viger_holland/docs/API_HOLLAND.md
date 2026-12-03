@@ -29,9 +29,9 @@ Không có dữ liệu cá nhân (họ tên, email, số điện thoại, ngày 
 {
   "schema_version": "holland-api-result/1", "view": "khach",
   "attempt_id": "b61b8a81-…", "report_code": "B61B8A81", "completed_at": "2026-11-18T09:33:00+07:00",
-  "code": "IS", "names": ["Nghiên cứu", "Xã hội"],
+  "code": "IS", "names": ["Nghiên cứu – Khám phá", "Xã hội – Hỗ trợ con người"],
   "opening": "Kết quả của bạn nổi bật ở hai nhóm Nghiên cứu và Xã hội.",
-  "groups": [ { "heading": "Nhóm nổi bật nhất – Nghiên cứu (I)", "text": "Bạn thích quan sát…" } ],
+  "groups": [ { "heading": "Nhóm nổi bật nhất: Nghiên cứu – Khám phá (I)", "text": "Bạn thích quan sát…" } ],
   "third_letter": null,
   "combination": "Hai nhóm này khác nhau nhưng bổ sung cho nhau…",
   "levels": [ { "code": "I", "name": "Nghiên cứu", "level": "Rất quan tâm" } ],

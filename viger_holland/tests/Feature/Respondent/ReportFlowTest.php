@@ -160,8 +160,9 @@ class ReportFlowTest extends TestCase
             ->assertHeader('Cache-Control', 'must-revalidate, no-cache, no-store, private')
             ->assertSee('name="robots" content="noindex, nofollow"', false)
             ->assertSee('Báo cáo sở thích nghề nghiệp')
-            ->assertSee('Nghiên cứu – Xã hội')
-            ->assertSeeInOrder(['Nhóm sở thích của bạn', 'Mức độ quan tâm theo 6 nhóm', 'Ngành học tại Đức phù hợp với bạn', 'Bước tiếp theo'])
+            ->assertSee('Nghiên cứu – Khám phá · Xã hội – Hỗ trợ con người')
+            ->assertSeeInOrder(['Hiểu về kết quả trắc nghiệm Holland Code', 'Trắc nghiệm Holland Code được xây dựng dựa trên lý thuyết',
+                'Sơ đồ 6 nhóm sở thích nghề nghiệp RIASEC', 'Hiểu bản thân', 'Kiến tạo tương lai', 'Báo cáo sở thích nghề nghiệp', 'Nhóm sở thích của bạn', 'Mức độ quan tâm theo 6 nhóm', 'Ngành học tại Đức phù hợp với bạn', 'Bước tiếp theo'])
             ->assertSee('Rất quan tâm')
             ->assertSee('Nhà nghiên cứu tâm lý học (Psychologieforscher)')
             ->assertSee('Bạn thích quan sát, đặt câu hỏi')
@@ -172,7 +173,7 @@ class ReportFlowTest extends TestCase
             ->assertDontSeeText('%')
             ->assertDontSee('Cần tra')
             ->assertDontSee('ISA')
-            ->assertDontSee('PDF')
+            ->assertSee('Tải PDF') // Thầy yêu cầu 03/12: có Tải PDF, Gửi email
             ->assertDontSee('Mã báo cáo', 'Mã báo cáo chỉ dùng nội bộ (Vân chốt 18/11)');
         foreach ($all as $name) {
             $report->assertSee($name);
@@ -269,7 +270,7 @@ class ReportFlowTest extends TestCase
         $this->post(route('report.verify'), ['code' => $this->sentCode('minhanh@gmail.com', 1)]);
         $this->get(route('report.show'))
             ->assertSee('aria-label="Mã Holland ISA"', false)
-            ->assertSeeInOrder(['Nhóm nổi bật nhất – Nghiên cứu (I)', 'Nhóm thứ hai – Xã hội (S)', 'Chữ thứ ba – Sáng tạo (A)', 'Khi hai nhóm kết hợp'])
+            ->assertSeeInOrder(['Nhóm nổi bật nhất: Nghiên cứu – Khám phá (I)', 'Nhóm thứ hai: Xã hội – Hỗ trợ con người (S)', 'Chữ thứ ba: Nghệ thuật – Sáng tạo (A)', 'Khi hai nhóm kết hợp'])
             ->assertSee('Nhóm Sáng tạo của bạn cũng ở mức cao, nên bạn thích thêm việc thử ý tưởng mới và làm ra sản phẩm có dấu ấn riêng.')
             ->assertDontSee('Design und Innovation');
     }

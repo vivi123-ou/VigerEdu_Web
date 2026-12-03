@@ -111,6 +111,7 @@ Loại sự kiện chuẩn:
 | Trang và bài làm | `page_viewed`, `quiz_started`, `quiz_page_completed`, `quiz_finished` |
 | Báo cáo | `report_unlocked`, `report_viewed` |
 | Nút liên hệ | `cta_call_clicked`, `cta_zalo_clicked` |
+| Lưu báo cáo, đọc thêm (bản 3.2, 03/12/2026) | `report_emailed` (khách bấm gửi báo cáo vào email), `report_pdf_clicked` (bấm Tải PDF), `read_more_clicked` (bấm bài viết Đọc thêm) |
 | Form và chatbot | `form_submitted`, `chat_handoff` |
 
 Loại mới thì thêm vào bảng loại sự kiện trên CRM; các loại cũ không đổi.

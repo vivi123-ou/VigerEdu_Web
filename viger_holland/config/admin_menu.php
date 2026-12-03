@@ -14,6 +14,7 @@ use App\Modules\Content\Filament\Pages\Appearance;
 use App\Modules\Content\Filament\Pages\EmbedBox;
 use App\Modules\Content\Filament\Pages\IntroPage;
 use App\Modules\Content\Filament\Pages\MediaLibrary;
+use App\Modules\Content\Filament\Pages\ReportLayoutPage;
 use App\Modules\Content\Filament\Pages\ReportTexts;
 use App\Modules\Content\Filament\Pages\SeoSettings;
 use App\Modules\CrmSync\Filament\Pages\CrmConnection;
@@ -241,15 +242,33 @@ return [
                 ],
             ],
         ],
+        'report-layout' => [
+            'group' => 'Trang khách xem', 'label' => 'Báo cáo khách', 'icon' => 'heroicon-o-document-chart-bar',
+            'permission' => 'content.manage', 'shortcut' => true,
+            'page' => ReportLayoutPage::class,
+            'summary' => 'Sửa tiêu đề, mô tả từng phần của báo cáo kết quả (web, PDF, email), đổi thứ tự, ẩn / hiện từng phần.',
+            'help' => [
+                'intro' => 'Mọi chữ của báo cáo kết quả, xếp đúng thứ tự khách đọc. Báo cáo trên web, bản PDF và email gửi khách dùng chung các chữ này.',
+                'steps' => [
+                    ['Đổi thứ tự, ẩn một phần', 'phần "Các phần của báo cáo": kéo ⋮⋮ để đổi thứ tự, tắt "Hiện cho khách" để ẩn, rồi bấm "Lưu". Số 01, 02… tự đánh lại.'],
+                    ['Đổi tiêu đề một phần', 'gõ vào ô "Tiêu đề khách thấy" của phần đó. Để trống = tiêu đề mặc định.'],
+                    ['Sửa đoạn giới thiệu Holland', 'phần "Giới thiệu Holland": sửa nội dung (đậm, nghiêng, link); sơ đồ 6 nhóm tự chèn sau đoạn thứ 2.'],
+                    ['Gắn link bài viết', 'phần "Đọc thêm": bấm "Thêm bài viết", dán link; muốn bài chỉ hiện cho mã nào thì gõ chữ ở "Chỉ hiện cho mã có chữ" (ví dụ IS).'],
+                    ['Xem trước', 'bấm "Xem trước": mở báo cáo của bài làm gần nhất với chữ đang gõ (chưa lưu). Bấm Ctrl + P ở trang đó để xem bản PDF.'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                ],
+                'note' => 'Mỗi ô có giới hạn số chữ để báo cáo không bị vỡ khi in. Lời giải thích 6 nhóm, 15 cặp sửa ở "Giải thích các mã Holland".',
+            ],
+        ],
         'report-pages' => [
-            'group' => 'Trang khách xem', 'label' => 'Chữ trên báo cáo & email', 'icon' => 'heroicon-o-envelope',
+            'group' => 'Trang khách xem', 'label' => 'Chữ trang làm bài & email mã', 'icon' => 'heroicon-o-envelope',
             'permission' => 'content.manage',
             'page' => ReportTexts::class,
-            'summary' => 'Chữ trên trang làm bài, kết quả, form thông tin, mã xác nhận, báo cáo và email.',
+            'summary' => 'Chữ trên trang làm bài, kết quả sơ lược, form thông tin, mã xác nhận và email gửi mã.',
             'help' => [
-                'intro' => 'Mọi câu chữ khách đọc từ lúc làm bài đến lúc xem báo cáo đầy đủ, và email gửi mã xác nhận.',
+                'intro' => 'Câu chữ khách đọc từ lúc làm bài đến lúc nhập mã xác nhận. Chữ của báo cáo đầy đủ sửa ở "Báo cáo khách".',
                 'steps' => [
-                    ['Sửa một câu', 'tìm câu ở đúng phần (Trang làm bài, Kết quả sơ lược, Báo cáo đầy đủ…), sửa rồi bấm "Lưu".'],
+                    ['Sửa một câu', 'tìm câu ở đúng phần (Trang làm bài, Kết quả sơ lược, Form thông tin, Mã xác nhận…), sửa rồi bấm "Lưu".'],
                     ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
                     ['Chữ trong ngoặc nhọn như {email}, {phut}', 'giữ nguyên, phần mềm tự thay bằng email, số phút thật.'],
                 ],

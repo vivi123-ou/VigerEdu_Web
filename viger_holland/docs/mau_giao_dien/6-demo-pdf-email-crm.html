@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Demo – PDF, email, bài viết đọc thêm, báo cáo tư vấn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#12263f; --red:#c1121f; --ink:#12263f; --ink-2:#44546a; --muted:#7a8696; --line:#e3e7ec; --line-2:#eef1f4; --paper:#fbf8f2; --ok:#1f7a4d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:400 15px/1.6 "Inter", system-ui, sans-serif; color:var(--ink); background:#f4f5f7; }
+  h1,h2,h3 { margin:0; }
+  .serif { font-family:"Playfair Display", Georgia, serif; }
+  .demo-bar { position:sticky; top:0; z-index:10; background:var(--navy); color:#fff; padding:.6rem 1rem; display:flex; flex-wrap:wrap; gap:.4rem .6rem; align-items:center; }
+  .demo-bar b { margin-right:.5rem; font-size:.9rem; }
+  .demo-bar button { border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; border-radius:999px; padding:.3rem .8rem; font:500 .85rem "Inter"; cursor:pointer; }
+  .demo-bar button.on { background:#fff; color:var(--navy); }
+  .note { max-width:60rem; margin:1rem auto; padding:.7rem 1rem; background:#fff7e0; border:1px solid #f0dca3; border-radius:.5rem; font-size:.875rem; color:#6b4e12; }
+  .pane { display:none; padding:0 1rem 3rem; } .pane.on { display:block; }
+  .sheet { max-width:60rem; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:.75rem; padding:2rem; }
+  .muted { color:var(--muted); } .small { font-size:.85rem; }
+  .sec-h { display:flex; align-items:baseline; gap:.75rem; border-bottom:2px solid var(--ink); padding-bottom:.45rem; margin:2rem 0 1rem; }
+  .sec-h span { color:var(--red); font-weight:700; font-size:.9rem; }
+  .sec-h h2 { font:700 1.05rem "Inter"; text-transform:uppercase; }
+  .sec-h .new, .new { color:#fff !important; } .new { display:inline-block; background:var(--red); color:#fff; font:600 .7rem "Inter"; padding:.1rem .45rem; border-radius:.3rem; margin-left:.4rem; vertical-align:middle; letter-spacing:.03em; }
+  .faded { opacity:.45; }
+  .kbtn { display:inline-flex; align-items:center; gap:.45rem; padding:.65rem 1.1rem; border-radius:.55rem; border:1px solid var(--line); background:#fff; color:var(--ink); font:600 .9rem "Inter"; text-decoration:none; cursor:pointer; }
+  .kbtn--red { background:var(--red); border-color:var(--red); color:#fff; }
+  .kbtn svg { width:18px; height:18px; }
+  .actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
+  .sent { display:none; margin-top:.75rem; padding:.6rem .9rem; border-radius:.5rem; background:#e9f6ef; color:var(--ok); font-size:.9rem; }
+  .reads { display:grid; gap:.75rem; } @media (min-width:44rem) { .reads { grid-template-columns:repeat(3,1fr); } }
+  .read { display:block; border:1px solid var(--line); border-radius:.65rem; padding:.9rem 1rem; text-decoration:none; color:var(--ink); background:var(--paper); }
+  .read:hover { border-color:var(--red); }
+  .read small { display:block; color:var(--red); font-weight:600; font-size:.75rem; letter-spacing:.05em; text-transform:uppercase; }
+  .read b { display:block; margin:.2rem 0; } .read span { font-size:.85rem; color:var(--ink-2); }
+  .next { background:var(--paper); border-radius:.75rem; padding:1.25rem; }
+  /* PDF */
+  .a4 { width:min(210mm,100%); margin:0 auto; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.12); padding:14mm 14mm 10mm; font-size:13px; }
+  .pdf-head { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid var(--red); padding-bottom:8px; }
+  .logo { display:flex; align-items:center; gap:.6rem; } .logo i { width:38px; height:38px; border-radius:8px; background:var(--red); display:grid; place-items:center; color:#fff; font:700 15px "Playfair Display"; font-style:normal; }
+  .logo b { font:700 18px "Inter"; letter-spacing:.06em; } .logo span { display:block; font-size:10px; color:var(--muted); letter-spacing:.1em; }
+  .pdf-contact { text-align:right; font-size:11px; color:var(--ink-2); line-height:1.5; }
+  .pdf-title { text-align:center; margin:14px 0 4px; } .pdf-title small { color:var(--red); letter-spacing:.14em; font-weight:700; font-size:11px; }
+  .pdf-title h1 { font-size:22px; margin-top:4px; }
+  .pdf-meta { text-align:center; font-size:11px; color:var(--muted); margin-bottom:6px; }
+  .pdf-foot { border-top:1px solid var(--line); margin-top:16px; padding-top:6px; display:flex; justify-content:space-between; font-size:10px; color:var(--muted); }
+  .two { display:grid; gap:1.25rem; align-items:start; } @media (min-width:44rem) { .two { grid-template-columns:1.3fr 1fr; } }
+  .code { font:700 40px "Playfair Display"; color:var(--red); letter-spacing:.05em; line-height:1; }
+  .qa h3 { font-size:.95rem; margin:.8rem 0 .15rem; } .qa p { margin:0; color:var(--ink-2); }
+  .scale { width:100%; border-collapse:collapse; font-size:.9rem; }
+  .scale td { padding:.45rem .4rem; border-bottom:1px solid var(--line-2); }
+  .scale td:first-child { width:13rem; white-space:nowrap; } .scale td:last-child { width:8rem; text-align:right; color:var(--ink-2); font-size:.85rem; }
+  .track { height:.5rem; background:var(--line-2); border-radius:999px; overflow:hidden; } .track i { display:block; height:100%; background:#9aa7b6; border-radius:999px; } .track i.top { background:var(--red); }
+  .mj { display:grid; grid-template-columns:2.2rem 1fr; gap:.5rem; padding:.6rem 0; border-bottom:1px solid var(--line-2); }
+  .mj .no { color:var(--red); font-weight:700; } .mj h3 { font-size:.95rem; } .mj small { color:var(--muted); font-weight:400; margin-left:.4rem; }
+  .lv { display:inline-block; font-size:.75rem; padding:.05rem .5rem; border-radius:999px; background:#fdecee; color:var(--red); margin-left:.4rem; }
+  /* email */
+  .mail { max-width:40rem; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:.5rem; overflow:hidden; }
+  .mail-meta { background:#f7f8fa; padding:.75rem 1rem; font-size:.85rem; border-bottom:1px solid var(--line); }
+  .mail-meta div { margin:.1rem 0; } .mail-meta b { display:inline-block; width:5.5rem; color:var(--muted); font-weight:500; }
+  .mail-body { padding:1.25rem 1.5rem; }
+  .mail-top { background:var(--navy); color:#fff; padding:1rem 1.5rem; display:flex; align-items:center; gap:.7rem; }
+  .mail-top i { width:34px; height:34px; border-radius:7px; background:var(--red); display:grid; place-items:center; font:700 14px "Playfair Display"; font-style:normal; }
+  .mail-foot { background:#f7f8fa; padding:1rem 1.5rem; font-size:.8rem; color:var(--ink-2); border-top:1px solid var(--line); }
+  /* tư vấn */
+  .grid2 { display:grid; gap:1rem; } @media (min-width:52rem) { .grid2 { grid-template-columns:1fr 1fr; } }
+  .grid4 { display:grid; gap:.75rem; grid-template-columns:repeat(2,1fr); } @media (min-width:52rem) { .grid4 { grid-template-columns:repeat(4,1fr); } }
+  .card { border:1px solid var(--line); border-radius:.65rem; padding:1rem; background:#fff; }
+  .card h3 { font-size:.9rem; margin-bottom:.6rem; }
+  .kpi small { display:block; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; }
+  .kpi b { font-size:1.5rem; } .kpi span { font-size:.8rem; color:var(--ink-2); display:block; }
+  .tbl { width:100%; border-collapse:collapse; font-size:.85rem; }
+  .tbl th { text-align:left; color:var(--muted); font-weight:500; font-size:.75rem; text-transform:uppercase; border-bottom:1px solid var(--line); padding:.4rem; }
+  .tbl td { border-bottom:1px solid var(--line-2); padding:.45rem .4rem; vertical-align:top; }
+  .num { font-variant-numeric:tabular-nums; text-align:right; }
+  .badge { display:inline-block; font-size:.72rem; padding:.05rem .45rem; border-radius:999px; background:#e9f6ef; color:var(--ok); }
+  .badge.gray { background:#eef1f4; color:var(--ink-2); } .badge.red { background:#fdecee; color:var(--red); }
+  .crm-bar { max-width:60rem; margin:0 auto 1rem; border:1px dashed #b7c0cb; border-radius:.65rem; padding:.75rem 1rem; background:#fff; font-size:.85rem; display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; justify-content:space-between; }
+  .bars rect { rx:3; }
+  /* admin */
+  .adm { max-width:60rem; margin:0 auto; background:#18181b; color:#e5e7eb; border-radius:.75rem; padding:1.5rem; }
+  .adm h2 { font-size:1.4rem; } .adm .sub { color:#a1a1aa; margin:.2rem 0 1rem; }
+  .adm .box { background:#232327; border:1px solid #333338; border-radius:.6rem; padding:1rem; margin-top:1rem; }
+  .adm label { display:block; font-size:.85rem; font-weight:600; margin:.6rem 0 .25rem; }
+  .adm input, .adm select { width:100%; background:#2c2c31; border:1px solid #3f3f46; color:#e5e7eb; border-radius:.4rem; padding:.45rem .6rem; font:inherit; }
+  .adm .row { display:grid; grid-template-columns:1fr 1.4fr .8fr auto; gap:.5rem; align-items:end; padding:.6rem 0; border-bottom:1px solid #333338; }
+  .adm .row:last-of-type { border-bottom:0; }
+  .adm .x { background:none; border:0; color:#f87171; cursor:pointer; padding:.45rem; }
+  .adm .add { margin-top:.6rem; background:none; border:1px dashed #52525b; color:#e5e7eb; border-radius:.4rem; padding:.4rem .8rem; cursor:pointer; }
+  .adm .save { margin-top:1rem; background:var(--red); color:#fff; border:0; border-radius:.45rem; padding:.55rem 1.1rem; font-weight:600; }
+  .adm .hint { font-size:.78rem; color:#a1a1aa; margin-top:.25rem; }
+  @media (max-width:40rem) { .adm .row { grid-template-columns:1fr; } .sheet { padding:1.1rem; } .a4 { padding:6mm; } }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <b>DEMO (chưa làm thật) – bấm để xem từng phần:</b>
+  <button data-p="p0" class="on">0. Đầu báo cáo: giới thiệu Holland</button>
+  <button data-p="p1">1. Cuối báo cáo khách</button>
+  <button data-p="p2">2. Bản PDF khi tải</button>
+  <button data-p="p3">3. Email gửi khách</button>
+  <button data-p="p4">4. Báo cáo tư vấn (mở từ CRM)</button>
+  <button data-p="p5">5. Admin: gắn link bài viết</button>
+  <button data-p="p6">6. Admin: sửa báo cáo</button>
+</div>
+
+<!-- ============ 0. GIỚI THIỆU HOLLAND (đầu báo cáo) ============ -->
+<section class="pane on" id="p0">
+  <p class="note">Yêu cầu của Thầy: đoạn giới thiệu hiện <b>mặc định phía trên</b> phần “Báo cáo kết quả trắc nghiệm”, để khách hiểu Holland là gì trước khi đọc kết quả, kèm <b>sơ đồ 6 nhóm</b>. Chữ giữ nguyên văn của Thầy; admin sửa được ở trang “Báo cáo khách” (thẻ 6). Tên 6 nhóm dạng dài chỉ dùng trong báo cáo (web, PDF, email); các trang khác giữ tên ngắn.</p>
+  <div class="sheet">
+    <div class="intro-h"><small>Trước khi đọc kết quả</small><h1 class="serif">Hiểu về kết quả trắc nghiệm Holland Code</h1></div>
+    <p class="intro-p">Trắc nghiệm Holland Code được xây dựng dựa trên lý thuyết lựa chọn nghề nghiệp của nhà tâm lý học người Mỹ John L. Holland. Theo lý thuyết này, mỗi người có những đặc điểm sở thích, khuynh hướng cá nhân và sự ưu tiên đối với các hoạt động cũng như môi trường làm việc khác nhau. Việc lựa chọn nghề nghiệp phù hợp với những đặc điểm đó có thể góp phần nâng cao động lực học tập, sự hài lòng trong công việc và khả năng phát triển nghề nghiệp lâu dài.</p>
+    <div class="intro-two">
+      <p class="intro-p">Holland phân chia sở thích nghề nghiệp thành sáu nhóm cơ bản, được gọi chung là RIASEC: Thực hành – Kỹ thuật (R), Nghiên cứu – Khám phá (I), Nghệ thuật – Sáng tạo (A), Xã hội – Hỗ trợ con người (S), Quản lý – Kinh doanh (E) và Tổ chức – Quy trình (C). Mỗi người thường mang đặc điểm của nhiều nhóm với mức độ khác nhau. Sự kết hợp của hai hoặc ba nhóm nổi trội tạo thành mã Holland, giúp nhận diện khuynh hướng sở thích nghề nghiệp của mỗi cá nhân.</p>
+      <figure class="riasec"><svg id="riasec" viewBox="-120 0 680 400" width="100%" role="img" aria-label="Sơ đồ 6 nhóm RIASEC"></svg><figcaption>Sơ đồ 6 nhóm sở thích nghề nghiệp RIASEC</figcaption></figure>
+    </div>
+    <p class="intro-p">Thông qua bảng trắc nghiệm 36 câu hỏi, VIGER EDU giúp học sinh khám phá những hoạt động mà mình yêu thích, nhận diện khuynh hướng nghề nghiệp nổi trội, từ đó tìm hiểu các ngành học, vị trí công việc và môi trường làm việc có thể phù hợp trong tương lai.</p>
+    <p class="intro-p">Kết quả trắc nghiệm không phải là sự đánh giá trí thông minh, năng lực học tập hay sự khẳng định rằng học sinh chỉ phù hợp với một số nghề nhất định. Đây là cơ sở ban đầu để học sinh hiểu mình hơn, đồng thời giúp phụ huynh có thêm thông tin để lắng nghe, thấu hiểu và đồng hành cùng con trong quá trình lựa chọn ngành học, nghề nghiệp. Việc định hướng cần kết hợp thêm năng lực học tập, giá trị nghề nghiệp, nguyện vọng cá nhân và cơ hội phát triển trong tương lai.</p>
+    <div class="steps4"><span>Hiểu bản thân</span><span>Khám phá nghề nghiệp</span><span>Lựa chọn ngành học</span><span>Kiến tạo tương lai</span></div>
+
+    <div class="result-start"><small>— BÁO CÁO KẾT QUẢ TRẮC NGHIỆM —</small><h2 class="serif">Nghiên cứu – Khám phá · Xã hội – Hỗ trợ con người</h2><p class="muted small" style="margin:.2rem 0 0">Phần 01 – 05 của báo cáo bắt đầu từ đây (như hiện tại)</p></div>
+    <div class="faded">
+      <div class="sec-h"><span>01</span><h2>Nhóm sở thích của bạn</h2></div>
+      <div class="code">IS</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1. CUỐI BÁO CÁO KHÁCH ============ -->
+<section class="pane" id="p1">
+  <p class="note">Trang báo cáo khách giữ nguyên phần 01–03. Phần mới (nhãn <span class="new">MỚI</span>): nút <b>Tải PDF</b>, <b>Gửi báo cáo vào email</b> và ô <b>Đọc thêm</b> do admin gắn link. Ví dụ khách có mã IS.</p>
+  <div class="sheet">
+    <div class="faded">
+      <div class="sec-h"><span>03</span><h2>Ngành học tại Đức phù hợp với bạn</h2></div>
+      <div class="mj"><span class="no">01</span><div><h3>Tâm lý học <small>Psychologie · Uni</small><span class="lv">Gợi ý chính</span></h3></div></div>
+      <div class="mj"><span class="no">02</span><div><h3>Khoa học máy tính <small>Informatik · Uni, HAW</small><span class="lv">Liên quan nhiều</span></h3></div></div>
+    </div>
+
+    <div class="sec-h"><span>04</span><h2>Đọc thêm <span class="new">MỚI</span></h2></div>
+    <p class="muted small" style="margin:-.4rem 0 .8rem">Bài viết trên viger.edu.vn giúp bạn hiểu sâu hơn kết quả của mình.</p>
+    <div class="reads">
+      <a class="read" href="#"><small>Tìm hiểu</small><b>Trắc nghiệm Holland là gì?</b><span>6 nhóm sở thích và cách đọc mã Holland.</span></a>
+      <a class="read" href="#"><small>Ngành của bạn</small><b>Các trường có ngành Tâm lý học ở Đức</b><span>Danh sách trường, điều kiện đầu vào, học phí.</span></a>
+      <a class="read" href="#"><small>Du học Đức</small><b>Lộ trình du học Đức từ lớp 11</b><span>Các mốc cần chuẩn bị theo từng năm.</span></a>
+    </div>
+
+    <div class="sec-h"><span>05</span><h2>Bước tiếp theo</h2></div>
+    <div class="next">
+      <h3 style="font-size:1rem">Hiểu sở thích là bước đầu. Chọn đúng lộ trình mới là điều quan trọng.</h3>
+      <div class="actions">
+        <a class="kbtn kbtn--red" href="#">Nhắn Zalo để trao đổi thêm</a>
+        <a class="kbtn" href="#">☎ 0819 949 968</a>
+      </div>
+    </div>
+
+    <div class="sec-h"><span>✦</span><h2>Lưu báo cáo của bạn <span class="new">MỚI</span></h2></div>
+    <p class="muted small" style="margin:-.4rem 0 0">Báo cáo chỉ xem được trên thẻ này. Bạn có thể lưu lại để xem sau.</p>
+    <div class="actions">
+      <button class="kbtn" onclick="show('p2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Tải PDF</button>
+      <button class="kbtn" id="sendBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>Gửi báo cáo vào email</button>
+    </div>
+    <div class="sent" id="sent">✓ Đã gửi báo cáo tới <b>mi*****h@gmail.com</b> (email bạn vừa xác nhận). Kiểm tra cả mục Thư rác. <span class="muted">Mỗi lượt làm bài gửi tối đa 3 lần.</span></div>
+    <p class="muted small" style="margin-top:.6rem">“Tải PDF” mở hộp lưu của trình duyệt → chọn <b>Lưu thành PDF</b>. Email chỉ gửi tới đúng địa chỉ đã nhập mã xác nhận, không gửi được tới email khác.</p>
+
+    <div class="small muted" style="margin-top:1.5rem;border-top:1px solid var(--line);padding-top:.8rem">Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.</div>
+  </div>
+</section>
+
+<!-- ============ 2. BẢN PDF ============ -->
+<section class="pane" id="p2">
+  <p class="note">Đây là trang khi lưu thành PDF (khổ A4). Có <b>tiêu đề VIGER EDU + thông tin liên lạc</b> ở đầu, chân trang có địa chỉ và số trang. Không có nút bấm, không có họ tên khách (giữ quy tắc riêng tư); có ngày làm bài.</p>
+  <div class="a4">
+    <div class="pdf-head">
+      <div class="logo"><i>V</i><div><b>VIGER EDU</b><span>FROM VIETNAM TO EUROPE</span></div></div>
+      <div class="pdf-contact">Hotline / Zalo: <b>0819 949 968</b><br>info@spn.com.vn · viger.edu.vn<br>6 Phùng Khắc Khoan, Phường Sài Gòn, TP.HCM</div>
+    </div>
+    <div class="pdf-title"><small>— BÁO CÁO SỞ THÍCH NGHỀ NGHIỆP —</small><h1 class="serif">Nghiên cứu – Xã hội</h1></div>
+    <div class="pdf-meta">Trắc nghiệm Holland · VIGER EDU Career Map · Làm bài ngày 03/12/2026</div>
+
+    <div class="sec-h"><span>01</span><h2>Nhóm sở thích của bạn</h2></div>
+    <div class="two">
+      <div class="qa">
+        <div class="code">IS</div>
+        <h3>Nhóm nổi bật nhất – Nghiên cứu (I)</h3><p>Bạn thích quan sát, tìm hiểu nguyên nhân và giải quyết vấn đề bằng suy nghĩ logic…</p>
+        <h3>Nhóm thứ hai – Xã hội (S)</h3><p>Bạn quan tâm đến con người, thích giúp đỡ, hướng dẫn và lắng nghe…</p>
+      </div>
+      <svg class="hexc" data-scores="4.67,4.33,4.17,3.33,3.17,2.33" data-values="0" viewBox="-110 0 520 300" width="100%"></svg>
+    </div>
+
+    <div class="sec-h"><span>02</span><h2>Mức độ quan tâm theo 6 nhóm</h2></div>
+    <table class="scale" id="scaleKhach"></table>
+
+    <div class="sec-h"><span>03</span><h2>Ngành học tại Đức phù hợp với bạn</h2></div>
+    <div class="mj"><span class="no">01</span><div><h3>Tâm lý học <small>Psychologie · Uni</small><span class="lv">Gợi ý chính</span></h3><p class="small muted" style="margin:0">Nghề tham khảo: Nhà tâm lý học (Psychologe), Cố vấn học đường (Schulberater)</p></div></div>
+    <div class="mj"><span class="no">02</span><div><h3>Khoa học máy tính <small>Informatik · Uni, HAW</small><span class="lv">Liên quan nhiều</span></h3><p class="small muted" style="margin:0">Nghề tham khảo: Lập trình viên (Softwareentwickler)</p></div></div>
+    <div class="mj"><span class="no">03</span><div><h3>Sinh học <small>Biologie · Uni</small><span class="lv">Liên quan</span></h3></div></div>
+
+    <div class="sec-h"><span>04</span><h2>Bước tiếp theo</h2></div>
+    <p style="margin:0">Liên hệ chuyên viên VIGER EDU để được tư vấn ngành, trường và lộ trình du học Đức: <b>0819 949 968</b> (Zalo) · info@spn.com.vn</p>
+    <p class="small muted">Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.</p>
+
+    <div class="pdf-foot"><span>VIGER EDU · holland.viger.edu.vn</span><span>Trang 1 / 2</span></div>
+  </div>
+</section>
+
+<!-- ============ 3. EMAIL ============ -->
+<section class="pane" id="p3">
+  <p class="note">Email gửi khi khách bấm “Gửi báo cáo vào email”. Nội dung báo cáo nằm ngay trong email, <b>không có link mở báo cáo</b> (giữ quy tắc riêng tư). Chữ trong email sửa được ở admin “Chữ trên báo cáo &amp; email”.</p>
+  <div class="mail">
+    <div class="mail-meta">
+      <div><b>Từ:</b> VIGER EDU &lt;no-reply@viger.edu.vn&gt;</div>
+      <div><b>Đến:</b> minhanh@gmail.com</div>
+      <div><b>Tiêu đề:</b> Kết quả trắc nghiệm Holland của bạn: IS – Nghiên cứu, Xã hội</div>
+    </div>
+    <div class="mail-top"><i>V</i><div><b>VIGER EDU</b><div class="small" style="opacity:.75">Báo cáo sở thích nghề nghiệp</div></div></div>
+    <div class="mail-body">
+      <p>Chào bạn,</p>
+      <p>Cảm ơn bạn đã làm trắc nghiệm Holland cùng VIGER EDU. Đây là kết quả của bạn (làm bài ngày 03/12/2026):</p>
+      <div style="text-align:center;margin:1rem 0"><div class="code">IS</div><b>Nghiên cứu – Xã hội</b></div>
+      <h3 style="font-size:.95rem">Nhóm sở thích của bạn</h3>
+      <p class="small" style="margin:.2rem 0"><b>Nghiên cứu (I):</b> Bạn thích quan sát, tìm hiểu nguyên nhân và giải quyết vấn đề bằng suy nghĩ logic…</p>
+      <p class="small" style="margin:.2rem 0"><b>Xã hội (S):</b> Bạn quan tâm đến con người, thích giúp đỡ, hướng dẫn và lắng nghe…</p>
+      <h3 style="font-size:.95rem;margin-top:1rem">Mức độ quan tâm 6 nhóm</h3>
+      <table class="scale" id="scaleMail"></table>
+      <h3 style="font-size:.95rem;margin-top:1rem">Ngành học tại Đức gợi ý cho bạn</h3>
+      <ol class="small" style="padding-left:1.2rem;margin:.3rem 0">
+        <li><b>Tâm lý học</b> (Psychologie) – Gợi ý chính</li>
+        <li><b>Khoa học máy tính</b> (Informatik) – Liên quan nhiều</li>
+        <li><b>Sinh học</b> (Biologie) – Liên quan</li>
+      </ol>
+      <h3 style="font-size:.95rem;margin-top:1rem">Đọc thêm</h3>
+      <ul class="small" style="padding-left:1.2rem;margin:.3rem 0">
+        <li><a href="#" style="color:var(--red)">Trắc nghiệm Holland là gì?</a></li>
+        <li><a href="#" style="color:var(--red)">Các trường có ngành Tâm lý học ở Đức</a></li>
+      </ul>
+      <p style="margin-top:1rem">Muốn trao đổi thêm về ngành, trường và lộ trình du học Đức? <a href="#" style="color:var(--red);font-weight:600">Nhắn Zalo 0819 949 968</a></p>
+    </div>
+    <div class="mail-foot">VIGER EDU · Hotline / Zalo 0819 949 968 · info@spn.com.vn<br>6 Phùng Khắc Khoan, Phường Sài Gòn, TP.HCM<br>Bạn nhận email này vì đã bấm “Gửi báo cáo vào email” trên holland.viger.edu.vn.</div>
+  </div>
+</section>
+
+<!-- ============ 4. BÁO CÁO TƯ VẤN ============ -->
+<section class="pane" id="p4">
+  <p class="note">Trong hồ sơ khách ở CRM, nút “Xem bài làm trên Holland” sẽ mở trang này <b>không cần đăng nhập Holland</b> (link có chữ ký bảo mật Holland gửi sang CRM). Đủ biểu đồ và <b>con số</b> để tư vấn. Không có SĐT / email (đã có ở CRM). Ngoài ra trong admin Holland, báo cáo nội bộ cũng thêm các biểu đồ này.</p>
+  <div class="crm-bar"><span>🔗 Mở từ <b>CRM · Hồ sơ VIGER-LEAD-00042</b> → “Xem bài làm trên Holland ↗”</span><span class="muted">Link chỉ đọc · không cần đăng nhập Holland · không hiện trên Google</span></div>
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center">
+      <div><div class="small muted">BÁO CÁO TƯ VẤN · HOLLAND</div><h1 style="font-size:1.4rem">Mã đầy đủ <span class="serif" style="color:var(--red)">ISA</span> <span class="small muted" style="font-weight:400">· khách thấy IS</span></h1></div>
+      <div class="small muted" style="text-align:right">Mã báo cáo <b style="color:var(--ink)">B61B8A81</b><br>Làm bài 03/12/2026 · lần thứ 2</div>
+    </div>
+
+    <div class="grid4" style="margin-top:1rem">
+      <div class="card kpi"><small>Độ tin cậy bài làm</small><b style="color:var(--ok)">Cao</b><span>Không trả lời đều một mức, thời gian hợp lý</span></div>
+      <div class="card kpi"><small>Độ nhất quán</small><b>Trung bình</b><span>I–S cách một trên lục giác</span></div>
+      <div class="card kpi"><small>Mã thay thế</small><b>SIA</b><span>S và I cách nhau 0,34 (gần)</span></div>
+      <div class="card kpi"><small>Thời gian làm bài</small><b>7 phút 12 giây</b><span>Trung bình 12 giây / câu</span></div>
+    </div>
+
+    <div class="grid2" style="margin-top:1rem">
+      <div class="card"><h3>Lục giác 6 nhóm (điểm trung bình 1–5)</h3>
+        <svg class="hexc" data-scores="4.67,4.33,4.17,3.33,3.17,2.33" data-prev="4.17,3.67,4.5,3.5,3.33,2.67" data-values="1" viewBox="-110 0 520 300" width="100%"></svg>
+        <p class="small muted" style="margin:0"><span style="color:var(--red)">━</span> lần này &nbsp; <span style="color:#9aa7b6">┅</span> lần trước (25/11/2026)</p>
+      </div>
+      <div class="card"><h3>Điểm 6 nhóm và mức quan tâm</h3>
+        <table class="tbl" id="scoreTbl"><tr><th>Nhóm</th><th></th><th class="num">Điểm</th><th class="num">Lần trước</th><th>Mức</th></tr></table>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:1rem">
+      <div class="card"><h3>Phân bố câu trả lời (36 câu)</h3>
+        <svg id="dist" viewBox="0 0 320 150" width="100%"></svg>
+        <p class="small muted" style="margin:0">Không có dấu hiệu chọn đều một mức.</p>
+      </div>
+      <div class="card"><h3>Điểm từng câu theo nhóm</h3>
+        <svg id="dots" viewBox="0 0 320 150" width="100%"></svg>
+        <p class="small muted" style="margin:0">Mỗi chấm là một câu (1–5 sao). Nhóm dao động lớn nên hỏi thêm khi tư vấn.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem"><h3>Ngành gợi ý (chỉ số C 0–18, khách chỉ thấy nhãn chữ)</h3>
+      <table class="tbl">
+        <tr><th>#</th><th>Ngành</th><th class="num">C</th><th>Khách thấy</th><th>Trường có ngành</th></tr>
+        <tr><td>1</td><td><b>Tâm lý học</b><br><span class="muted small">Psychologie · ISA</span></td><td class="num">18</td><td><span class="badge red">Gợi ý chính</span></td><td class="small">LMU München, Uni Heidelberg, FU Berlin <a href="#" style="color:var(--red)">+9</a></td></tr>
+        <tr><td>2</td><td><b>Khoa học máy tính</b><br><span class="muted small">Informatik · IRC</span></td><td class="num">15</td><td><span class="badge">Liên quan nhiều</span></td><td class="small">TUM, RWTH Aachen, KIT <a href="#" style="color:var(--red)">+21</a></td></tr>
+        <tr><td>3</td><td><b>Sinh học</b><br><span class="muted small">Biologie · IRS</span></td><td class="num">13</td><td><span class="badge">Liên quan</span></td><td class="small muted">Chưa có dữ liệu</td></tr>
+        <tr><td>4</td><td><b>Công tác xã hội</b><br><span class="muted small">Soziale Arbeit · SEA</span></td><td class="num">9</td><td><span class="badge gray">Khách không thấy</span></td><td class="small muted">—</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:1rem"><h3>Điểm cần hỏi thêm khi tư vấn</h3>
+      <ul class="small" style="margin:0;padding-left:1.1rem">
+        <li>I và S gần nhau (cách 0,34): hỏi khách thích làm việc với dữ liệu hay với con người hơn.</li>
+        <li>Nhóm S tăng rõ so với lần trước (3,67 → 4,33): hỏi gần đây có trải nghiệm gì làm khách quan tâm đến con người hơn.</li>
+        <li>E thấp (2,33): tránh gợi ý ngành kinh doanh, quản lý thuần.</li>
+      </ul>
+    </div>
+    <p class="small muted" style="margin-top:1rem">Trang chỉ đọc, không có số điện thoại / email. Link hết hạn khi quản trị viên Holland thu hồi kết nối CRM.</p>
+  </div>
+</section>
+
+<!-- ============ 5. ADMIN ============ -->
+<section class="pane" id="p5">
+  <p class="note">Trong admin Holland, trang <b>“Chữ trên báo cáo &amp; email”</b> thêm phần <b>“Đọc thêm (bài viết trên web)”</b>. Admin thêm / sửa / xóa link; có thể chọn link chỉ hiện cho khách có mã Holland nào (ví dụ bài “Ngành Tâm lý học” chỉ hiện cho mã có I hoặc S). Link hiện ở cuối báo cáo và trong email.</p>
+  <div class="adm">
+    <h2>Chữ trên báo cáo &amp; email</h2>
+    <div class="sub">Chữ trên trang làm bài, kết quả, form thông tin, mã xác nhận, báo cáo và email.</div>
+    <div class="box">
+      <b>Đọc thêm (bài viết trên web) <span class="new">MỚI</span></b>
+      <label>Tiêu đề phần</label><input value="Đọc thêm">
+      <div class="row"><div><label>Nhãn nhỏ</label><input value="Tìm hiểu"></div><div><label>Tên bài viết + link</label><input value="Trắc nghiệm Holland là gì?"><input style="margin-top:.3rem" value="https://viger.edu.vn/tin-tuc/holland-la-gi"></div><div><label>Hiện cho mã</label><select><option>Mọi khách</option></select></div><button class="x" title="Xóa">✕</button></div>
+      <div class="row"><div><label>Nhãn nhỏ</label><input value="Ngành của bạn"></div><div><label>Tên bài viết + link</label><input value="Các trường có ngành Tâm lý học ở Đức"><input style="margin-top:.3rem" value="https://viger.edu.vn/nganh/tam-ly-hoc"></div><div><label>Hiện cho mã</label><select><option>Có chữ I hoặc S</option></select></div><button class="x" title="Xóa">✕</button></div>
+      <button class="add">+ Thêm bài viết</button>
+      <div class="hint">Tối đa 6 bài. Bài hiện theo thứ tự trong danh sách; kéo để đổi thứ tự.</div>
+    </div>
+    <div class="box">
+      <b>Lưu báo cáo (PDF, email) <span class="new">MỚI</span></b>
+      <label>Chữ nút tải PDF</label><input value="Tải PDF">
+      <label>Chữ nút gửi email</label><input value="Gửi báo cáo vào email">
+      <label>Tiêu đề email báo cáo</label><input value="Kết quả trắc nghiệm Holland của bạn: {ma} – {nhom}">
+      <div class="hint">Giữ {ma}, {nhom}: tự thay bằng mã và tên nhóm của khách.</div>
+    </div>
+    <button class="save">Lưu</button>
+  </div>
+</section>
+
+<!-- ============ 6. ADMIN: SỬA BÁO CÁO ============ -->
+<section class="pane" id="p6">
+  <p class="note">Trang admin mới <b>“Báo cáo khách”</b>: mọi chữ của báo cáo xếp <b>đúng thứ tự khách đọc</b>. Mỗi phần bật/tắt được, kéo để đổi thứ tự, có đếm số chữ (giới hạn để không vỡ trang PDF), có xem trước bên phải với mã mẫu. Chỉ áp dụng cho báo cáo; các trang khác không đổi.</p>
+  <div class="adm adm-wide">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+      <div><h2>Báo cáo khách</h2><div class="sub" style="margin:0">Sửa tiêu đề, mô tả từng phần của báo cáo kết quả (web, PDF, email).</div></div>
+      <div style="display:flex;gap:.5rem"><button class="add" style="margin:0">Xem bản PDF ↗</button><button class="save" style="margin:0">Lưu</button></div>
+    </div>
+    <div class="adm-cols">
+      <div>
+        <div class="blk open">
+          <div class="blk-h"><span class="drag">⋮⋮</span><b>Giới thiệu Holland</b><span class="new">MỚI</span><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div>
+          <label>Tiêu đề <span class="cnt">40 / 80</span></label><input value="Hiểu về kết quả trắc nghiệm Holland Code">
+          <label>Nội dung <span class="cnt">1.873 / 3.000</span></label>
+          <div class="rte"><div class="rte-bar"><b>B</b> <i>I</i> 🔗 • ≡</div><div class="rte-body">Trắc nghiệm Holland Code được xây dựng dựa trên lý thuyết lựa chọn nghề nghiệp của nhà tâm lý học người Mỹ John L. Holland…<br><br>Holland phân chia sở thích nghề nghiệp thành sáu nhóm cơ bản…</div></div>
+          <label class="sw" style="margin-top:.6rem"><input type="checkbox" checked><i></i>Hiện sơ đồ 6 nhóm RIASEC</label>
+          <label>Câu khẩu hiệu (mỗi bước cách nhau dấu →)</label><input value="Hiểu bản thân → Khám phá nghề nghiệp → Lựa chọn ngành học → Kiến tạo tương lai">
+          <label>Tên 6 nhóm trong báo cáo (và mô tả 1 dòng trên sơ đồ)</label>
+          <div class="g6">
+            <input value="R · Thực hành – Kỹ thuật"><input value="I · Nghiên cứu – Khám phá"><input value="A · Nghệ thuật – Sáng tạo">
+            <input value="S · Xã hội – Hỗ trợ con người"><input value="E · Quản lý – Kinh doanh"><input value="C · Tổ chức – Quy trình">
+          </div>
+        </div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>Tiêu đề báo cáo</b><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>01 · Nhóm sở thích của bạn</b><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>02 · Mức độ quan tâm theo 6 nhóm</b><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>03 · Ngành học tại Đức</b><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>04 · Đọc thêm</b><span class="new">MỚI</span><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>05 · Bước tiếp theo</b><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>Lưu báo cáo (PDF, email)</b><span class="new">MỚI</span><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><span class="drag">⋮⋮</span><b>Lưu ý cuối báo cáo</b><label class="sw"><input type="checkbox" checked><i></i>Hiện</label></div></div>
+        <div class="blk"><div class="blk-h"><b>Đầu / chân trang PDF</b><span class="new">MỚI</span></div></div>
+        <div class="blk"><div class="blk-h"><b>Email gửi báo cáo</b><span class="new">MỚI</span></div></div>
+        <div class="hint">Chữ tự thay (bấm để chèn): <span class="chip">{ma}</span> <span class="chip">{nhom1}</span> <span class="chip">{nhom2}</span> <span class="chip">{so_cau}</span> — gõ sai sẽ báo đỏ, không cho lưu. Số thứ tự 01, 02… tự đánh lại khi ẩn một phần.</div>
+        <div class="blk" style="margin-top:1rem"><div class="blk-h"><b>Lịch sử thay đổi</b></div>
+          <div class="hist"><span>10:42 03/12 · Vân · Sửa “Giới thiệu Holland”</span><button class="add" style="margin:0">Quay lại bản này</button></div>
+          <div class="hist"><span>09:15 03/12 · Tuấn · Ẩn “Đọc thêm”</span><button class="add" style="margin:0">Quay lại bản này</button></div>
+        </div>
+      </div>
+      <div class="pv">
+        <div class="pv-h"><span>Xem trước</span><select><option>Mã mẫu: IS</option><option>RIA</option><option>SEC</option></select></div>
+        <div class="pv-body">
+          <small style="color:var(--red);font-weight:700;letter-spacing:.1em;font-size:9px">TRƯỚC KHI ĐỌC KẾT QUẢ</small>
+          <div class="serif" style="font-size:15px;margin:.2rem 0 .4rem">Hiểu về kết quả trắc nghiệm Holland Code</div>
+          <p>Trắc nghiệm Holland Code được xây dựng dựa trên lý thuyết lựa chọn nghề nghiệp của nhà tâm lý học người Mỹ John L. Holland…</p>
+          <svg id="riasecMini" viewBox="-120 0 680 400" width="70%" style="display:block;margin:.3rem auto"></svg>
+          <div style="border-top:2px solid var(--ink);margin-top:.6rem;padding-top:.4rem"><b style="color:var(--red)">01</b> <b>NHÓM SỞ THÍCH CỦA BẠN</b></div>
+          <div class="code" style="font-size:26px;margin-top:.3rem">IS</div>
+          <p class="muted">Cập nhật khi rời ô hoặc dừng gõ 0,5 giây (không giật).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro-h small { color:var(--red); font-weight:700; letter-spacing:.14em; font-size:.75rem; text-transform:uppercase; }
+  .intro-h h1 { font-size:clamp(1.4rem,3.5vw,1.9rem); margin:.3rem 0 1rem; }
+  .intro-p { color:var(--ink-2); text-align:justify; margin:0 0 .9rem; }
+  .intro-two { display:grid; gap:1rem; align-items:center; } @media (min-width:52rem) { .intro-two { grid-template-columns:1fr 1.05fr; } }
+  .riasec { margin:0; text-align:center; } .riasec figcaption { font-size:.75rem; color:var(--muted); }
+  .steps4 { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin:1.2rem 0 0; }
+  .steps4 span { background:var(--paper); border:1px solid var(--line); padding:.45rem .9rem; border-radius:999px; font-weight:600; font-size:.85rem; color:var(--navy); position:relative; }
+  .steps4 span:not(:last-child)::after { content:"→"; color:var(--red); margin-left:.6rem; }
+  .result-start { text-align:center; margin-top:2.2rem; padding-top:1.6rem; border-top:3px double var(--line); }
+  .result-start small { color:var(--red); letter-spacing:.14em; font-weight:700; font-size:.78rem; }
+  .result-start h2 { font-size:1.4rem; margin-top:.3rem; }
+  .adm-wide { max-width:76rem; }
+  .adm-cols { display:grid; gap:1rem; margin-top:1rem; } @media (min-width:60rem) { .adm-cols { grid-template-columns:1.25fr 1fr; } }
+  .blk { background:#232327; border:1px solid #333338; border-radius:.6rem; padding:.7rem 1rem; margin-bottom:.5rem; }
+  .blk-h { display:flex; align-items:center; gap:.5rem; } .blk-h b { flex:1; } .blk-h .new { flex:none; }
+  .drag { color:#71717a; cursor:grab; }
+  .sw { display:inline-flex !important; align-items:center; gap:.4rem; font-weight:500 !important; margin:0 !important; font-size:.8rem !important; color:#a1a1aa; }
+  .sw input { display:none; } .sw i { width:30px; height:17px; border-radius:999px; background:#c1121f; position:relative; }
+  .sw i::after { content:""; position:absolute; right:2px; top:2px; width:13px; height:13px; border-radius:50%; background:#fff; }
+  .cnt { float:right; font-weight:400; color:#71717a; font-size:.75rem; }
+  .rte { border:1px solid #3f3f46; border-radius:.4rem; overflow:hidden; } .rte-bar { background:#2c2c31; padding:.3rem .6rem; font-size:.8rem; color:#a1a1aa; border-bottom:1px solid #3f3f46; }
+  .rte-body { padding:.6rem; font-size:.85rem; color:#d4d4d8; min-height:5rem; }
+  .g6 { display:grid; grid-template-columns:repeat(2,1fr); gap:.4rem; } @media (max-width:40rem) { .g6 { grid-template-columns:1fr; } }
+  .chip { display:inline-block; background:#2c2c31; border:1px solid #52525b; border-radius:.3rem; padding:0 .35rem; font-family:monospace; color:#e5e7eb; }
+  .hist { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.45rem 0; border-top:1px solid #333338; font-size:.82rem; color:#a1a1aa; }
+  .pv { background:#fff; color:var(--ink); border-radius:.6rem; overflow:hidden; align-self:start; position:sticky; top:4.5rem; }
+  .pv-h { background:#2c2c31; color:#e5e7eb; display:flex; justify-content:space-between; align-items:center; padding:.45rem .7rem; font-size:.85rem; }
+  .pv-h select { width:auto; padding:.15rem .4rem; }
+  .pv-body { padding:1rem; font-size:11px; line-height:1.5; } .pv-body p { margin:.3rem 0; color:var(--ink-2); }
+</style>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === id));
+    document.querySelectorAll('.demo-bar button').forEach(b => b.classList.toggle('on', b.dataset.p === id));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.demo-bar button').forEach(b => b.onclick = () => show(b.dataset.p));
+  if (/^#p[0-6]$/.test(location.hash)) show(location.hash.slice(1));
+
+  // Sơ đồ 6 nhóm RIASEC (giới thiệu Holland): lục giác, mỗi đỉnh một vòng tròn màu + chữ cái + biểu tượng + tên dài + mô tả 1 dòng.
+  const RIASEC = [
+    ['R', 'Thực hành – Kỹ thuật', 'Máy móc, công cụ, vật thật', '#b45309', 'M-5 5l7-7m1-3a3 3 0 1 0 4 4l-2-2z'],
+    ['I', 'Nghiên cứu – Khám phá', 'Quan sát, phân tích, tìm nguyên nhân', '#1d4ed8', 'M-1 -1m-4 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0m9 4l4 4'],
+    ['A', 'Nghệ thuật – Sáng tạo', 'Ý tưởng, cái đẹp, sự độc đáo', '#9333ea', 'M0 -7a7 7 0 1 0 0 14c2 0 2-2 1-3s0-3 2-3h2a2 2 0 0 0 2-2a7 7 0 0 0-7-6z'],
+    ['S', 'Xã hội – Hỗ trợ con người', 'Giúp đỡ, hướng dẫn, chăm sóc', '#c1121f', 'M-4 -2a2.5 2.5 0 1 0 0.1 0zM4 -2a2.5 2.5 0 1 0 0.1 0zM-8 7c0-3 2-5 4-5s4 2 4 5M0 7c0-3 2-5 4-5s4 2 4 5'],
+    ['E', 'Quản lý – Kinh doanh', 'Dẫn dắt, thuyết phục, ra quyết định', '#0f766e', 'M-7 6l5-5 3 3 6-7m0 0h-4m4 0v4'],
+    ['C', 'Tổ chức – Quy trình', 'Sắp xếp, chính xác, theo quy trình', '#475569', 'M-6 -5l1.5 1.5 3-3M-6 1l1.5 1.5 3-3M0 -4h6M0 2h6M-6 7h12'],
+  ];
+  function riasec(svg, compact) {
+    const cx = 220, cy = 200, R = 120, pt = (i, r) => [cx + r * Math.cos((-90 + 60 * i) * Math.PI / 180), cy + r * Math.sin((-90 + 60 * i) * Math.PI / 180)];
+    let s = `<polygon points="${RIASEC.map((g, i) => pt(i, R).join(',')).join(' ')}" fill="#fbf8f2" stroke="#d8dee5" stroke-width="1.5"/>`;
+    s += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-family="Playfair Display" font-size="26" font-weight="700" fill="#12263f">RIASEC</text>`;
+    s += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="10" fill="#7a8696">6 nhóm sở thích</text>`;
+    RIASEC.forEach(([c, name, desc, color, icon], i) => {
+      const [x, y] = pt(i, R);
+      s += `<circle cx="${x}" cy="${y}" r="27" fill="${color}"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">${c}</text>`;
+      const [ix, iy] = pt(i, R - 48);
+      s += `<g transform="translate(${ix},${iy})" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></g>`;
+      const [lx, ly] = pt(i, R + 42), anchor = Math.abs(lx - cx) < 5 ? 'middle' : lx > cx ? 'start' : 'end';
+      const dx = anchor === 'start' ? -6 : anchor === 'end' ? 6 : 0, dy = i === 0 ? -16 : i === 3 ? 6 : -4;
+      s += `<text x="${lx + dx}" y="${ly + dy}" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="${color}">${name}</text>`;
+      if (!compact) s += `<text x="${lx + dx}" y="${ly + dy + 14}" text-anchor="${anchor}" font-size="10.5" fill="#44546a">${desc}</text>`;
+    });
+    svg.innerHTML = s;
+  }
+  riasec(document.getElementById('riasec'), false);
+  riasec(document.getElementById('riasecMini'), true);
+  document.getElementById('sendBtn').onclick = () => { document.getElementById('sent').style.display = 'block'; };
+
+  const G = [['R','Kỹ thuật'],['I','Nghiên cứu'],['A','Nghệ thuật'],['S','Xã hội'],['E','Quản lý'],['C','Nghiệp vụ']];
+  // điểm theo thứ tự R I A S E C
+  const now = {R:3.33, I:4.67, A:4.17, S:4.33, E:2.33, C:3.17};
+  const prev = {R:3.5, I:4.17, A:4.5, S:3.67, E:2.67, C:3.33};
+  const band = v => v > 4.2 ? 'Rất quan tâm' : v > 3.6 ? 'Quan tâm' : v > 3 ? 'Bình thường' : 'Ít quan tâm';
+  const top2 = ['I','S'];
+
+  function hex(svg, values, prevValues, showNum) {
+    const cx = 150, cy = 150, R = 115, pt = (i, r) => [cx + r * Math.cos((-90 + 60 * i) * Math.PI / 180), cy + r * Math.sin((-90 + 60 * i) * Math.PI / 180)];
+    const poly = f => G.map((g, i) => pt(i, f(g[0], i)).map(n => n.toFixed(1)).join(',')).join(' ');
+    let s = `<polygon points="${poly(() => R)}" fill="#fff" stroke="#cfd6de"/><polygon points="${poly(() => R * .6)}" fill="none" stroke="#e3e7ec" stroke-dasharray="3 4"/>`;
+    G.forEach((g, i) => { const [x, y] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#eef1f4"/>`; });
+    if (prevValues) s += `<polygon points="${poly(c => R * prevValues[c] / 5)}" fill="none" stroke="#9aa7b6" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    s += `<polygon points="${poly(c => R * values[c] / 5)}" fill="rgba(193,18,31,.10)" stroke="#c1121f" stroke-width="2"/>`;
+    G.forEach((g, i) => {
+      const [x, y] = pt(i, R * values[g[0]] / 5); s += `<circle cx="${x}" cy="${y}" r="4" fill="#c1121f"/>`;
+      const [lx, ly] = pt(i, R + 22); const anchor = Math.abs(lx - cx) < 5 ? 'middle' : lx > cx ? 'start' : 'end';
+      s += `<text x="${lx}" y="${ly + 4}" text-anchor="${anchor}" font-size="12" fill="#12263f" font-weight="600">${g[1]} (${g[0]})${showNum ? ' · ' + values[g[0]].toFixed(2).replace('.', ',') : ''}</text>`;
+    });
+    svg.innerHTML = s;
+  }
+  document.querySelectorAll('.hexc').forEach(svg => hex(svg, now, svg.dataset.prev ? prev : null, svg.dataset.values === '1'));
+
+  const order = Object.keys(now).sort((a, b) => now[b] - now[a]);
+  const scaleRows = order.map(c => `<tr><td><b>${c}</b> ${G.find(g => g[0] === c)[1]}</td><td><div class="track"><i class="${top2.includes(c) ? 'top' : ''}" style="width:${now[c] / 5 * 100}%"></i></div></td><td>${band(now[c])}</td></tr>`).join('');
+  document.getElementById('scaleKhach').innerHTML = scaleRows;
+  document.getElementById('scaleMail').innerHTML = scaleRows;
+  document.getElementById('scoreTbl').innerHTML += order.map(c => {
+    const d = now[c] - prev[c];
+    return `<tr><td><b>${c}</b> ${G.find(g => g[0] === c)[1]}</td><td style="width:35%"><div class="track"><i class="${top2.includes(c) ? 'top' : ''}" style="width:${now[c] / 5 * 100}%"></i></div></td><td class="num"><b>${now[c].toFixed(2).replace('.', ',')}</b></td><td class="num muted">${prev[c].toFixed(2).replace('.', ',')} <span style="color:${d >= 0 ? '#1f7a4d' : '#c1121f'}">${d >= 0 ? '▲' : '▼'}</span></td><td class="small">${band(now[c])}</td></tr>`;
+  }).join('');
+
+  // phân bố 1–5 sao
+  const dist = [2, 5, 9, 12, 8];
+  let d = '';
+  dist.forEach((n, i) => { const h = n * 9, x = 20 + i * 60; d += `<rect x="${x}" y="${125 - h}" width="40" height="${h}" fill="${i >= 3 ? '#c1121f' : '#9aa7b6'}" rx="3"/><text x="${x + 20}" y="${120 - h}" text-anchor="middle" font-size="12" font-weight="600">${n}</text><text x="${x + 20}" y="142" text-anchor="middle" font-size="11" fill="#7a8696">${i + 1} sao</text>`; });
+  document.getElementById('dist').innerHTML = d;
+
+  // chấm từng câu
+  const items = {R:[4,4,3,3,3,3], I:[5,5,5,5,4,4], A:[5,4,4,4,4,4], S:[5,5,4,4,4,4], E:[3,3,2,2,2,2], C:[4,3,3,3,3,3]};
+  let p = '';
+  G.forEach((g, i) => { const x = 30 + i * 50; p += `<text x="${x}" y="145" text-anchor="middle" font-size="11" fill="#7a8696">${g[0]}</text><line x1="${x}" y1="10" x2="${x}" y2="130" stroke="#eef1f4"/>`;
+    items[g[0]].forEach((v, k) => { p += `<circle cx="${x - 10 + k * 4}" cy="${130 - (v - 1) * 28}" r="3.5" fill="${top2.includes(g[0]) ? '#c1121f' : '#5b6b80'}" opacity=".8"/>`; }); });
+  [1,2,3,4,5].forEach(v => p += `<text x="4" y="${134 - (v - 1) * 28}" font-size="9" fill="#a0aab6">${v}</text>`);
+  document.getElementById('dots').innerHTML = p;
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Setting;
+use App\Modules\Assessment\Support\ReportLayout;
 use App\Support\IntroBlocks;
 use Illuminate\Database\Seeder;
 
@@ -166,6 +167,29 @@ class SettingSeeder extends Seeder
                 'report_retake' => 'Làm lại với câu hỏi mới',
                 'report_once_note' => 'Báo cáo chỉ xem được trên thẻ (tab) này. Đóng thẻ là báo cáo đóng.',
                 'report_loading' => 'Đang mở báo cáo…',
+                // Báo cáo khách – thiết kế mới (03/12/2026), sửa ở "Báo cáo khách"
+                'report_intro_kicker' => 'Trước khi đọc kết quả',
+                'report_intro_body' => ReportLayout::INTRO_DEFAULT,
+                'report_intro_diagram' => '1',
+                'report_intro_diagram_caption' => 'Sơ đồ 6 nhóm sở thích nghề nghiệp RIASEC',
+                'report_intro_portrait' => '',
+                'report_intro_portrait_caption' => 'John L. Holland (1919–2008)',
+                'report_intro_slogan' => 'Hiểu bản thân → Khám phá nghề nghiệp → Lựa chọn ngành học → Kiến tạo tương lai',
+                'report_hex_caption' => 'Vùng tô đỏ thể hiện mức độ quan tâm của bạn ở 6 nhóm',
+                'report_reads_intro' => 'Bài viết trên viger.edu.vn giúp bạn hiểu sâu hơn kết quả của mình.',
+                'report_reads_more' => 'Đọc bài viết →',
+                'report_links' => '[]',
+                'report_print_contact_title' => 'Liên hệ chuyên viên VIGER EDU',
+                'report_save_text' => 'Báo cáo chỉ xem được trên thẻ này. Bạn có thể lưu lại để xem sau.',
+                'report_pdf_button' => 'Tải PDF',
+                'report_pdf_hint' => 'Bấm “Tải PDF” rồi chọn “Lưu thành PDF” trong hộp in của trình duyệt.',
+                'report_email_button' => 'Gửi báo cáo vào email',
+                'report_email_sent' => 'Đã gửi báo cáo tới {email} (email bạn đã xác nhận). Bạn kiểm tra cả mục Thư rác / Quảng cáo.',
+                'report_email_limit' => 'Bạn đã gửi báo cáo nhiều lần. Vui lòng kiểm tra hộp thư (cả mục Thư rác).',
+                'report_email_max' => '3',
+                'report_email_subject' => 'Kết quả trắc nghiệm Holland của bạn: {ma} – {nhom}',
+                'report_email_intro' => 'Chào bạn, cảm ơn bạn đã làm trắc nghiệm Holland cùng VIGER EDU. Đây là kết quả của bạn:',
+                'report_email_outro' => 'Bạn nhận email này vì đã bấm "Gửi báo cáo vào email" trên trang trắc nghiệm Holland của VIGER EDU.',
                 'contacts_days' => '7', // "Khách cần liên lạc" hiện khách của bấy nhiêu ngày gần nhất (không ghi ra trên trang của nhân viên)
                 'report_note' => 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.',
                 'report_tip' => 'Lời khuyên: tra tên ngành tiếng Đức trên Hochschulkompass để xem các trường đang đào tạo.',

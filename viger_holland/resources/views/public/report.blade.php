@@ -10,6 +10,10 @@
 @section('title', setting('report_kicker'))
 @section('noindex', true)
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/bao-cao.css') }}">
+@endpush
+
 @section('content')
     <div class="ksec" data-report-page data-view-url="{{ route('report.view') }}" data-track-url="{{ route('tracking.event') }}" @if ($key) data-key="{{ $key }}" @endif>
         <div data-report-holder>

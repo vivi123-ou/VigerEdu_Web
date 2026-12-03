@@ -28,6 +28,7 @@ Route::middleware('noindex')->group(function (): void {
     Route::post('xac-nhan/gui-lai', [ReportController::class, 'resend'])->middleware('throttle:report-resend')->name('report.resend');
     Route::get('bao-cao', [ReportController::class, 'show'])->name('report.show');
     Route::post('bao-cao/xem', [ReportController::class, 'view'])->middleware('throttle:report-view')->name('report.view');
+    Route::post('bao-cao/gui-email', [ReportController::class, 'email'])->middleware('throttle:report-resend')->name('report.email');
 });
 
 // Hành vi từ trình duyệt (bấm Gọi / Zalo trên báo cáo), gửi kèm sang CRM (H5).

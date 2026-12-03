@@ -64,7 +64,7 @@ class HollandApiTest extends TestCase
 
         $customer = $this->getJson(route('api.results.show', $session->uuid), $headers)->assertOk()
             ->assertJsonPath('view', 'khach')->assertJsonPath('code', 'IS')
-            ->assertJsonPath('names', ['Nghiên cứu', 'Xã hội'])
+            ->assertJsonPath('names', ['Nghiên cứu – Khám phá', 'Xã hội – Hỗ trợ con người'])
             ->assertJsonPath('majors.0.name_vi', 'Tâm lý học');
         $counsellor = $this->getJson(route('api.results.show', [$session->uuid, 'view' => 'tuvan']), $headers)->assertOk()
             ->assertJsonPath('holland_result.code_full', 'ISA')

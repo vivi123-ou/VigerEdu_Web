@@ -27,6 +27,7 @@ final class HistoryReverter
         return match (true) {
             $subject === AdminActivity::SUBJECT_GROUPS, $subject === IntroBlocks::SUBJECT => 'intro',
             $subject === AdminActivity::SUBJECT_SETTINGS.'.report' => 'report-pages',
+            $subject === AdminActivity::SUBJECT_SETTINGS.'.report_layout' => 'report-layout',
             str_starts_with($subject, AdminActivity::SUBJECT_SETTINGS.'.') => substr($subject, strlen(AdminActivity::SUBJECT_SETTINGS) + 1),
             default => null,
         };

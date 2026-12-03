@@ -1,0 +1,181 @@
+/*
+ * Báo cáo khách – thiết kế "Hồ sơ học thuật châu Âu" (Vân chọn 03/12/2026, dựng lại từ bản Gemini, phương án 1).
+ * Dùng cho resources/views/public/partials/report-body.blade.php và public/report/*.blade.php.
+ * Ưu tiên điện thoại (360 px) rồi máy tính; @media print = bản PDF khổ A4 (lề 15 mm, nền trắng, không cắt đôi khối).
+ * Màu, font lấy biến của trang khách (khach.css); chỉ thêm màu nhấn vàng đồng #B5892E lấy từ khiên trong logo.
+ */
+.rp{--rp-red:#C1121F;--rp-navy:#12263F;--rp-cream:#FBF8F2;--rp-ink:#12263F;--rp-sub:#44546A;--rp-mute:#64748B;--rp-line:#E3E7EC;--rp-gold:#B5892E;--rp-gold-soft:#F8F3E8;--rp-navy-soft:#EEF2F6;--rp-red-soft:#FDF2F3;
+  --rp-serif:var(--font-heading,"Playfair Display"),Georgia,serif;--rp-sans:var(--font-body,Inter),system-ui,sans-serif;
+  max-width:880px;margin:0 auto;padding:0 16px 8px;font-family:var(--rp-sans);color:var(--rp-ink);line-height:1.65;font-size:15px}
+.rp *{box-sizing:border-box}
+.rp h1,.rp h2,.rp h3,.rp h4,.rp p,.rp figure{margin:0}
+.rp svg{display:block;max-width:100%}
+.rp-print-only{display:none}
+
+/* Đầu bản in (ẩn trên web) */
+.rp-brand{display:none;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:3px solid var(--rp-red);margin-bottom:18px}
+.rp-brand__left{display:flex;align-items:center;gap:12px}
+.rp-brand__left img{width:52px;height:52px;object-fit:contain}
+.rp-brand__name{font:700 1.3rem/1.1 var(--rp-serif);letter-spacing:.04em;color:var(--rp-navy)}
+.rp-brand__tag{font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--rp-sub);margin-top:3px}
+.rp-brand__right{font-size:.78rem;color:var(--rp-sub);line-height:1.55;text-align:right}
+.rp-brand__right strong{color:var(--rp-navy)}
+
+/* Giới thiệu Holland */
+.rp-intro{background:var(--rp-cream);border:1px solid var(--rp-line);border-radius:6px;padding:20px 16px;margin-bottom:28px}
+.rp-eyebrow{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--rp-red);margin-bottom:6px}
+.rp-intro__title{font:700 1.45rem/1.28 var(--rp-serif);color:var(--rp-navy);margin-bottom:14px}
+.rp-intro__body p{color:var(--rp-sub);font-size:.95rem;margin:0 0 12px}
+.rp-intro__body a{color:var(--rp-red)}
+.rp-intro__visual{display:grid;gap:16px;margin:8px 0 18px;align-items:center}
+.rp-card{background:#fff;border:1px solid var(--rp-line);border-radius:6px;padding:12px}
+.rp-riasec figcaption,.rp-hex figcaption{font-size:.75rem;color:var(--rp-mute);text-align:center;margin-top:4px}
+.rp-riasec__center{font:700 30px var(--rp-serif);fill:var(--rp-navy)}
+.rp-riasec__sub{font-size:12px;fill:#7A8696}
+.rp-riasec__letter{font:700 26px var(--rp-sans);fill:#fff}
+.rp-riasec__name{font:700 15px var(--rp-sans)}
+.rp-riasec__desc{font-size:12.5px;fill:#44546A}
+.rp-portrait{text-align:center;max-width:220px;margin:0 auto}
+.rp-portrait img{width:100%;max-width:160px;height:auto;border-radius:4px;filter:grayscale(.15)}
+.rp-portrait figcaption{font:italic 600 .85rem/1.3 var(--rp-serif);color:var(--rp-navy);margin-top:8px}
+.rp-flow{list-style:none;display:grid;gap:8px;margin:16px 0 0;padding:16px 0 0;border-top:1px solid var(--rp-line)}
+.rp-flow li{background:#fff;border:1px solid var(--rp-line);border-left:3px solid var(--rp-gold);border-radius:4px;padding:8px 12px;font-size:.84rem;font-weight:600;color:var(--rp-navy)}
+.rp-flow li span{color:var(--rp-gold)}
+
+/* Tiêu đề kết quả */
+.rp-banner{text-align:center;padding:22px 12px;margin-bottom:8px;border-top:2px solid var(--rp-navy);border-bottom:2px solid var(--rp-navy)}
+.rp-banner__kicker{font-size:.76rem;font-weight:700;letter-spacing:.18em;color:var(--rp-red);text-transform:uppercase}
+.rp-banner__title{font:700 1.6rem/1.25 var(--rp-serif);color:var(--rp-navy);margin:6px 0 8px}
+.rp-banner__opening{color:var(--rp-sub);max-width:640px;margin:0 auto 6px}
+.rp-banner__meta{font-size:.82rem;color:var(--rp-sub)}
+
+/* Tiêu đề phần 01–05 */
+.rp-sec{margin-top:30px}
+.rp-head{display:flex;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--rp-navy);margin-bottom:16px}
+.rp-head__no{font:700 1.25rem var(--rp-serif);color:var(--rp-red)}
+.rp-head__title{font:700 1.2rem var(--rp-serif);color:var(--rp-navy)}
+.rp-lead{color:var(--rp-sub);font-size:.9rem;margin:-6px 0 12px}
+
+/* 01 Nhóm sở thích */
+.rp-groups__grid{display:grid;gap:18px;align-items:start}
+.rp-code{display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:14px 16px;background:var(--rp-cream);border:1px solid var(--rp-line);border-radius:6px}
+.rp-code__letters{font:700 3.3rem/.95 var(--rp-serif);color:var(--rp-red);letter-spacing:.04em}
+.rp-code__names{font-weight:600;color:var(--rp-navy)}
+.rp-trait{margin-bottom:14px;padding-left:12px;border-left:3px solid var(--rp-navy)}
+.rp-trait--second{border-left-color:var(--rp-red)}
+.rp-trait--third{border-left-color:var(--rp-gold)}
+.rp-trait h3{font-size:.97rem;font-weight:700;color:var(--rp-navy);margin-bottom:3px}
+.rp-trait p{font-size:.92rem;color:var(--rp-sub)}
+.rp-hex{text-align:center}
+.rp-hex__label{font:700 18px var(--rp-sans)}
+.rp-combo{background:var(--rp-gold-soft);border:1px solid var(--rp-gold);border-radius:6px;padding:14px 16px;margin-top:16px}
+.rp-combo h4{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rp-navy);margin-bottom:4px}
+.rp-combo p{font-size:.93rem}
+
+/* 02 Mức độ quan tâm */
+.rp-scale{display:flex;flex-direction:column;gap:8px}
+.rp-scale__row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:10px 14px;background:#fff;border:1px solid var(--rp-line);border-radius:6px}
+.rp-scale__name{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--rp-navy)}
+.rp-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0}
+.rp-scale__bar{grid-column:1/-1;height:8px;background:#E9EEF3;border-radius:999px;overflow:hidden}
+.rp-scale__bar i{display:block;height:100%;background:#8FA0B5;border-radius:999px}
+.rp-scale__row.is-top .rp-scale__bar i{background:var(--rp-red)}
+.rp-scale__level{font-size:.82rem;font-weight:600;color:var(--rp-sub);text-align:right}
+.rp-scale__row.is-top .rp-scale__level{color:var(--rp-red);font-weight:700}
+
+/* 03 Ngành học */
+.rp-majors{display:flex;flex-direction:column;gap:12px}
+.rp-major{background:#fff;border:1px solid var(--rp-line);border-left:4px solid var(--rp-navy);border-radius:6px;padding:14px 16px}
+.rp-major--main{border-left-color:var(--rp-red);background:var(--rp-cream)}
+.rp-major__top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.rp-major h3{font:700 1.1rem var(--rp-serif);color:var(--rp-navy);display:inline}
+.rp-major__de{font-size:.85rem;color:var(--rp-sub);margin-left:6px}
+.rp-pill{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:4px;background:var(--rp-navy-soft);color:var(--rp-navy);white-space:nowrap}
+.rp-pill--1{background:var(--rp-red-soft);color:var(--rp-red);border:1px solid rgba(193,18,31,.25)}
+.rp-pill--2{background:var(--rp-gold-soft);color:#7A5A12}
+.rp-major__why,.rp-major__jobs{font-size:.9rem;color:var(--rp-sub)}
+.rp-major__jobs{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rp-line);color:var(--rp-navy)}
+.rp-major__why span,.rp-major__jobs span{color:var(--rp-mute);font-weight:600}
+
+/* 04 Đọc thêm */
+.rp-reads{display:grid;gap:12px}
+.rp .rp-read{display:flex;flex-direction:column;gap:4px;background:var(--rp-cream);border:1px solid var(--rp-line);border-radius:6px;padding:14px 16px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.rp-read:hover{border-color:var(--rp-red);transform:translateY(-2px)}
+.rp-read__tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--rp-red)}
+.rp-read h3{font-size:.96rem;font-weight:700;color:var(--rp-navy);line-height:1.35}
+.rp-read p{font-size:.84rem;color:var(--rp-sub);line-height:1.45}
+.rp-read__more{font-size:.8rem;font-weight:600;color:var(--rp-gold);margin-top:auto;padding-top:6px}
+
+/* 05 Bước tiếp theo */
+.rp-next{display:grid;gap:18px;align-items:center;background:var(--rp-navy);color:#fff;border-radius:6px;padding:22px 20px}
+.rp-next h3{font:700 1.22rem/1.3 var(--rp-serif);margin-bottom:8px}
+.rp-next p{font-size:.92rem;opacity:.92}
+.rp-next__lead{margin-top:10px;font-weight:600}
+.rp-next__topics{margin:8px 0 0;padding-left:18px;font-size:.9rem;opacity:.92}
+.rp-next__topics li{margin-bottom:4px}
+.rp-next__cta{display:flex;flex-direction:column;gap:10px}
+.rp-next__print{flex-direction:column;gap:2px;font-size:.85rem;border:1px solid var(--rp-navy);border-radius:6px;padding:10px 12px}
+.rp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:4px;font:700 .92rem var(--rp-sans);cursor:pointer;text-align:center;border:1px solid transparent;text-decoration:none}
+.rp .rp-btn--red{background:var(--rp-red);color:#fff}
+.rp .rp-btn--light{background:#fff;color:var(--rp-navy);border-color:var(--rp-line)}
+.rp-btn--outline{background:#fff;color:var(--rp-navy);border-color:var(--rp-navy);padding:9px 15px;font-size:.86rem}
+.rp-btn--outline:hover{background:var(--rp-navy);color:#fff}
+.rp-btn--outline:disabled{opacity:.55;cursor:default;background:#fff;color:var(--rp-navy)}
+.rp-btn .ic{width:18px;height:18px}
+
+/* Lưu báo cáo */
+.rp-save{margin-top:26px;padding:16px;background:var(--rp-cream);border:1px dashed #CBD5E1;border-radius:6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.rp-save__text{display:flex;flex-direction:column;font-size:.86rem;color:var(--rp-sub)}
+.rp-save__text strong{color:var(--rp-navy);font-size:.95rem}
+.rp-save__btns{display:flex;flex-wrap:wrap;gap:10px}
+.rp-save__msg{width:100%;padding:8px 12px;border-radius:4px;font-size:.86rem;background:#E9F6EF;color:#166534}
+.rp-save__msg.is-error{background:#FDF2F3;color:var(--rp-red)}
+.rp-save__hint{width:100%;font-size:.78rem;color:var(--rp-mute)}
+
+/* Lưu ý cuối */
+.rp-notes{margin-top:22px;padding-top:14px;border-top:1px solid var(--rp-line);font-size:.82rem;color:var(--rp-mute)}
+.rp-notes p{margin:0 0 6px;font-style:italic}
+.rp-notes__tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:12px;font-style:normal}
+
+@media (min-width:640px){
+  .rp{font-size:15.5px}
+  .rp-intro{padding:28px 30px}
+  .rp-intro__title{font-size:1.75rem}
+  .rp-intro__body p{text-align:justify}
+  .rp-intro__visual--portrait{grid-template-columns:1fr 190px}
+  .rp-flow{grid-template-columns:repeat(4,1fr)}
+  .rp-banner__title{font-size:2.1rem}
+  .rp-groups__grid{grid-template-columns:1.15fr 1fr}
+  .rp-scale__row{grid-template-columns:240px 1fr 130px}
+  .rp-scale__bar{grid-column:auto}
+  .rp-reads{grid-template-columns:repeat(3,1fr)}
+  .rp-next{grid-template-columns:1.4fr 1fr}
+}
+
+/* Bản in / PDF (Ctrl+P → Lưu thành PDF) */
+@page{size:A4 portrait;margin:15mm 15mm 18mm;
+  @bottom-left{content:"VIGER EDU · holland.viger.edu.vn";font:9pt Inter,sans-serif;color:#64748B}
+  @bottom-right{content:"Trang " counter(page) " / " counter(pages);font:9pt Inter,sans-serif;color:#64748B}}
+@media print{
+  html,body{background:#fff !important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .k .khdr,.k .kfoot,.skip-link,#viger-chatbot,[data-report-closed],.rp-web-only{display:none !important}
+  .k .kmain,.k .ksec{padding:0 !important;margin:0 !important}
+  .rp{max-width:none;padding:0;font-size:10.5pt}
+  .rp-brand{display:flex}
+  .rp-print-only{display:block}
+  .rp-next__print{display:flex}
+  .rp-intro,.rp-code,.rp-major,.rp-read,.rp-scale__row,.rp-card{background:#fff !important}
+  .rp-intro__visual--portrait{grid-template-columns:1fr 150px}
+  .rp-flow{grid-template-columns:repeat(4,1fr)}
+  .rp-groups__grid{grid-template-columns:1.15fr 1fr}
+  .rp-scale__row{grid-template-columns:200px 1fr 110px;padding:6px 10px}
+  .rp-scale__bar{grid-column:auto}
+  .rp-reads{grid-template-columns:repeat(3,1fr)}
+  .rp-read__url{font-size:8pt;color:#64748B;word-break:break-all}
+  .rp-next{background:#fff !important;color:var(--rp-navy) !important;border:1.5px solid var(--rp-navy);grid-template-columns:1.4fr 1fr}
+  .rp-intro{break-after:page}
+  .rp-banner,.rp-groups__grid,.rp-combo,.rp-scale__row,.rp-major,.rp-read,.rp-next,.rp-notes,.rp-riasec,.rp-flow{break-inside:avoid;page-break-inside:avoid}
+  .rp-head{break-after:avoid;page-break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}

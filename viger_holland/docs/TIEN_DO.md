@@ -33,6 +33,18 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 | H6. Admin (Filament): danh mục, trường & vùng, form, danh sách khách, số liệu, lịch sử, trang nội dung | ✅ Xong (18/11) |
 | H7. API chatbot, sao lưu, tài liệu, nghiệm thu | ✅ Xong (18/11), chờ nghiệm thu |
 
+### Báo cáo khách mới (03/12/2026, Thầy yêu cầu, Vân chọn thiết kế "Hồ sơ học thuật châu Âu" từ bản Gemini)
+
+- Kéo bản mới từ GitHub (CRM, chatbot, web chính của Hoàng). Nhánh `holland/bao-cao-moi`.
+- Báo cáo khách dựng lại: đầu báo cáo "Hiểu về kết quả trắc nghiệm Holland Code" (nguyên văn Thầy) + **sơ đồ 6 nhóm RIASEC** (SVG, chèn sau đoạn 2) + ô ảnh chân dung (tùy chọn) + khẩu hiệu 4 bước → tiêu đề kết quả (tên 2 nhóm, ngày làm bài; không họ tên, không mã báo cáo) → 01–05 → Lưu báo cáo → Lưu ý.
+- **Tải PDF**: in của trình duyệt (`public/css/bao-cao.css` @media print): đầu trang logo + liên hệ, giới thiệu một trang riêng, không cắt đôi khối, số trang tự động, nút bấm thay bằng khung liên hệ. Không thêm thư viện.
+- **Gửi báo cáo vào email** (`ReportMail`, hàng đợi): nội dung trong email, không link, chỉ tới email đã xác nhận, cần chìa khóa xem của thẻ, tối đa 3 lần / lượt.
+- **Đọc thêm**: link bài viết do admin gắn, lọc theo mã khách, tối đa 6.
+- Admin **Báo cáo khách** (`ReportLayoutPage`, `ReportLayout`): thứ tự / bật tắt / tiêu đề từng phần (số 01, 02… tự đánh), giới thiệu, tên dài 6 nhóm chỉ trong báo cáo, mọi chữ của báo cáo, email; giới hạn số chữ; xem trước với bài làm gần nhất. Trang cũ đổi tên "Chữ trang làm bài & email mã". Đọc cài đặt 1 truy vấn / trang.
+- Sự kiện mới gửi CRM: `report_emailed`, `report_pdf_clicked`, `read_more_clicked` (hợp đồng bản 3.2, cả 2 bản).
+- **Sửa lỗi:** đoạn JS "tải lại trang vẫn còn báo cáo" chưa từng được lưu vào `khach.js` (khách bấm F5 thì kẹt ở "Đang mở báo cáo…") → đã viết lại.
+- Còn chờ: báo cáo tư vấn 3 tầng mở từ CRM bằng link có chữ ký; làm đẹp trang bắt đầu (chờ bản Gemini); danh sách lỗi Vân gửi.
+
 ### Ý Thầy 18/11: nhật ký, trường ↔ ngành, chống tấn công (Vân chốt: trường có ngành chỉ quản trị viên + tư vấn viên thấy; nơi lưu sao lưu ngoài máy chủ tính sau)
 
 - **Rà lỗi trên trình duyệt thật** (Edge, 3 vai trò, mọi trang): không lỗi máy chủ / JS; sửa nút "Chép" ở Ô giới thiệu. Trang không có quyền báo 404 đúng.

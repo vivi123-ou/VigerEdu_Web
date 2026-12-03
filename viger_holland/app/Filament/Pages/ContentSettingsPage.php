@@ -233,9 +233,14 @@ abstract class ContentSettingsPage extends Page implements HasTable
         $config = static::contentConfig();
         $values = ContentPages::currentValues($config);
         foreach (ContentPages::fields($config) as $field) {
-            if ($field['type'] === 'links') {
-                $values[$field['key']] = ContentPages::links($values[$field['key']]);
-            }
+            $key = $field['key'];
+            $values[$key] = match ($field['type']) {
+                'links' => ContentPages::links($values[$key]),
+                'reads' => array_values(array_filter((array) json_decode((string) $values[$key], true), 'is_array')),
+                'sections' => ContentPages::sectionRows($field, $values[$key]),
+                'toggle' => ($values[$key] ?? (string) ($field['default'] ?? '0')) === '1',
+                default => $values[$key] ?? ($field['default'] ?? null),
+            };
         }
 
         $this->form->fill($values);

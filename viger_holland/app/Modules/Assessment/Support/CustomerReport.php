@@ -32,7 +32,8 @@ final class CustomerReport
         $groups = $result['groups'];
         $order = $result['order'];
         $types = RiasecType::query()->get()->keyBy('code');
-        $name = fn (string $g): string => (string) ($types[$g]->name ?? $g);
+        // Tên dài của Thầy (ví dụ "Nghiên cứu – Khám phá"), chỉ dùng trong báo cáo; admin đổi ở "Báo cáo khách".
+        $name = fn (string $g): string => ReportLayout::groupName($g);
         $pair = RiasecPair::query()->where('pair', RiasecPair::keyFor($letters[0], $letters[1]))->first();
         $distance = ScoringEngine::hexDistance($letters[0], $letters[1]);
 
@@ -43,7 +44,7 @@ final class CustomerReport
         $explain = [];
         foreach (array_slice($letters, 0, 2) as $i => $g) {
             $explain[] = [
-                'heading' => $fill(setting($i === 0 ? 'report_first_heading' : 'report_second_heading', $i === 0 ? 'Nhóm nổi bật nhất' : 'Nhóm thứ hai')).' – '.$name($g).' ('.$g.')',
+                'heading' => $fill(setting($i === 0 ? 'report_first_heading' : 'report_second_heading', $i === 0 ? 'Nhóm nổi bật nhất' : 'Nhóm thứ hai')).': '.$name($g).' ('.$g.')',
                 'text' => $types[$g]->description ?? setting('group_desc_'.$g),
             ];
         }
@@ -53,7 +54,7 @@ final class CustomerReport
             $letter = ThirdLetter::query()->where('code', $letters[2])->first();
             $override = CodeOverride::query()->where('code', $code)->first();
             $third = [
-                'heading' => $fill(setting('report_third_heading', 'Chữ thứ ba')).' – '.$name($letters[2]).' ('.$letters[2].')',
+                'heading' => $fill(setting('report_third_heading', 'Chữ thứ ba')).': '.$name($letters[2]).' ('.$letters[2].')',
                 // Ưu tiên: đoạn riêng của đúng mã 3 chữ (code_overrides) → đoạn "Chữ thứ ba" của nhóm → câu mẫu trong cài đặt.
                 'text' => $override?->interpretation ?: $letter?->description ?: strtr((string) setting('report_third_text', ''), [
                     '{nhom3}' => $name($letters[2]),
@@ -68,19 +69,21 @@ final class CustomerReport
         $scale = [];
         foreach ($order as $i => $g) {
             $scale[] = [
-                'code' => $g, 'name' => $name($g), 'band' => $groups[$g]['band'],
+                'code' => $g, 'name' => $name($g), 'band' => $groups[$g]['band'], 'color' => ReportLayout::GROUPS[$g][2] ?? '#334155',
                 'width' => (int) round(max(0, min(5, $groups[$g]['mean'])) / 5 * 100), 'top' => $i < 2,
             ];
         }
 
         return [
             'code' => $code,
+            'letters' => array_slice($letters, 0, 2),
+            'completed_at' => $session->completed_at,
             'names' => array_map($name, array_slice($letters, 0, 2)),
             'opening' => $fill(setting('report_opening')),
             'explain' => $explain,
             'third' => $third,
             'combine' => $combine,
-            'hexagon' => Hexagon::make($groups, array_slice($letters, 0, 2), $name),
+            'hexagon' => Hexagon::make($groups, array_slice($letters, 0, 2), fn (string $g): string => ''),
             'scale' => $scale,
             'ticks' => array_column(TestConfig::get('bands') ?? [], 'label'),
             'majors' => self::majors($result['customer']['majors'] ?? [], implode(' – ', array_map($name, array_slice($letters, 0, 2))), $fill),

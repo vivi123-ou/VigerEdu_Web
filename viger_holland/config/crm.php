@@ -28,5 +28,5 @@ return [
     ],
 
     /** Loại hành vi nhận từ trình duyệt qua POST /t (các loại còn lại do máy chủ tự ghi). */
-    'browser_events' => ['cta_call_clicked', 'cta_zalo_clicked'],
+    'browser_events' => ['cta_call_clicked', 'cta_zalo_clicked', 'report_pdf_clicked', 'read_more_clicked'],
 ];
