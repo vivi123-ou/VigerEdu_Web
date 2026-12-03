@@ -70,7 +70,7 @@ class CrmHollandLinkTest extends TestCase
         $this->assertSame('IAS', $lead->holland_code ?? $lead->hollandCode());
         $this->assertSame('https://holland.viger.test/admin/bao-cao?ma=abc', $lead->holland_report_url);
 
-        $this->get(self::CRM."/leads/{$lead->id}")->assertSee('Xem bài làm trên Holland');
+        $this->get(self::CRM."/leads/{$lead->id}")->assertSee('Mở báo cáo tư vấn Holland');
     }
 
     public function test_customer_code_matches_first_and_lead_events_are_logged(): void

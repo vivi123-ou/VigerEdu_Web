@@ -108,7 +108,7 @@
                     <h3 class="section-title"><span>IV</span>Thông tin Holland <small class="muted">(nếu có)</small></h3>
                     <div class="holland-links">
                         @if ($lead->holland_report_url)
-                            <a href="{{ $lead->holland_report_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Xem bài làm trên Holland ↗</a>
+                            <a href="{{ $lead->holland_report_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="Báo cáo chi tiết cho tư vấn viên: biểu đồ, chỉ số, ngành và trường gợi ý. Link có chữ ký, không cần đăng nhập Holland.">Mở báo cáo tư vấn Holland ↗</a>
                         @endif
                         <button type="button" class="btn btn-outline btn-sm" data-copy="{{ $lead->hollandInviteUrl() }}"
                                 title="Gửi link này cho khách qua Zalo / email. Khách làm xong, kết quả tự về hồ sơ này.">
