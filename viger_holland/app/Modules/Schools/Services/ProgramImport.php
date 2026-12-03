@@ -73,7 +73,7 @@ class ProgramImport extends SpreadsheetImport
         }
 
         $program = SchoolProgram::query()->firstOrNew([
-            'school_id' => $schoolId, 'major_id' => $majorId, 'degree' => (string) $values['degree'],
+            'school_id' => $schoolId, 'major_id' => $majorId, 'degree' => self::degreeFor($values['degree'], $values['study_form']),
         ]);
         $program->fill(array_filter([
             'program_name' => $values['program_name'], 'language' => $values['language'], 'study_form' => $values['study_form'],
@@ -83,6 +83,18 @@ class ProgramImport extends SpreadsheetImport
         $program->save();
 
         return [$created ? 'created' : 'updated'];
+    }
+
+    /**
+     * Bậc học lưu kèm "(dual)" khi học kép, để bản học thường và bản dual của cùng trường, cùng ngành là 2 dòng riêng
+     * (mỗi trường, ngành, bậc chỉ có một dòng).
+     */
+    public static function degreeFor(?string $degree, ?string $studyForm): string
+    {
+        $degree = trim((string) $degree);
+        $isDual = str_contains(mb_strtolower((string) $studyForm), 'dual');
+
+        return $isDual && ! str_contains(mb_strtolower($degree), 'dual') ? trim($degree.' (dual)') : $degree;
     }
 
     /**

@@ -33,6 +33,14 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 | H6. Admin (Filament): danh mục, trường & vùng, form, danh sách khách, số liệu, lịch sử, trang nội dung | ✅ Xong (18/11) |
 | H7. API chatbot, sao lưu, tài liệu, nghiệm thu | ✅ Xong (18/11), chờ nghiệm thu |
 
+### Trường ↔ ngành, đợt 1 (03/12/2026, Thầy duyệt file)
+
+- File `docs/truong_nganh/mau_truong_nganh_MAJ001-MAJ008.csv` (32 dòng, MAJ001–MAJ008) chép vào `database/seeders/data/schools/programs/dot1_MAJ001-MAJ008.csv`; `SchoolProgramSeeder` tự nạp vào "Trường & vùng" > "Ngành của trường". **Mỗi file nạp một lần** (`settings.school_programs_seeded`): admin sửa, đổi ngành, bỏ dòng thì chạy lại seeder không bị đè.
+- Thử mở 32 link: 28 đánh dấu "Đã kiểm tra" (gồm 2 link FH Aachen trả 403 vì trường chặn máy tự động); 4 link hỏng 404 (KIT Cơ khí, Hochschule Aalen, 2 link Informatik của Hochschule Darmstadt) để "chưa kiểm tra" kèm ghi chú cần thay link.
+- Bản học kép lưu bậc "Bachelor (dual)", không đè bản học thường (sửa luôn cho nút "Nhập từ Excel").
+- Các đợt sau: thêm file vào `database/seeders/data/schools/programs/` rồi chạy `php artisan db:seed --class=SchoolProgramSeeder`.
+- **Chưa làm:** "Vài trường tham khảo" trên báo cáo khách, nhiều trường hơn trên báo cáo tư vấn viên (chờ Vân duyệt). 203 test đạt.
+
 ### Trang mở đầu thành bài giới thiệu Holland (03/12/2026, Vân yêu cầu)
 
 - **Màu trắng, đen, đỏ, vàng như viger.edu.vn** (đỏ `#c1121f`, vàng `#ffb703`, chữ `#141414`); CSS riêng `public/css/trang-chu.css`, chỉ nạp ở trang chủ.
