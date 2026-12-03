@@ -43,7 +43,9 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 - Admin **Báo cáo khách** (`ReportLayoutPage`, `ReportLayout`): thứ tự / bật tắt / tiêu đề từng phần (số 01, 02… tự đánh), giới thiệu, tên dài 6 nhóm chỉ trong báo cáo, mọi chữ của báo cáo, email; giới hạn số chữ; xem trước với bài làm gần nhất. Trang cũ đổi tên "Chữ trang làm bài & email mã". Đọc cài đặt 1 truy vấn / trang.
 - Sự kiện mới gửi CRM: `report_emailed`, `report_pdf_clicked`, `read_more_clicked` (hợp đồng bản 3.2, cả 2 bản).
 - **Sửa lỗi:** đoạn JS "tải lại trang vẫn còn báo cáo" chưa từng được lưu vào `khach.js` (khách bấm F5 thì kẹt ở "Đang mở báo cáo…") → đã viết lại.
-- Còn chờ: báo cáo tư vấn 3 tầng mở từ CRM bằng link có chữ ký; làm đẹp trang bắt đầu (chờ bản Gemini); danh sách lỗi Vân gửi.
+- **Báo cáo tư vấn 3 tầng** (Vân chọn theo demo): `CounselorReport`, trang `/bao-cao-tu-van/{mã}` mở bằng link có chữ ký (`CounselorLink`, gửi sang CRM ở `quiz.view_url`), không cần đăng nhập, không dữ liệu cá nhân, ghi Lịch sử thao tác; tầng 1 câu tóm tắt + 4 ô đèn; tầng 2 lục giác có điểm, so với khách khác (khi ≥ 20 bài làm, cache 6 giờ), ngành + trường, điểm cần hỏi, không nên gợi ý; tầng 3 phân bố câu trả lời, điểm từng câu, thời gian từng trang, các lần làm, mã phổ biến, 36 câu; thuật ngữ; sao chép tóm tắt. Nút "Mở báo cáo tư vấn" ở báo cáo nội bộ; "Thu hồi mọi link" ở Gửi khách sang CRM. Hợp đồng 3.2 cập nhật `view_url`.
+- Máy chạy thử: bật Mailpit (`D:\laragonin\mailpit`, xem mail ở http://127.0.0.1:8025) và `php artisan queue:work` để thử mã email và email báo cáo.
+- Còn chờ: làm đẹp trang bắt đầu (chờ bản Gemini); danh sách lỗi Vân gửi.
 
 ### Ý Thầy 18/11: nhật ký, trường ↔ ngành, chống tấn công (Vân chốt: trường có ngành chỉ quản trị viên + tư vấn viên thấy; nơi lưu sao lưu ngoài máy chủ tính sau)
 

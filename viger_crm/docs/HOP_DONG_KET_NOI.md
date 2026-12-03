@@ -4,7 +4,7 @@
 > - `consent`: bỏ `guardian_required`, `guardian_confirmed` (không còn ô phụ huynh đồng ý); thêm `text` (đúng câu đồng ý khách thấy).
 > - `contact.birth_date` (YYYY-MM-DD) gửi kèm `contact.birth_year`.
 > - `guardian.phone` = số điện thoại phụ huynh (Holland bắt buộc ô này).
-> - `external_ref` = mã báo cáo 8 ký tự; `quiz.view_url` = link báo cáo nội bộ Holland (phải đăng nhập).
+> - `external_ref` = mã báo cáo 8 ký tự; `quiz.view_url` = link **Báo cáo tư vấn** của Holland (bản 3.2, 03/12/2026): có chữ ký, mở không cần đăng nhập Holland, chỉ đọc, không có họ tên / liên lạc; quản trị viên Holland thu hồi được mọi link (link cũ trả 404). CRM hiện nút "Xem bài làm trên Holland" mở link này.
 > - `holland-result/3`: ghi đúng giá trị thật của `relation`, `reliability`, `flags`, mã ngành; thêm `majors[].shown_to_customer`.
 > - Mục 2.6: cách Holland gửi (hàng đợi, gửi lại cùng `event_id`).
 >
@@ -63,7 +63,7 @@
   "quiz": {
     "attempt_id": "b61b8a81-…", "completed_at": "2026-11-18T09:33:00+07:00", "form_version": "cfg-12",
     "answers": [ { "code": "I012", "group": "I", "value": 4, "ms": 5200 } ],
-    "view_url": "https://holland.viger.edu.vn/admin/bao-cao-noi-bo?ma=b61b8a81-…"
+    "view_url": "https://holland.viger.edu.vn/bao-cao-tu-van/b61b8a81-…?v=1&signature=…"
   },
   "events": [ { "type": "quiz_finished", "at": "2026-11-18T09:33:00+07:00", "meta": { "duration_s": 460 } } ],
   "utm": { "source": "viger.edu.vn" }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\PageEditorController;
 use App\Http\Controllers\EmbedController;
 use App\Http\Controllers\HomeController;
 use App\Modules\Assessment\Http\Controllers\QuizController;
+use App\Modules\Respondent\Http\Controllers\CounselorReportController;
 use App\Modules\Respondent\Http\Controllers\ReportController;
 use App\Modules\Tracking\Http\Controllers\TrackController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,9 @@ Route::middleware('noindex')->group(function (): void {
     Route::get('bao-cao', [ReportController::class, 'show'])->name('report.show');
     Route::post('bao-cao/xem', [ReportController::class, 'view'])->middleware('throttle:report-view')->name('report.view');
     Route::post('bao-cao/gui-email', [ReportController::class, 'email'])->middleware('throttle:report-resend')->name('report.email');
+
+    // Báo cáo tư vấn 3 tầng: link có chữ ký gửi sang CRM, mở không cần đăng nhập Holland, không có dữ liệu cá nhân.
+    Route::get('bao-cao-tu-van/{ma}', CounselorReportController::class)->whereUuid('ma')->middleware('throttle:report-view')->name('counselor.report');
 });
 
 // Hành vi từ trình duyệt (bấm Gọi / Zalo trên báo cáo), gửi kèm sang CRM (H5).

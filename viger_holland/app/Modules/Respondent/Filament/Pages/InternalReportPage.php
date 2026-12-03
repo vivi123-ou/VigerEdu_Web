@@ -6,8 +6,11 @@ use App\Filament\Concerns\UsesAdminMenu;
 use App\Models\AdminActivity;
 use App\Models\User;
 use App\Modules\Assessment\Models\TestSession;
+use App\Modules\Respondent\Support\CounselorLink;
 use App\Modules\Respondent\Support\InternalReport;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 
@@ -61,7 +64,15 @@ class InternalReportPage extends Page
 
     protected function getHeaderActions(): array
     {
-        return [static::helpAction()];
+        $session = $this->session();
+
+        return [
+            Action::make('counselor')->label('Mở báo cáo tư vấn')->icon(Heroicon::OutlinedPresentationChartBar)->color('gray')
+                ->tooltip('Bản 3 tầng có biểu đồ và chỉ số; đây cũng là link tư vấn viên bấm trong hồ sơ CRM')
+                ->url(fn () => $session ? CounselorLink::url($session) : null, shouldOpenInNewTab: true)
+                ->visible($session !== null && $session->result !== null),
+            static::helpAction(),
+        ];
     }
 
     public function isAdmin(): bool

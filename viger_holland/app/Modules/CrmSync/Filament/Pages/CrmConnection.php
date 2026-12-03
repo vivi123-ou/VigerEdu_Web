@@ -10,6 +10,7 @@ use App\Modules\CrmSync\Models\CrmOutbox;
 use App\Modules\CrmSync\Services\CrmConfig;
 use App\Modules\CrmSync\Services\CrmSync;
 use App\Modules\CrmSync\Services\LeadPayload;
+use App\Modules\Respondent\Support\CounselorLink;
 use App\Modules\Respondent\Support\InternalReport;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -72,7 +73,18 @@ class CrmConnection extends Page implements HasTable
 
     protected function getHeaderActions(): array
     {
-        return [static::helpAction()];
+        return [
+            Action::make('revokeCounselorLinks')->label('Thu hồi mọi link báo cáo tư vấn')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
+                ->requiresConfirmation()
+                ->modalHeading('Thu hồi mọi link báo cáo tư vấn?')
+                ->modalDescription('Dùng khi lỡ để lộ link. Mọi link "Xem bài làm trên Holland" đã gửi sang CRM sẽ hết hiệu lực; khách gửi sau đó nhận link mới. Báo cáo nội bộ trong Holland vẫn mở bình thường.')
+                ->authorize(fn () => static::canAccess())
+                ->action(function (): void {
+                    CounselorLink::revokeAll();
+                    Notification::make()->success()->title('Đã thu hồi mọi link báo cáo tư vấn')->send();
+                }),
+            static::helpAction(),
+        ];
     }
 
     public function mount(): void
