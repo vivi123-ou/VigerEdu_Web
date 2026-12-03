@@ -28,6 +28,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Báo cáo tư vấn {{ $c['name'] }} ({{ $r['reportCode'] }})</title>
+    {{-- Font gần với báo cáo SII (Vân 03/12): Roboto Condensed thay Univers Condensed (tiêu đề, bảng), Source Serif 4 thay Minion (đoạn văn). --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
     <link rel="stylesheet" href="{{ asset('css/tu-van.css') }}">
 </head>
 <body>

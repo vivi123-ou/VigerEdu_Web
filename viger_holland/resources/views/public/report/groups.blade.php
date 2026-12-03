@@ -6,7 +6,7 @@
         <div>
             <div class="rp-code">
                 <div class="rp-code__letters" aria-label="Mã Holland {{ $report['code'] }}">{{ $report['code'] }}</div>
-                <div class="rp-code__names">{{ implode(' – ', $report['names']) }}</div>
+                <div class="rp-code__names">{{ implode(' và ', $report['names']) }}</div>
             </div>
             @foreach ($report['explain'] as $i => $item)
                 <div @class(['rp-trait', 'rp-trait--second' => $i === 1])>

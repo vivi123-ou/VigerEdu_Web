@@ -26,7 +26,7 @@
         <div style="text-align:center;margin:18px 0 6px">
             <div style="font:700 12px Arial,sans-serif;letter-spacing:3px;color:#c1121f;text-transform:uppercase">{{ setting('report_kicker', 'Báo cáo kết quả trắc nghiệm') }}</div>
             <div style="font:700 46px/1.1 Georgia,serif;color:#c1121f;margin:6px 0">{{ $report['code'] }}</div>
-            <div style="font:700 17px Georgia,serif;color:#12263f">{{ implode(' · ', $report['names']) }}</div>
+            <div style="font:700 17px Georgia,serif;color:#12263f">{{ implode(' và ', $report['names']) }}</div>
             @if ($report['completed_at'])
                 <div style="font-size:12.5px;color:#64748b;margin-top:4px">Làm bài ngày {{ $report['completed_at']->timezone(config('app.timezone'))->format('d/m/Y') }}</div>
             @endif

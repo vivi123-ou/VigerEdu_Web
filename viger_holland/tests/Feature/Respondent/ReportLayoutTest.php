@@ -58,7 +58,7 @@ class ReportLayoutTest extends TestCase
             'Thực hành – Kỹ thuật', 'Tổ chức – Quy trình', // sơ đồ chèn sau đoạn thứ 2
             'Thông qua bảng trắc nghiệm 36 câu hỏi',
             'Hiểu bản thân', 'Khám phá nghề nghiệp', 'Lựa chọn ngành học', 'Kiến tạo tương lai',
-            'Nghiên cứu – Khám phá · Xã hội – Hỗ trợ con người', 'Làm bài ngày',
+            'Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người', 'Làm bài ngày',
             '01', 'Nhóm sở thích của bạn', '02', 'Mức độ quan tâm theo 6 nhóm', '03', 'Ngành học tại Đức phù hợp với bạn',
             'Bước tiếp theo', 'Tải PDF', 'Gửi báo cáo vào email',
         ], false);
@@ -128,7 +128,7 @@ class ReportLayoutTest extends TestCase
         Mail::assertQueued(ReportMail::class, 3);
 
         $rendered = (new ReportMail($session))->render();
-        $this->assertStringContainsString('Nghiên cứu – Khám phá · Xã hội – Hỗ trợ con người', $rendered);
+        $this->assertStringContainsString('Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người', $rendered);
         $this->assertStringContainsString('Tâm lý học', $rendered);
         $this->assertStringNotContainsString('Nguyễn Minh Anh', $rendered);
         $this->assertStringNotContainsString(route('report.show'), $rendered, 'Không có link mở báo cáo');

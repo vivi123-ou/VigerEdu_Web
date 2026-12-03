@@ -160,7 +160,7 @@ class ReportFlowTest extends TestCase
             ->assertHeader('Cache-Control', 'must-revalidate, no-cache, no-store, private')
             ->assertSee('name="robots" content="noindex, nofollow"', false)
             ->assertSee('Báo cáo sở thích nghề nghiệp')
-            ->assertSee('Nghiên cứu – Khám phá · Xã hội – Hỗ trợ con người')
+            ->assertSee('Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người')
             ->assertSeeInOrder(['Hiểu về kết quả trắc nghiệm Holland Code', 'Trắc nghiệm Holland Code được xây dựng dựa trên lý thuyết',
                 'Sơ đồ 6 nhóm sở thích nghề nghiệp RIASEC', 'Hiểu bản thân', 'Kiến tạo tương lai', 'Báo cáo sở thích nghề nghiệp', 'Nhóm sở thích của bạn', 'Mức độ quan tâm theo 6 nhóm', 'Ngành học tại Đức phù hợp với bạn', 'Bước tiếp theo'])
             ->assertSee('Rất quan tâm')
