@@ -11,6 +11,7 @@
 @endphp
 
 <article class="rp" data-report-body>
+    @include('public.report.cover', ['report' => $report])
     @include('public.report.print-header')
 
     @foreach (\App\Modules\Assessment\Support\ReportLayout::visibleSections() as $section)

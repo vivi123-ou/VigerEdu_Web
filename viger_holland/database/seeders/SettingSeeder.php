@@ -168,6 +168,9 @@ class SettingSeeder extends Seeder
                 'report_once_note' => 'Báo cáo chỉ xem được trên thẻ (tab) này. Đóng thẻ là báo cáo đóng.',
                 'report_loading' => 'Đang mở báo cáo…',
                 // Báo cáo khách – thiết kế mới (03/12/2026), sửa ở "Báo cáo khách"
+                'report_cover_title' => 'Báo cáo kết quả trắc nghiệm Holland',
+                'report_cover_subtitle' => 'VIGER EDU Career Map, định hướng ngành học tại Đức',
+                'report_cover_code_label' => 'Mã Holland của bạn',
                 'report_intro_kicker' => 'Trước khi đọc kết quả',
                 'report_intro_body' => ReportLayout::INTRO_DEFAULT,
                 'report_intro_diagram' => '1',

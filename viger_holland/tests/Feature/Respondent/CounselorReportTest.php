@@ -48,12 +48,14 @@ class CounselorReportTest extends TestCase
         $this->get($url)->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSeeInOrder(['Bản dành cho tư vấn viên', 'Báo cáo chuẩn bị cho', 'NGUYỄN MINH ANH', 'Hồ sơ học sinh', 'Nguyễn Minh Anh', '15/03/2009',
+                'Báo cáo này giúp gì cho buổi tư vấn', 'Cách sắp xếp báo cáo',
                 'Tóm tắt hồ sơ', 'ISA', 'Khách thiên về nhóm Nghiên cứu – Khám phá', '5 ngành nên tư vấn trước', 'Tâm lý học', 'Kiểm tra trước khi tư vấn',
                 'Điểm cần hỏi thêm', 'Nhóm học sinh ít quan tâm',
-                'Phần 1. Sáu nhóm sở thích nghề nghiệp', '4,67', 'Giải thích cho học sinh và phụ huynh', 'Sở thích', 'Hoạt động', 'Kỹ năng tiềm năng', 'Giá trị',
-                'Phần 2. Ngành học tại Đức', 'Mức khớp',
-                'Phần 3. Chuẩn bị buổi tư vấn', 'Gợi ý câu mở đầu cuộc gọi', 'Câu nên hỏi',
-                'Phần 4. Tóm tắt câu trả lời', 'Hoàn toàn giống tôi', 'Hoàn toàn không giống tôi', '36 câu học sinh đã trả lời',
+                'Phần 1. Sáu nhóm sở thích nghề nghiệp', 'Mô tả 6 nhóm', 'Sở thích', 'Hoạt động', 'Kỹ năng tiềm năng', 'Giá trị', 'Nhóm nổi bật nhất', '4,67',
+                'Phần 2. Lĩnh vực hứng thú cụ thể', '5 lĩnh vực học sinh thích nhất', 'Lĩnh vực ít hứng thú',
+                'Phần 3. Ngành học tại Đức', 'Mức khớp',
+                'Phần 4. Chuẩn bị buổi tư vấn', 'Gợi ý câu mở đầu cuộc gọi', 'Câu nên hỏi',
+                'Phần 5. Tóm tắt câu trả lời', 'Hoàn toàn giống tôi', 'Hoàn toàn không giống tôi', '36 câu học sinh đã trả lời',
                 'Ghi chú buổi tư vấn', 'Nguyện vọng của học sinh'])
             ->assertDontSee('·')
             ->assertSee('NGUYỄN MINH ANH</b> | ', false)->assertSee('Trang 5')
@@ -109,7 +111,7 @@ class CounselorReportTest extends TestCase
             'codes' => ['IS' => 10, 'RA' => 30],
         ], now()->addHour());
 
-        $this->get(CounselorLink::url($session))->assertSee('Cao hơn 75%');
+        $this->get(CounselorLink::url($session))->assertSee('cao hơn 75%');
     }
 
     public function test_admin_edits_theme_descriptions_and_opening_script(): void

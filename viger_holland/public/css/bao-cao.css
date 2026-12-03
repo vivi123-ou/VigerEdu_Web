@@ -21,6 +21,21 @@
 .rp-brand__right{font-size:.78rem;color:var(--rp-sub);line-height:1.55;text-align:right}
 .rp-brand__right strong{color:var(--rp-navy)}
 
+/* Trang bìa (web: khung gọn; in: một trang riêng) */
+.rp-cover{background:#fff;border:1px solid var(--rp-line);border-radius:6px;padding:22px 20px;margin-bottom:24px;display:flex;flex-direction:column}
+.rp-cover__logo{align-self:flex-end;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.rp-cover__logo img{width:56px;height:56px;object-fit:contain}
+.rp-cover__logo span{font:700 1.25rem var(--rp-serif);color:var(--rp-navy)}
+.rp-cover__logo small{display:block;font:600 .66rem var(--rp-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rp-mute)}
+.rp-cover__band{height:12px;background:var(--rp-navy);margin-bottom:18px}
+.rp-cover__band--thin{height:4px;background:var(--rp-red);margin:18px 0}
+.rp-cover__title{font:700 1.7rem/1.25 var(--rp-serif);color:var(--rp-navy)}
+.rp-cover__sub{color:var(--rp-red);margin-top:6px}
+.rp-cover__result{align-self:flex-end;text-align:right;display:flex;flex-direction:column;gap:2px;color:var(--rp-sub)}
+.rp-cover__result b{font:700 3rem/1.05 var(--rp-serif);color:var(--rp-red);letter-spacing:.06em}
+.rp-cover__names{font-weight:600;color:var(--rp-navy)}
+.rp-cover__note{margin-top:auto;font-size:.85rem;color:var(--rp-mute);font-style:italic}
+
 /* Giới thiệu Holland */
 .rp-intro{background:var(--rp-cream);border:1px solid var(--rp-line);border-radius:6px;padding:20px 16px;margin-bottom:28px}
 .rp-eyebrow{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--rp-red);margin-bottom:6px}
@@ -76,7 +91,7 @@
 .rp-scale{display:flex;flex-direction:column;gap:8px}
 .rp-scale__row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:10px 14px;background:#fff;border:1px solid var(--rp-line);border-radius:6px}
 .rp-scale__name{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--rp-navy)}
-.rp-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:.78rem;font-weight:700;color:#fff;flex-shrink:0}
+.rp-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font:700 12px/1 Arial,Helvetica,sans-serif;color:#fff;flex-shrink:0;padding-top:1px}
 .rp-scale__bar{grid-column:1/-1;height:8px;background:#E9EEF3;border-radius:999px;overflow:hidden}
 .rp-scale__bar i{display:block;height:100%;background:#8FA0B5;border-radius:999px}
 .rp-scale__row.is-top .rp-scale__bar i{background:var(--rp-red)}
@@ -162,6 +177,12 @@
   .k .khdr,.k .kfoot,.skip-link,#viger-chatbot,[data-report-closed],.rp-web-only{display:none !important}
   .k .kmain,.k .ksec{padding:0 !important;margin:0 !important}
   .rp{max-width:none;padding:0;font-size:10.5pt}
+  .rp-cover{border:0;border-radius:0;padding:10mm 0 0;min-height:250mm;break-after:page;margin:0}
+  .rp-cover__logo{margin-bottom:45mm}
+  .rp-cover__band{height:16px;margin-bottom:12mm}
+  .rp-cover__band--thin{margin:10mm 0 14mm}
+  .rp-cover__title{font-size:26pt}
+  .rp-cover__result b{font-size:46pt}
   .rp-brand{display:flex}
   .rp-print-only{display:block}
   .rp-next__print{display:flex}

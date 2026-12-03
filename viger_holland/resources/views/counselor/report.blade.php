@@ -66,7 +66,40 @@
             <tr><th>Liên lạc</th><td colspan="3" class="muted">Xem số điện thoại, email trong hồ sơ khách ở CRM.</td></tr>
         @endif
     </table>
-    <div class="note-pro"><b>Lưu ý cho tư vấn viên:</b> đọc trang Tóm tắt hồ sơ và Phần 4 (Tóm tắt câu trả lời) trước khi giải thích kết quả. Holland đo <b>sở thích</b>, không đo năng lực. Trang cuối để trống cho ghi chú khi tư vấn.</div>
+    <div class="note-pro"><b>Lưu ý cho tư vấn viên:</b> đọc trang Tóm tắt hồ sơ và Phần 5 (Tóm tắt câu trả lời) trước khi giải thích kết quả. Holland đo <b>sở thích</b>, không đo năng lực. Trang cuối để trống cho ghi chú khi tư vấn.</div>
+</section>
+
+{{-- BÁO CÁO NÀY GIÚP GÌ (theo trang 2 của SII) --}}
+<section class="pg">
+    {!! $head() !!}
+    <h2 class="sec">Báo cáo này giúp gì cho buổi tư vấn</h2>
+    <p class="intro">Trắc nghiệm Holland giúp tư vấn viên hiểu học sinh thích những hoạt động nào, từ đó gợi ý ngành học tại Đức phù hợp. Kết quả đo <b>sở thích</b>, không đo năng lực hay khả năng trúng tuyển, nên cần kết hợp với học lực, ngoại ngữ, nguyện vọng của học sinh và điều kiện gia đình.</p>
+    <div class="cols cols--even">
+        <div class="panel">
+            <h3>Báo cáo giúp tư vấn viên</h3>
+            <ul class="plain">
+                <li>Nắm nhanh học sinh thích nhóm hoạt động nào</li>
+                <li>Giải thích kết quả cho học sinh và phụ huynh bằng lời dễ hiểu</li>
+                <li>Chọn 3 đến 5 ngành nên tư vấn trước, kèm trường có ngành</li>
+                <li>Biết điểm nào cần hỏi thêm, nhóm nào không nên gợi ý</li>
+                <li>Kiểm tra học sinh có làm bài nghiêm túc không</li>
+                <li>Ghi lại kết quả buổi tư vấn ngay trên bản in</li>
+            </ul>
+        </div>
+        <div class="panel">
+            <h3>Cách sắp xếp báo cáo</h3>
+            <dl class="toc">
+                <dt>Tóm tắt hồ sơ</dt><dd>Mã Holland, 5 ngành nên tư vấn, kết quả kiểm tra bài làm, điểm cần hỏi.</dd>
+                <dt>Phần 1. Sáu nhóm sở thích</dt><dd>Điểm từng nhóm và lời giải thích mỗi nhóm.</dd>
+                <dt>Phần 2. Lĩnh vực hứng thú cụ thể</dt><dd>Lĩnh vực nhỏ trong mỗi nhóm học sinh thích hoặc ít thích.</dd>
+                <dt>Phần 3. Ngành học tại Đức</dt><dd>Ngành xếp theo mức khớp: hợp, có thể, ít hợp.</dd>
+                <dt>Phần 4. Chuẩn bị buổi tư vấn</dt><dd>Câu mở đầu cuộc gọi, câu nên hỏi.</dd>
+                <dt>Phần 5. Tóm tắt câu trả lời</dt><dd>Học sinh chọn mỗi mức bao nhiêu, 36 câu đã trả lời.</dd>
+                <dt>Ghi chú buổi tư vấn</dt><dd>Trang trống để ghi tay khi in ra.</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="note-pro note-pro--dashed"><i>Lưu ý cho tư vấn viên: xem Phần 5 (Tóm tắt câu trả lời) trước khi giải thích kết quả cho học sinh.</i></div>
 </section>
 
 {{-- TÓM TẮT HỒ SƠ --}}
@@ -113,50 +146,104 @@
     </div>
 </section>
 
-{{-- PHẦN 1 --}}
+{{-- PHẦN 1 (theo trang General Occupational Themes của SII) --}}
 <section class="pg">
     {!! $head() !!}
     <h2 class="sec">Phần 1. Sáu nhóm sở thích nghề nghiệp</h2>
-    <p class="intro">Điểm của mỗi nhóm là trung bình các câu học sinh tự chấm, từ 1 (hoàn toàn không giống tôi) đến 5 (hoàn toàn giống tôi). Thanh càng dài, học sinh càng thích nhóm đó.</p>
-    <table class="bars">
-        <thead><tr><th>Nhóm</th><th class="scale">Mức quan tâm</th><th class="num">Điểm</th>@if ($hasPrevious)<th class="num">Lần trước</th>@endif @if ($hasPercentile)<th>So với học sinh khác</th>@endif</tr></thead>
-        <tbody>
-            @foreach ($r['scoresDetailed'] as $s)
-                <tr @class(['is-top' => $s['top']])>
-                    <td class="t-name"><span class="badge" style="background:{{ $s['color'] }}">{{ $s['code'] }}</span>{{ $s['name'] }}</td>
-                    <td class="scale"><div class="bar"><i style="width:{{ max(2, ($s['mean'] - 1) / 4 * 100) }}%;background:{{ $s['color'] }}"></i></div><span class="band">{{ $s['band'] }}</span></td>
-                    <td class="num"><b>{{ $n($s['mean']) }}</b></td>
-                    @if ($hasPrevious)<td class="num muted">{{ $s['previous'] !== null ? $n($s['previous']) : '–' }}</td>@endif
-                    @if ($hasPercentile)<td>{{ $s['percentile'] !== null ? 'Cao hơn '.$s['percentile'].'%' : '–' }}</td>@endif
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-
-    <h3 class="h3 h3--space">Giải thích cho học sinh và phụ huynh</h3>
-    <table class="themes">
-        <thead><tr><th>Nhóm</th><th>Sở thích</th><th>Hoạt động</th><th>Kỹ năng tiềm năng</th><th>Giá trị</th></tr></thead>
+    <p class="intro">Holland chia sở thích nghề nghiệp thành 6 nhóm. Mỗi nhóm gắn với những sở thích, hoạt động, kỹ năng và giá trị riêng. Điểm của mỗi nhóm là trung bình các câu học sinh tự chấm, từ 1 (hoàn toàn không giống tôi) đến 5 (hoàn toàn giống tôi).</p>
+    <h3 class="cap">Mô tả 6 nhóm</h3>
+    <table class="sii">
+        <thead><tr><th>Nhóm</th><th class="c">Mã</th><th>Sở thích</th><th>Hoạt động</th><th>Kỹ năng tiềm năng</th><th>Giá trị</th></tr></thead>
         <tbody>
             @foreach ($r['themes'] as $t)
-                <tr><td class="t-name"><span class="badge" style="background:{{ $t['color'] }}">{{ $t['code'] }}</span>{{ $t['name'] }}</td>
+                <tr><td class="sii-name" style="color:{{ $t['color'] }}">{{ $t['name'] }}</td><td class="c sii-code" style="color:{{ $t['color'] }}">{{ $t['code'] }}</td>
                     <td>{{ $t['interests'] }}</td><td>{{ $t['activities'] }}</td><td>{{ $t['skills'] }}</td><td>{{ $t['values'] }}</td></tr>
             @endforeach
         </tbody>
     </table>
-    <p class="intro">Gợi ý: đọc mô tả của 2 đến 3 nhóm đầu và hỏi học sinh "mô tả này có đúng với em không?".</p>
+
+    <div class="keybar">
+        <div><small>Nhóm nổi bật nhất</small><b>{{ collect($r['scoresDetailed'])->take(3)->pluck('name')->implode(', ') }}</b></div>
+        <div><small>Mã Holland</small><b>{{ $r['code3'] }}</b></div>
+    </div>
+
+    <table class="sii sii--bars">
+        <thead><tr><th>Nhóm</th><th class="c">Mã</th><th class="sii-scale"><div class="sii-ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>Điểm trung bình và mức quan tâm</th><th class="num">Điểm</th>@if ($hasPrevious)<th class="num">Lần trước</th>@endif</tr></thead>
+        <tbody>
+            @foreach ($r['scoresDetailed'] as $s)
+                <tr>
+                    <td class="sii-name" style="color:{{ $s['color'] }}">{{ $s['name'] }}</td>
+                    <td class="c sii-code" style="color:{{ $s['color'] }}">{{ $s['code'] }}</td>
+                    <td class="sii-scale"><div class="sii-track"><i style="width:{{ max(8, ($s['mean'] - 1) / 4 * 100) }}%;background:{{ $s['color'] }}"><span>{{ mb_strtoupper($s['band']) }}</span></i></div></td>
+                    <td class="num sii-score" style="color:{{ $s['color'] }}">{{ $n($s['mean']) }}</td>
+                    @if ($hasPrevious)<td class="num muted">{{ $s['previous'] !== null ? $n($s['previous']) : '–' }}</td>@endif
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    <p class="intro" style="margin-top:12px">Biểu đồ xếp các nhóm từ học sinh thích nhất đến ít thích nhất. Đọc mô tả của 2 đến 3 nhóm đầu cùng học sinh và hỏi: mô tả này có đúng với em không?@if ($hasPercentile) So với các học sinh khác: {{ collect($r['scoresDetailed'])->take(2)->map(fn ($s) => $s['name'].' cao hơn '.$s['percentile'].'%')->implode(', ') }}.@endif</p>
 </section>
 
-{{-- PHẦN 2 --}}
+{{-- PHẦN 2 (theo trang Basic Interest Scales của SII): lĩnh vực hứng thú cụ thể = chủ đề của 36 câu --}}
+@php
+    $short = ['Rất quan tâm' => 'RẤT CAO', 'Quan tâm' => 'CAO', 'Quan tâm trung bình' => 'VỪA', 'Ít quan tâm' => 'THẤP', 'Rất ít quan tâm' => 'RẤT THẤP'];
+    $facetGroups = collect($r['facets']['groups'])->filter(fn ($g) => count($g['items']) > 0)->values();
+    $half = (int) ceil($facetGroups->count() / 2);
+@endphp
 <section class="pg">
     {!! $head() !!}
-    <h2 class="sec">Phần 2. Ngành học tại Đức</h2>
+    <h2 class="sec">Phần 2. Lĩnh vực hứng thú cụ thể</h2>
+    <p class="intro">Mỗi nhóm gồm nhiều lĩnh vực nhỏ. Điểm dưới đây tính từ các câu học sinh đã trả lời trong từng lĩnh vực, nên chỉ có những lĩnh vực xuất hiện trong bài làm lần này. Mỗi lĩnh vực có 1 đến 2 câu: dùng để gợi ý câu hỏi, không dùng để kết luận.</p>
+    <div class="cols cols--top">
+        <div class="panel">
+            <h3>5 lĩnh vực học sinh thích nhất</h3>
+            <ol class="toplist">
+                @foreach ($r['facets']['top'] as $f)
+                    <li>{{ $f['name'] }} ({{ $f['group'] }})</li>
+                @endforeach
+            </ol>
+        </div>
+        <div class="least">
+            <h3 class="h3">Lĩnh vực ít hứng thú</h3>
+            @foreach ($r['facets']['least'] as $f)
+                <p><b>{{ $f['name'] }} ({{ $f['group'] }})</b></p>
+            @endforeach
+        </div>
+    </div>
+    <div class="facet-cols">
+        @foreach ([$facetGroups->slice(0, $half), $facetGroups->slice($half)] as $column)
+            <div>
+                @foreach ($column as $g)
+                    <h4 class="facet-head" style="color:{{ $g['color'] }}">{{ mb_strtoupper($g['name']) }} <span>({{ $g['band'] }})</span></h4>
+                    <table class="sii sii--facet">
+                        <thead><tr><th>Lĩnh vực</th><th class="sii-scale"><div class="sii-ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></th><th class="num">Điểm</th></tr></thead>
+                        <tbody>
+                            @foreach ($g['items'] as $f)
+                                <tr>
+                                    <td>{{ $f['name'] }}</td>
+                                    <td class="sii-scale"><div class="sii-track"><i style="width:{{ max(10, ($f['mean'] - 1) / 4 * 100) }}%;background:{{ $g['color'] }}"><span>{{ $short[$f['band']] ?? '' }}</span></i></div></td>
+                                    <td class="num">{{ $n($f['mean']) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</section>
+
+{{-- PHẦN 3 --}}
+<section class="pg">
+    {!! $head() !!}
+    <h2 class="sec">Phần 3. Ngành học tại Đức</h2>
     <p class="intro">Mức khớp (0 đến 18) cho biết mã Holland của ngành giống mã của học sinh đến đâu. Học sinh chỉ thấy nhãn chữ, không thấy con số.</p>
     <div class="legend">
         @foreach ($zones as $key => [$label, $hint])
             <span><i class="z-{{ $key }}"></i><b>{{ $label }}</b> ({{ $key === 'fit' ? 'từ 11' : ($key === 'mid' ? '7 đến 10' : 'dưới 7') }}): {{ $hint }}</span>
         @endforeach
     </div>
-    <table class="majors">
+    <table class="sii sii--majors">
         <thead><tr><th>Ngành</th><th>Tên tiếng Đức</th><th class="scale">Mức khớp</th><th class="num">Điểm</th><th>Trường có ngành</th></tr></thead>
         <tbody>
             @foreach (collect($r['majorsZoned'])->take(12) as $m)
@@ -173,10 +260,10 @@
     <p class="small muted">Tên in đậm: học sinh thấy trong báo cáo. Tên màu xám: chỉ tư vấn viên thấy. "Ngành nền của cặp mã" là ngành chuyên gia chọn sẵn cho 2 chữ đầu của mã, luôn được gợi ý.@if (count($r['majorsZoned']) > 12) Còn {{ count($r['majorsZoned']) - 12 }} ngành có mức khớp thấp hơn, xem ở báo cáo nội bộ.@endif</p>
 </section>
 
-{{-- PHẦN 3 --}}
+{{-- PHẦN 4 --}}
 <section class="pg">
     {!! $head() !!}
-    <h2 class="sec">Phần 3. Chuẩn bị buổi tư vấn</h2>
+    <h2 class="sec">Phần 4. Chuẩn bị buổi tư vấn</h2>
     <h3 class="h3">Gợi ý câu mở đầu cuộc gọi</h3>
     <p class="script">{{ $r['openingScript'] }}</p>
 
@@ -193,12 +280,12 @@
     <p>{{ $r['avoid'] ? 'Ngành thiên hẳn về nhóm '.implode(', ', $r['avoid']).', vì học sinh ít quan tâm.' : 'Không có nhóm nào dưới mức trung bình.' }}@if ($r['dissimilar']) Ví dụ: {{ collect($r['dissimilar'])->pluck('name')->implode(', ') }}.@endif</p>
 </section>
 
-{{-- PHẦN 4 --}}
+{{-- PHẦN 5 --}}
 <section class="pg">
     {!! $head() !!}
-    <h2 class="sec">Phần 4. Tóm tắt câu trả lời</h2>
+    <h2 class="sec">Phần 5. Tóm tắt câu trả lời</h2>
     <p class="intro">Dùng để kiểm tra học sinh có làm bài nghiêm túc không. Mỗi ô là tỉ lệ câu trong nhóm học sinh chọn mức đó.</p>
-    <table class="resp">
+    <table class="sii sii--resp">
         <thead><tr><th>Nhóm</th>@foreach ($r['likert'] as $i => $label)<th class="num">{{ $label }}<small>{{ 5 - $i }} sao</small></th>@endforeach</tr></thead>
         <tbody>
             @foreach ($r['responseSummary'] as $row)
@@ -215,14 +302,14 @@
 
     @if (count($r['attemptsList']) > 1)
         <h3 class="h3 h3--space">Các lần làm bài</h3>
-        <table class="resp">
+        <table class="sii sii--resp">
             <thead><tr><th>Ngày</th><th>Mã</th>@foreach (str_split('RIASEC') as $g)<th class="num">{{ $g }}</th>@endforeach</tr></thead>
             <tbody>@foreach ($r['attemptsList'] as $a)<tr @class(['total' => $a['current']])><td>{{ $a['date'] }}</td><td>{{ $a['code'] }}</td>@foreach (str_split('RIASEC') as $g)<td class="num">{{ isset($a['means'][$g]) ? $n($a['means'][$g]) : '–' }}</td>@endforeach</tr>@endforeach</tbody>
         </table>
     @endif
 
     <h3 class="h3 h3--space">36 câu học sinh đã trả lời</h3>
-    <table class="resp resp--q">
+    <table class="sii sii--resp sii--q">
         <thead><tr><th>STT</th><th>Nhóm</th><th>Câu hỏi</th><th>Học sinh chọn</th></tr></thead>
         <tbody>@foreach ($r['answers'] as $a)<tr><td>{{ $a['order'] }}</td><td>{{ $a['group'] }}</td><td>{{ $a['text'] }}</td><td>{{ $a['label'] ?? '–' }}</td></tr>@endforeach</tbody>
     </table>

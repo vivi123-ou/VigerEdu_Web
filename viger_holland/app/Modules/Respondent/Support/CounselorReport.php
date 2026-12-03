@@ -7,6 +7,7 @@ use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Services\AssessmentService;
 use App\Modules\Assessment\Support\Hexagon;
 use App\Modules\Assessment\Support\ReportLayout;
+use App\Modules\Assessment\Support\TestConfig;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -143,6 +144,7 @@ final class CounselorReport
             'lowGroups' => array_map($name, $lowGroups),
             'responseSummary' => $responseSummary,
             // Tên 5 mức sao (Hoàn toàn giống tôi … Hoàn toàn không giống tôi), từ 5 sao xuống 1 sao, để bảng không ghi "5 sao" khó hiểu.
+            'facets' => self::facets($answers, $order, $groups, $name),
             'likert' => array_reverse(array_values((array) (app(AssessmentService::class)->settingsFor($session)['likert_labels'] ?? []))),
             'distributionPct' => array_map(fn (int $star) => (int) round(($distribution[$star] ?? 0) / $total * 100), [5, 4, 3, 2, 1]),
             'openingScript' => $script,
@@ -185,6 +187,44 @@ final class CounselorReport
         }
 
         return $out;
+    }
+
+    /**
+     * Lĩnh vực hứng thú cụ thể (theo Basic Interest Scales của SII): điểm trung bình của từng chủ đề (facet) trong 36 câu,
+     * gom theo nhóm (nhóm điểm cao đứng trước), kèm 5 lĩnh vực thích nhất và 3 lĩnh vực ít thích nhất.
+     * Mỗi lĩnh vực chỉ có 1–2 câu trong một lượt làm bài, nên dùng để gợi ý câu hỏi, không dùng để kết luận.
+     *
+     * @param  list<array<string, mixed>>  $answers
+     * @param  list<string>  $order
+     * @param  array<string, array<string, mixed>>  $groups
+     * @return array{groups: list<array<string, mixed>>, top: list<array<string, mixed>>, least: list<array<string, mixed>>}
+     */
+    private static function facets(array $answers, array $order, array $groups, callable $name): array
+    {
+        $bands = collect(TestConfig::get('bands') ?? [])->sortBy('max')->values();
+        $band = fn (float $mean): string => (string) ($bands->first(fn ($b) => $mean <= (float) $b['max'])['label'] ?? '');
+
+        $all = collect($answers)->filter(fn ($a) => $a['value'] && filled($a['facet']))
+            ->groupBy(fn ($a) => $a['group'].'|'.$a['facet'])
+            ->map(function ($rows, string $key) use ($band) {
+                [$group, $facet] = explode('|', $key, 2);
+                $mean = round($rows->avg('value'), 2);
+
+                return ['group' => $group, 'name' => $facet, 'mean' => $mean, 'count' => $rows->count(), 'band' => $band($mean)];
+            })->values();
+
+        $byGroup = collect($order)->map(fn (string $g) => [
+            'code' => $g, 'name' => $name($g), 'color' => ReportLayout::GROUPS[$g][2], 'band' => $groups[$g]['band'],
+            'items' => $all->where('group', $g)->sortByDesc('mean')->values()->all(),
+        ])->all();
+        $rank = array_flip($order);
+        $sorted = $all->sortBy(fn ($f) => [-$f['mean'], $rank[$f['group']]])->values();
+
+        return [
+            'groups' => $byGroup,
+            'top' => $sorted->take(5)->all(),
+            'least' => $sorted->reverse()->take(3)->values()->all(),
+        ];
     }
 
     /**

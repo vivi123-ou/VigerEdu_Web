@@ -51,6 +51,7 @@ class ReportLayoutTest extends TestCase
 
         $page->assertSee('css/bao-cao.css', false);
         $page->assertSeeInOrder([
+            'Báo cáo kết quả trắc nghiệm Holland', 'Mã Holland của bạn', 'IS', 'Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người', 'Ngày làm bài', // trang bìa, không họ tên
             'Trước khi đọc kết quả', 'Hiểu về kết quả trắc nghiệm Holland Code',
             'Trắc nghiệm Holland Code được xây dựng dựa trên lý thuyết lựa chọn nghề nghiệp của nhà tâm lý học người Mỹ John L. Holland.',
             'Holland phân chia sở thích nghề nghiệp thành sáu nhóm cơ bản',

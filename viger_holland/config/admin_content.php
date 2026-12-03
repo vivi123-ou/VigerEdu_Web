@@ -137,6 +137,11 @@ return [
                     'options' => array_map(fn (array $s) => $s[0], ReportLayout::SECTIONS),
                     'hint' => 'Số 01, 02… tự đánh lại theo các phần đang hiện. Để trống tiêu đề thì dùng tiêu đề mặc định. Áp dụng cho báo cáo trên web, bản PDF và email.'],
             ],
+            'Trang bìa (không ghi họ tên)' => [
+                ['key' => 'report_cover_title', 'label' => 'Tiêu đề bìa', 'type' => 'text', 'max' => 80],
+                ['key' => 'report_cover_subtitle', 'label' => 'Dòng dưới tiêu đề', 'type' => 'text', 'max' => 100],
+                ['key' => 'report_cover_code_label', 'label' => 'Chữ trước mã Holland', 'type' => 'text', 'max' => 40],
+            ],
             'Giới thiệu Holland (trước kết quả)' => [
                 ['key' => 'report_intro_kicker', 'label' => 'Dòng chữ nhỏ trên tiêu đề', 'type' => 'text', 'max' => 60],
                 ['key' => 'report_intro_body', 'label' => 'Nội dung giới thiệu', 'type' => 'rich', 'max' => 6000, 'hint' => 'Mặc định là đoạn của Thầy. Sơ đồ 6 nhóm tự chèn sau đoạn thứ 2.'],
