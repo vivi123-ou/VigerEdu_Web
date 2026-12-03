@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Assessment\Support\ReportLayout;
+use App\Modules\Respondent\Support\CounselorReport;
 
 /*
 |--------------------------------------------------------------------------
@@ -171,7 +172,7 @@ return [
             'Ngành học tại Đức' => [
                 ['key' => 'report_why_label', 'label' => 'Nhãn phần lý do', 'type' => 'text', 'max' => 40],
                 ['key' => 'report_jobs_label', 'label' => 'Nhãn phần nghề', 'type' => 'text', 'max' => 40],
-                ['key' => 'report_why_pair', 'label' => 'Lý do cho ngành nền của cặp', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {cap}: tự thay bằng tên cặp, ví dụ Nghiên cứu – Xã hội.'],
+                ['key' => 'report_why_pair', 'label' => 'Lý do cho ngành nền của cặp', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {cap}: tự thay bằng tên cặp, ví dụ Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người.'],
                 ['key' => 'report_why_catalog', 'label' => 'Lý do cho ngành khác', 'type' => 'text', 'max' => 200],
             ],
             'Đọc thêm (bài viết trên web)' => [
@@ -209,6 +210,54 @@ return [
                 ['key' => 'report_retake', 'label' => 'Chữ nút làm lại', 'type' => 'text', 'max' => 60],
                 ['key' => 'report_once_note', 'label' => 'Ghi chú báo cáo chỉ xem trên thẻ này', 'type' => 'text', 'max' => 160],
                 ['key' => 'report_loading', 'label' => 'Chữ khi đang mở lại báo cáo', 'type' => 'text', 'max' => 60],
+            ],
+        ],
+    ],
+
+    'counselor_layout' => [
+        'title' => 'Báo cáo tư vấn',
+        'menu' => 'counselor-layout',
+        'group' => 'report',
+        'sections' => [
+            'Chuẩn bị buổi tư vấn' => [
+                ['key' => 'counsel_opening_script', 'label' => 'Gợi ý câu mở đầu cuộc gọi', 'type' => 'textarea', 'max' => 600,
+                    'hint' => 'Giữ {ten} (tên học sinh), {nhom1}, {nhom2} (2 nhóm nổi bật), {nganh} (2 ngành hợp nhất): tự thay theo từng học sinh.'],
+            ],
+            'R – Thực hành – Kỹ thuật' => [
+                ['key' => 'counsel_theme_R_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][0]],
+                ['key' => 'counsel_theme_R_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][1]],
+                ['key' => 'counsel_theme_R_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][2]],
+                ['key' => 'counsel_theme_R_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][3]],
+            ],
+            'I – Nghiên cứu – Khám phá' => [
+                ['key' => 'counsel_theme_I_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][0]],
+                ['key' => 'counsel_theme_I_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][1]],
+                ['key' => 'counsel_theme_I_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][2]],
+                ['key' => 'counsel_theme_I_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][3]],
+            ],
+            'A – Nghệ thuật – Sáng tạo' => [
+                ['key' => 'counsel_theme_A_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][0]],
+                ['key' => 'counsel_theme_A_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][1]],
+                ['key' => 'counsel_theme_A_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][2]],
+                ['key' => 'counsel_theme_A_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][3]],
+            ],
+            'S – Xã hội – Hỗ trợ con người' => [
+                ['key' => 'counsel_theme_S_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][0]],
+                ['key' => 'counsel_theme_S_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][1]],
+                ['key' => 'counsel_theme_S_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][2]],
+                ['key' => 'counsel_theme_S_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][3]],
+            ],
+            'E – Quản lý – Kinh doanh' => [
+                ['key' => 'counsel_theme_E_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][0]],
+                ['key' => 'counsel_theme_E_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][1]],
+                ['key' => 'counsel_theme_E_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][2]],
+                ['key' => 'counsel_theme_E_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][3]],
+            ],
+            'C – Tổ chức – Quy trình' => [
+                ['key' => 'counsel_theme_C_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][0]],
+                ['key' => 'counsel_theme_C_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][1]],
+                ['key' => 'counsel_theme_C_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][2]],
+                ['key' => 'counsel_theme_C_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][3]],
             ],
         ],
     ],

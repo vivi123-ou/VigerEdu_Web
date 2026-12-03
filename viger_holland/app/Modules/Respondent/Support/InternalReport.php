@@ -107,7 +107,7 @@ final class InternalReport
      *
      * @return array<string, mixed>
      */
-    private static function customer(TestSession $session): array
+    public static function customer(TestSession $session): array
     {
         $respondent = $session->respondent;
         $fields = FormField::withTrashed()->get()->keyBy('key');

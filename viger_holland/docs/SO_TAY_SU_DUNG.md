@@ -18,7 +18,7 @@ Bản 1 (18/11/2026). Mỗi trang quản trị có nút **"?"** vàng ở góc t
 | Việc | Cách làm |
 |---|---|
 | Khách gọi đến, xem kết quả của khách | **Tra cứu báo cáo khách** → gõ đúng số điện thoại (của học sinh hoặc phụ huynh, kiểu gì cũng được: `0912 345 678`, `+84…`), email hoặc mã báo cáo 8 ký tự → "Tìm" → "Đọc báo cáo đầy đủ" |
-| Xem báo cáo tư vấn có biểu đồ, chỉ số (cả khi đang ở CRM) | Trong hồ sơ khách ở CRM bấm **"Xem bài làm trên Holland"** (không cần đăng nhập Holland), hoặc ở báo cáo nội bộ bấm **"Mở báo cáo tư vấn"**. Đọc theo 3 tầng: **Đọc trong 30 giây** (câu tóm tắt + 4 ô đèn xanh / vàng / đỏ) → **Dùng khi tư vấn** (điểm, so với khách khác, ngành, trường, điểm cần hỏi) → **Dữ liệu chi tiết**. Nút "Sao chép tóm tắt" để dán vào ghi chú CRM |
+| Xem báo cáo tư vấn có biểu đồ, chỉ số (cả khi đang ở CRM) | Trong hồ sơ khách ở CRM bấm **"Xem bài làm trên Holland"** (không cần đăng nhập Holland), hoặc ở báo cáo nội bộ bấm **"Mở báo cáo tư vấn"**. Đọc trang **Tóm tắt hồ sơ** là đủ để gọi (mã, 5 ngành nên tư vấn, kiểm tra trước khi tư vấn, điểm cần hỏi); các phần sau: 6 nhóm, ngành 3 vùng Hợp / Có thể / Ít hợp, chuẩn bị buổi tư vấn (câu mở đầu, câu nên hỏi, ô ghi chú), tóm tắt câu trả lời. Bấm "In / Lưu PDF" để in mang theo. Nút "Sao chép tóm tắt" để dán vào ghi chú CRM |
 | Đọc nhanh trước khi tư vấn | Phần "Đọc trước khi tư vấn": mã khách đang thấy, mã đầy đủ, mã thay thế, điểm cần hỏi thêm, độ tin cậy bài làm |
 | Khách làm bài nhiều lần | Mỗi lần một dòng; báo cáo có phần so sánh với lần trước |
 | Tra trường ở Đức | **Trường & vùng** → gõ tên trường / thành phố, lọc theo bang, loại hình |

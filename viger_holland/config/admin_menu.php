@@ -11,6 +11,7 @@ use App\Modules\Assessment\Filament\Pages\TestSettings;
 use App\Modules\Assessment\Filament\Pages\TestStats;
 use App\Modules\Assessment\Filament\Resources\Questions\QuestionResource;
 use App\Modules\Content\Filament\Pages\Appearance;
+use App\Modules\Content\Filament\Pages\CounselorLayoutPage;
 use App\Modules\Content\Filament\Pages\EmbedBox;
 use App\Modules\Content\Filament\Pages\IntroPage;
 use App\Modules\Content\Filament\Pages\MediaLibrary;
@@ -206,6 +207,20 @@ return [
                     ['Thêm nước khác', 'thẻ "Quốc gia", bấm "Thêm quốc gia", rồi nhập file trường của nước đó.'],
                 ],
                 'note' => 'Trường có ngành gợi ý cũng hiện trong báo cáo nội bộ (chỉ quản trị viên và tư vấn viên thấy, khách không thấy).',
+            ],
+        ],
+        'counselor-layout' => [
+            'group' => 'Bài trắc nghiệm', 'label' => 'Báo cáo tư vấn', 'icon' => 'heroicon-o-presentation-chart-bar',
+            'permission' => 'catalog.manage',
+            'page' => CounselorLayoutPage::class,
+            'summary' => 'Chữ trong báo cáo dành cho tư vấn viên: mô tả 6 nhóm (sở thích, hoạt động, kỹ năng, giá trị), câu mở đầu cuộc gọi.',
+            'help' => [
+                'intro' => 'Báo cáo tư vấn (theo khuôn mẫu Strong Interest Inventory) mở từ hồ sơ khách trong CRM hoặc nút "Mở báo cáo tư vấn" ở báo cáo nội bộ.',
+                'steps' => [
+                    ['Sửa mô tả một nhóm', 'mở phần của nhóm đó, sửa 4 ô Sở thích / Hoạt động / Kỹ năng / Giá trị, bấm "Lưu".'],
+                    ['Sửa câu mở đầu cuộc gọi', 'phần "Chuẩn bị buổi tư vấn"; giữ nguyên chữ trong ngoặc nhọn như {ten}, {nhom1}.'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                ],
             ],
         ],
         'form-fields' => [

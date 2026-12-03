@@ -6,6 +6,7 @@ use App\Models\AdminActivity;
 use App\Models\User;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Services\AssessmentService;
+use App\Modules\Content\Filament\Pages\CounselorLayoutPage;
 use App\Modules\CrmSync\Filament\Pages\CrmConnection;
 use App\Modules\CrmSync\Services\LeadPayload;
 use App\Modules\Respondent\Filament\Pages\InternalReportPage;
@@ -46,11 +47,21 @@ class CounselorReportTest extends TestCase
 
         $this->get($url)->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-            ->assertSeeInOrder(['Đọc trong 30 giây', 'Mã đầy đủ', 'ISA', 'Khách thiên về nhóm Nghiên cứu – Khám phá',
-                'Độ tin cậy bài làm', 'Độ rõ nét sở thích', 'Độ nhất quán', 'So với lần trước',
-                'Dùng khi tư vấn', 'Khách thích nhóm nào nhất?', 'Điểm 6 nhóm so với khách khác', '4,67', 'Ngành gợi ý', 'Tâm lý học',
-                'Điểm cần hỏi thêm', 'Không nên gợi ý', 'Dữ liệu chi tiết', 'Khách có trả lời nghiêm túc không?', '36 câu khách đã trả lời', 'Thuật ngữ'])
-            ->assertDontSee('Nguyễn Minh Anh')->assertDontSee('minhanh@gmail.com')->assertDontSee('0912345678')->assertDontSee('2009');
+            ->assertSeeInOrder(['Bản dành cho tư vấn viên', 'Báo cáo chuẩn bị cho', 'NGUYỄN MINH ANH', 'Hồ sơ học sinh', 'Nguyễn Minh Anh', '15/03/2009',
+                'Tóm tắt hồ sơ', 'ISA', 'Khách thiên về nhóm Nghiên cứu – Khám phá', '5 ngành nên tư vấn trước', 'Tâm lý học', 'Kiểm tra trước khi tư vấn',
+                'Nhóm ít quan tâm', 'Ngành ít hợp', 'Điểm cần hỏi thêm',
+                '6 nhóm sở thích nghề nghiệp', 'Sở thích', 'Hoạt động', 'Kỹ năng tiềm năng', 'Giá trị', '4,67',
+                'Ngành học tại Đức', 'Mức khớp',
+                'Chuẩn bị buổi tư vấn', 'Gợi ý câu mở đầu cuộc gọi', 'Câu nên hỏi', 'Ghi chú buổi tư vấn',
+                'Tóm tắt câu trả lời', '36 câu học sinh đã trả lời', 'Thuật ngữ'])
+            ->assertSee('NGUYỄN MINH ANH</b> | ', false)->assertSee('Trang 5')
+            ->assertSee('Xem số điện thoại, email trong hồ sơ khách ở CRM.')
+            ->assertDontSee('minhanh@gmail.com')->assertDontSee('0912345678')->assertDontSee('+84');
+
+        // Mở khi đã đăng nhập Holland (quyền tra cứu): thấy thêm liên lạc.
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_COUNSELOR]));
+        $this->get($url)->assertOk()->assertSee('minhanh@gmail.com');
+        auth()->logout();
 
         $this->assertTrue(AdminActivity::where('description', 'like', 'Mở báo cáo tư vấn mã%(link từ CRM)')->exists());
 
@@ -88,7 +99,7 @@ class CounselorReportTest extends TestCase
     public function test_comparison_with_other_customers_appears_when_there_is_enough_data(): void
     {
         $session = $this->customer();
-        $this->get(CounselorLink::url($session))->assertSee('chưa đủ dữ liệu');
+        $this->get(CounselorLink::url($session))->assertSee('Chưa đủ dữ liệu');
 
         Cache::put('holland.population', [
             'n' => 40,
@@ -96,7 +107,24 @@ class CounselorReportTest extends TestCase
             'codes' => ['IS' => 10, 'RA' => 30],
         ], now()->addHour());
 
-        $this->get(CounselorLink::url($session))->assertSee('cao hơn 75% khách')->assertSee('25%');
+        $this->get(CounselorLink::url($session))->assertSee('Cao hơn 75%');
+    }
+
+    public function test_admin_edits_theme_descriptions_and_opening_script(): void
+    {
+        $session = $this->customer();
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
+
+        Livewire::test(CounselorLayoutPage::class)
+            ->assertSchemaStateSet(['counsel_theme_I_interests' => 'Khoa học, y học, toán, nghiên cứu'], 'form')
+            ->fillForm(['counsel_theme_I_interests' => 'Khoa học, công nghệ, khám phá', 'counsel_opening_script' => 'Chào anh chị, kết quả của {ten} nổi bật ở {nhom1}.'])
+            ->call('save')->assertHasNoFormErrors();
+
+        auth()->logout();
+        $this->get(CounselorLink::url($session))->assertSee('Khoa học, công nghệ, khám phá')->assertSee('Chào anh chị, kết quả của Anh nổi bật ở Nghiên cứu – Khám phá.');
+
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_COUNSELOR]));
+        $this->get(CounselorLayoutPage::getUrl())->assertNotFound();
     }
 
     private function customer(): TestSession

@@ -86,7 +86,7 @@ final class CustomerReport
             'hexagon' => Hexagon::make($groups, array_slice($letters, 0, 2), fn (string $g): string => ''),
             'scale' => $scale,
             'ticks' => array_column(TestConfig::get('bands') ?? [], 'label'),
-            'majors' => self::majors($result['customer']['majors'] ?? [], implode(' – ', array_map($name, array_slice($letters, 0, 2))), $fill),
+            'majors' => self::majors($result['customer']['majors'] ?? [], implode(' và ', array_map($name, array_slice($letters, 0, 2))), $fill),
         ];
     }
 

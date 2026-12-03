@@ -1,17 +1,21 @@
 {{--
-    Báo cáo tư vấn 3 tầng (Vân chọn theo demo 03/12/2026). Mở bằng link có chữ ký từ CRM, không cần đăng nhập Holland.
-    Không họ tên, email, số điện thoại. Mỗi biểu đồ có câu hỏi + "Cách đọc"; thuật ngữ có "?" giải thích.
-    Biến: $r (App\Modules\Respondent\Support\CounselorReport::make).
+    Báo cáo tư vấn Holland – khuôn mẫu theo "Strong Interest Inventory Profile" (Vân chọn 03/12/2026), chỉnh cho bối cảnh VIGER EDU:
+    Bìa (báo cáo chuẩn bị cho + hồ sơ học sinh) → Tóm tắt hồ sơ → Phần 1: 6 nhóm sở thích → Phần 2: Ngành học tại Đức →
+    Phần 3: Chuẩn bị buổi tư vấn → Phần 4: Tóm tắt câu trả lời (+ 36 câu, thuật ngữ).
+    Trên màn hình là các trang A4 nối nhau; In / Lưu PDF ra đúng từng trang. SĐT, email chỉ hiện khi đã đăng nhập Holland ($showContacts).
+    Biến: $r (CounselorReport::make), $showContacts.
 --}}
 @php
     use App\Modules\Respondent\Support\InternalReport;
     $n = fn ($v) => InternalReport::number((float) $v);
-    $hex = $r['hexagonLabeled'];
-    $maxDist = max(1, max($r['distribution']));
-    $maxPage = max(1, collect($r['pages'])->max('seconds'));
-    $order = str_split(\App\Modules\Assessment\Services\ScoringEngine::ORDER);
-    $byCode = collect($r['scoresDetailed'])->keyBy('code');
+    $c = $r['customer'];
+    $name = mb_strtoupper($c['name']);
+    $date = $r['session']->verified_at?->format('d/m/Y');
+    $page = 0;
+    $head = function () use (&$page, $name, $r) { return '<div class="pg-head"><span>Báo cáo tư vấn Holland · VIGER EDU</span><span><b>'.e($name).'</b> | '.e($r['reportCode']).' | Trang '.(++$page).'</span></div>'; };
+    $zones = ['fit' => ['Hợp', 'Nên tư vấn trước'], 'mid' => ['Có thể', 'Cân nhắc thêm'], 'low' => ['Ít hợp', 'Chỉ nên nhắc nếu khách hỏi']];
     $copy = $r['headline']."\n".collect($r['ask'])->map(fn ($a) => '- '.$a)->implode("\n");
+    $tone = ['ok' => 'Tốt', 'warn' => 'Cần lưu ý', 'bad' => 'Cẩn thận', 'muted' => '—'];
 @endphp
 <!doctype html>
 <html lang="vi">
@@ -19,234 +23,244 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Báo cáo tư vấn {{ $r['reportCode'] }} – {{ setting('brand_title', 'VIGER EDU') }}</title>
+    <title>Báo cáo tư vấn – {{ $c['name'] }} – {{ $r['reportCode'] }}</title>
     @include('partials.fonts')
     <link rel="stylesheet" href="{{ asset('css/tu-van.css') }}">
 </head>
 <body>
-<main class="tv">
-    <header class="tv-top">
-        <div class="tv-brand">
-            <img src="{{ media_url(setting('logo_path', 'img/logo.png')) }}" alt="" width="36" height="36">
-            <div><b>Báo cáo tư vấn · Holland</b><small>Chỉ đọc · không có thông tin liên lạc (xem ở CRM)</small></div>
-        </div>
-        <div class="tv-meta">
-            Mã báo cáo <b>{{ $r['reportCode'] }}</b><br>
-            Làm bài {{ $r['session']->verified_at?->format('d/m/Y') }} · lần thứ {{ $r['attempt'] }} / {{ $r['attemptCount'] }}
-            <div class="tv-actions">
-                <button type="button" data-copy="{{ $copy }}">Sao chép tóm tắt</button>
-                <button type="button" onclick="window.print()">In</button>
-            </div>
-        </div>
-    </header>
+<div class="toolbar">
+    <span>Báo cáo tư vấn · chỉ đọc</span>
+    <span>
+        <button type="button" data-copy="{{ $copy }}">Sao chép tóm tắt</button>
+        <button type="button" onclick="window.print()">In / Lưu PDF</button>
+    </span>
+</div>
 
-    {{-- TẦNG 1 --}}
-    <section class="tv-layer">
-        <h2 class="tv-layer__title"><span>1</span> Đọc trong 30 giây</h2>
-        <div class="tv-code">
-            <div>Mã đầy đủ <b class="tv-code__big">{{ $r['code3'] }}</b> <span class="tv-muted">· khách thấy {{ $r['customerCode'] }}</span>
-                @if ($r['alternates'])<span class="tv-muted"> · mã thay thế {{ implode(', ', $r['alternates']) }}</span>@endif
-            </div>
-        </div>
-        <p class="tv-headline">{{ $r['headline'] }}</p>
-        <div class="tv-lights">
-            @foreach ($r['lights'] as $light)
-                <div class="tv-light tv-light--{{ $light['tone'] }}">
-                    <small>{{ $light['title'] }}</small>
-                    <b>{{ $light['value'] }}</b>
-                    <span>{{ $light['text'] }}</span>
-                    @if ($light['extra'])<em>{{ $light['extra'] }}</em>@endif
-                </div>
-            @endforeach
-        </div>
-    </section>
+{{-- BÌA --}}
+<section class="pg pg--cover">
+    <div class="cover-logo"><img src="{{ media_url(setting('logo_path', 'img/logo.png')) }}" alt="" width="70" height="70"><span>{{ setting('brand_title', 'VIGER EDU') }}<small>{{ setting('site_tagline') }}</small></span></div>
+    <div class="cover-band"></div>
+    <h1 class="cover-title">Báo cáo kết quả trắc nghiệm Holland<br>Bản dành cho tư vấn viên</h1>
+    <p class="cover-sub">VIGER EDU Career Map · Định hướng ngành học tại Đức</p>
+    <div class="cover-band cover-band--thin"></div>
+    <div class="cover-for">
+        <span>Báo cáo chuẩn bị cho</span>
+        <b>{{ $name }}</b>
+        <span>Làm bài ngày {{ $date }} · Lần thứ {{ $r['attempt'] }} / {{ $r['attemptCount'] }} · Mã báo cáo {{ $r['reportCode'] }}</span>
+    </div>
+    <table class="profile">
+        <caption>Hồ sơ học sinh</caption>
+        <tr><th>Họ tên</th><td>{{ $c['name'] }}</td><th>Ngày sinh</th><td>{{ $c['birth'] ?? '—' }}@if ($c['age']) ({{ $c['age'] }} tuổi)@endif</td></tr>
+        <tr><th>Người điền</th><td>{{ $c['role'] ?? '—' }}</td><th>Nguồn</th><td>{{ $c['source'] ?? 'Trực tiếp' }}</td></tr>
+        @foreach (array_chunk($c['extra'], 2, true) as $pair)
+            <tr>@foreach ($pair as $label => $value)<th>{{ $label }}</th><td>{{ $value }}</td>@endforeach @if (count($pair) === 1)<th></th><td></td>@endif</tr>
+        @endforeach
+        @if ($showContacts)
+            <tr><th>ĐT / Zalo phụ huynh</th><td>{{ $c['parentPhone'] ?? '—' }}</td><th>ĐT học sinh</th><td>{{ $c['phone'] ?? '—' }}</td></tr>
+            <tr><th>Email</th><td colspan="3">{{ $c['email'] ?? '—' }}</td></tr>
+        @else
+            <tr><th>Liên lạc</th><td colspan="3" class="muted">Xem số điện thoại, email trong hồ sơ khách ở CRM.</td></tr>
+        @endif
+    </table>
+    <div class="note-pro"><b>Lưu ý cho tư vấn viên:</b> xem ô "Kiểm tra trước khi tư vấn" ở trang Tóm tắt và Phần 4 (Tóm tắt câu trả lời) trước khi giải thích kết quả. Holland đo <b>sở thích</b>, không đo năng lực.</div>
+</section>
 
-    {{-- TẦNG 2 --}}
-    <section class="tv-layer">
-        <h2 class="tv-layer__title"><span>2</span> Dùng khi tư vấn</h2>
-        <div class="tv-grid2">
-            <div class="tv-card">
-                <h3>Khách thích nhóm nào nhất?</h3>
-                <svg viewBox="-80 -15 460 330" width="100%" role="img" aria-label="Lục giác 6 nhóm có điểm">
-                    <polygon points="{{ $hex['outline'] }}" fill="#fff" stroke="#CFD6DE"/>
-                    <polygon points="{{ $hex['mid'] }}" fill="none" stroke="#E3E7EC" stroke-dasharray="3 4"/>
-                    @foreach ($hex['axes'] as [$x, $y])<line x1="150" y1="150" x2="{{ $x }}" y2="{{ $y }}" stroke="#EEF1F4"/>@endforeach
-                    @if ($r['previous'])
-                        <polygon points="{{ $r['previous']['polygon'] }}" fill="none" stroke="#9AA7B6" stroke-width="1.5" stroke-dasharray="4 4"/>
-                    @endif
-                    <polygon points="{{ $hex['polygon'] }}" fill="rgba(193,18,31,.12)" stroke="#C1121F" stroke-width="2"/>
-                    @foreach ($hex['labels'] as $i => [, $x, $y, $anchor])
-                        @php($s = $byCode[$order[$i]])
-                        <text x="{{ $x }}" y="{{ $y }}" text-anchor="{{ $anchor }}" class="tv-hex__label" fill="{{ $s['color'] }}">{{ $s['code'] }} · {{ $n($s['mean']) }}</text>
+{{-- TÓM TẮT HỒ SƠ --}}
+<section class="pg">
+    {!! $head() !!}
+    <h2 class="sec">Tóm tắt hồ sơ <span>Đọc trang này là đủ để tư vấn</span></h2>
+    <div class="box box--key">
+        <div><small>Nhóm nổi bật nhất</small><b>{{ collect($r['scoresDetailed'])->take(3)->pluck('name')->implode(', ') }}</b></div>
+        <div class="box__code"><small>Mã Holland</small><b>{{ $r['code3'] }}</b><em>khách thấy {{ $r['customerCode'] }}@if ($r['alternates']) · mã thay thế {{ implode(', ', $r['alternates']) }}@endif</em></div>
+    </div>
+    <p class="lead">{{ $r['headline'] }}</p>
+
+    <div class="cols">
+        <div>
+            <div class="box">
+                <h3>5 ngành nên tư vấn trước</h3>
+                <ol class="list">
+                    @foreach (collect($r['majorsZoned'])->take(5) as $m)
+                        <li><b>{{ $m['name_vi'] }}</b> <span class="muted">({{ $m['name_de'] ?? '' }}{{ $m['code'] ? ' · '.$m['code'] : '' }})</span></li>
                     @endforeach
-                </svg>
-                <p class="tv-read">Cách đọc: càng ra xa tâm, khách càng thích nhóm đó (thang 1–5).@if ($r['previous']) Đường chấm là lần trước ({{ $r['previous']['date']?->format('d/m/Y') }}).@endif</p>
+                </ol>
             </div>
-            <div class="tv-card">
-                <h3>Điểm 6 nhóm so với khách khác <span class="tv-q" title="Điểm trung bình các câu của nhóm (1–5). 'Cao hơn x% khách' so với mọi khách đã làm bài.">?</span></h3>
-                <table class="tv-table">
-                    <thead><tr><th>Nhóm</th><th class="num">Điểm</th><th class="num">Lần trước</th><th>Mức</th><th>So với khách khác</th></tr></thead>
-                    <tbody>
-                        @foreach ($r['scoresDetailed'] as $s)
-                            <tr @class(['is-top' => $s['top']])>
-                                <td><span class="tv-dot" style="background:{{ $s['color'] }}">{{ $s['code'] }}</span>{{ $s['name'] }}</td>
-                                <td class="num"><b>{{ $n($s['mean']) }}</b></td>
-                                <td class="num tv-muted">
-                                    @if ($s['previous'] !== null)
-                                        {{ $n($s['previous']) }}
-                                        @php($d = $s['mean'] - $s['previous'])
-                                        <span class="{{ $d >= 0 ? 'tv-up' : 'tv-down' }}">{{ $d >= 0 ? '▲' : '▼' }}</span>
-                                    @else — @endif
-                                </td>
-                                <td>{{ $s['band'] }}</td>
-                                <td>{{ $s['percentile'] !== null ? 'cao hơn '.$s['percentile'].'% khách' : 'chưa đủ dữ liệu' }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                @if ($r['population'] < \App\Modules\Respondent\Support\CounselorReport::MIN_POPULATION)
-                    <p class="tv-read">So sánh với khách khác hiện khi có từ {{ \App\Modules\Respondent\Support\CounselorReport::MIN_POPULATION }} bài làm (hiện {{ $r['population'] }}).</p>
-                @endif
+            <div class="box box--check">
+                <h3>Kiểm tra trước khi tư vấn</h3>
+                <ul class="checks">
+                    @foreach ($r['lights'] as $l)
+                        <li class="t-{{ $l['tone'] }}"><span>{{ $l['title'] }}</span><b>{{ $l['value'] }}</b><em>{{ $l['text'] }}</em></li>
+                    @endforeach
+                </ul>
             </div>
         </div>
-
-        <div class="tv-card">
-            <h3>Ngành gợi ý <span class="tv-q" title="Mức khớp (chỉ số C, 0–18): mã Holland của ngành giống mã của khách đến đâu; càng cao càng hợp. Khách chỉ thấy nhãn chữ, không thấy số.">?</span></h3>
-            <div class="tv-scroll">
-                <table class="tv-table">
-                    <thead><tr><th>#</th><th>Ngành</th><th class="num">Mức khớp</th><th>Khách thấy</th><th>Nghề liên quan</th><th>Trường có ngành</th></tr></thead>
-                    <tbody>
-                        @foreach ($r['majors'] as $m)
-                            @if ($loop->index === 8)
-                                </tbody><tbody class="tv-more" data-more hidden>
-                            @endif
-                            <tr>
-                                <td>{{ $m['rank'] }}</td>
-                                <td><b>{{ $m['name_vi'] }}</b><small>{{ collect([$m['name_de'], $m['code']])->filter()->implode(' · ') }}</small></td>
-                                <td class="num">{{ $m['c'] ?? '—' }}</td>
-                                <td>@if ($m['shown'])<span class="tv-badge">{{ $m['label'] }}</span>@else<span class="tv-muted">Không thấy</span>@endif</td>
-                                <td>{{ $m['occupations'] ?: '—' }}</td>
-                                <td>{{ $m['schools_total'] ? implode(', ', $m['schools']).($m['schools_total'] > count($m['schools']) ? ' +'.($m['schools_total'] - count($m['schools'])) : '') : '—' }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            @if (count($r['majors']) > 8)
-                <button type="button" class="tv-link" onclick="this.previousElementSibling.querySelector('[data-more]').hidden=false;this.remove()">Xem thêm {{ count($r['majors']) - 8 }} ngành khác (khách không thấy)</button>
-            @endif
-        </div>
-
-        <div class="tv-grid2">
-            <div class="tv-card tv-card--warn">
+        <div>
+            <div class="side">
+                <h3>Nhóm ít quan tâm</h3>
+                <p>{{ implode(', ', $r['lowGroups']) }}</p>
+                <h3>Ngành ít hợp</h3>
+                @if ($r['dissimilar'])
+                    <ul class="plain">@foreach ($r['dissimilar'] as $d)<li>{{ $d['name'] }} <span class="muted">({{ $d['code'] }})</span></li>@endforeach</ul>
+                @else <p class="muted">—</p> @endif
                 <h3>Điểm cần hỏi thêm</h3>
-                @if ($r['ask'])
-                    <ul>@foreach ($r['ask'] as $a)<li>{{ $a }}</li>@endforeach</ul>
-                @else
-                    <p class="tv-muted">Không có điểm bất thường; tư vấn theo 2 nhóm nổi bật.</p>
-                @endif
-            </div>
-            <div class="tv-card">
-                <h3>Không nên gợi ý</h3>
-                @if ($r['avoid'])
-                    <p>Khách ít quan tâm: <b>{{ implode(', ', $r['avoid']) }}</b>. Tránh gợi ý ngành thiên hẳn về các nhóm này.</p>
-                @else
-                    <p class="tv-muted">Không có nhóm nào dưới mức trung bình.</p>
-                @endif
+                @if ($r['ask'])<ul class="plain">@foreach ($r['ask'] as $a)<li>{{ $a }}</li>@endforeach</ul>@else<p class="muted">Không có điểm bất thường.</p>@endif
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    {{-- TẦNG 3 --}}
-    <details class="tv-layer tv-layer--details">
-        <summary class="tv-layer__title"><span>3</span> Dữ liệu chi tiết <small>(bấm để mở)</small></summary>
-        <div class="tv-grid2">
-            <div class="tv-card">
-                <h3>Khách có trả lời nghiêm túc không?</h3>
-                <svg viewBox="0 0 320 160" width="100%" role="img" aria-label="Phân bố câu trả lời">
-                    @foreach ($r['distribution'] as $star => $count)
-                        @php($h = round($count / $maxDist * 110))
-                        <rect x="{{ 20 + ($star - 1) * 60 }}" y="{{ 130 - $h }}" width="40" height="{{ $h }}" rx="3" fill="{{ $star >= 4 ? '#C1121F' : '#9AA7B6' }}"/>
-                        <text x="{{ 40 + ($star - 1) * 60 }}" y="{{ 124 - $h }}" text-anchor="middle" class="tv-svg-b">{{ $count }}</text>
-                        <text x="{{ 40 + ($star - 1) * 60 }}" y="150" text-anchor="middle" class="tv-svg-s">{{ $star }} sao</text>
+{{-- PHẦN 1 --}}
+<section class="pg">
+    {!! $head() !!}
+    <h2 class="sec">6 nhóm sở thích nghề nghiệp <span>Phần 1</span></h2>
+    <p class="intro">Holland chia sở thích nghề nghiệp thành 6 nhóm. Điểm của mỗi nhóm là trung bình các câu học sinh chấm (1–5 sao). Bảng dưới giúp giải thích cho học sinh và phụ huynh mỗi nhóm thích gì, hay làm gì, mạnh kỹ năng nào, coi trọng điều gì.</p>
+    <table class="themes">
+        <thead><tr><th>Nhóm</th><th>Mã</th><th>Sở thích</th><th>Hoạt động</th><th>Kỹ năng tiềm năng</th><th>Giá trị</th></tr></thead>
+        <tbody>
+            @foreach ($r['themes'] as $t)
+                <tr><td class="t-name" style="color:{{ $t['color'] }}">{{ $t['name'] }}</td><td class="t-code" style="color:{{ $t['color'] }}">{{ $t['code'] }}</td>
+                    <td>{{ $t['interests'] }}</td><td>{{ $t['activities'] }}</td><td>{{ $t['skills'] }}</td><td>{{ $t['values'] }}</td></tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <div class="box box--key box--slim">
+        <div><small>Nhóm nổi bật</small><b>{{ collect($r['scoresDetailed'])->take(3)->pluck('name')->implode(', ') }}</b></div>
+        <div class="box__code"><small>Mã Holland</small><b>{{ $r['code3'] }}</b></div>
+    </div>
+
+    <table class="bars">
+        <thead><tr><th>Nhóm</th><th>Mã</th><th class="scale"><div class="ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><small>Điểm trung bình &amp; mức quan tâm</small></th><th class="num">Điểm</th><th class="num">Lần trước</th><th>So với khách khác</th></tr></thead>
+        <tbody>
+            @foreach ($r['scoresDetailed'] as $s)
+                <tr>
+                    <td style="color:{{ $s['color'] }}" class="t-name">{{ $s['name'] }}</td>
+                    <td style="color:{{ $s['color'] }}" class="t-code">{{ $s['code'] }}</td>
+                    <td class="scale"><div class="bar"><i style="width:{{ max(0, ($s['mean'] - 1) / 4 * 100) }}%;background:{{ $s['color'] }}"><span>{{ mb_strtoupper($s['band']) }}</span></i></div></td>
+                    <td class="num"><b>{{ $n($s['mean']) }}</b></td>
+                    <td class="num muted">{{ $s['previous'] !== null ? $n($s['previous']) : '—' }}</td>
+                    <td class="small">{{ $s['percentile'] !== null ? 'Cao hơn '.$s['percentile'].'%' : 'Chưa đủ dữ liệu' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    <p class="intro">Cách đọc: thanh càng dài, học sinh càng thích nhóm đó. Hãy hỏi học sinh: mô tả của 2–3 nhóm đầu có đúng với em không? @if ($r['previous'])Lần làm trước: {{ $r['previous']['date']?->format('d/m/Y') }}, mã {{ $r['previous']['code3'] }}.@endif</p>
+</section>
+
+{{-- PHẦN 2 --}}
+<section class="pg">
+    {!! $head() !!}
+    <h2 class="sec">Ngành học tại Đức <span>Phần 2</span></h2>
+    <div class="cols cols--wide">
+        <div>
+            <table class="majors">
+                <thead><tr><th>Mã</th><th>Ngành (Việt · Đức)</th><th class="scale"><div class="zones"><span>Ít hợp</span><span>Có thể</span><span>Hợp</span></div></th><th class="num">Mức khớp</th></tr></thead>
+                <tbody>
+                    @foreach (collect($r['majorsZoned'])->take(12) as $m)
+                        <tr @class(['hidden-for-customer' => ! $m['shown']])>
+                            <td class="small">{{ $m['code'] ?? '—' }}</td>
+                            <td><b>{{ $m['name_vi'] }}</b> <span class="muted small">{{ $m['name_de'] }}</span>
+                                @if ($m['pair'])<span class="tag">Ngành nền của cặp mã</span>@endif
+                                @if ($m['schools_total'])<div class="small muted">Trường: {{ implode(', ', array_slice($m['schools'], 0, 3)) }}@if ($m['schools_total'] > 3) +{{ $m['schools_total'] - 3 }}@endif</div>@endif
+                            </td>
+                            <td class="scale"><div class="bar bar--zones"><i class="z-{{ $m['zone'] }}" style="width:{{ $m['c'] !== null ? max(3, $m['c'] / 18 * 100) : 50 }}%"></i></div></td>
+                            <td class="num"><b>{{ $m['c'] ?? '—' }}</b></td>
+                        </tr>
                     @endforeach
-                </svg>
-                <p class="tv-read">Cách đọc: gần như toàn 3 sao = né trả lời; toàn 5 sao = dễ dãi. Phân bố trải đều là tốt.</p>
-            </div>
-            <div class="tv-card">
-                <h3>Sở thích trong từng nhóm có chắc chắn không?</h3>
-                <svg viewBox="0 0 330 160" width="100%" role="img" aria-label="Điểm từng câu theo nhóm">
-                    @foreach ([1, 2, 3, 4, 5] as $v)<text x="6" y="{{ 134 - ($v - 1) * 28 }}" class="tv-svg-s">{{ $v }}</text>@endforeach
-                    @foreach ($order as $i => $g)
-                        @php($x = 40 + $i * 50)
-                        <line x1="{{ $x }}" y1="10" x2="{{ $x }}" y2="132" stroke="#EEF1F4"/>
-                        @foreach ($r['byGroup'][$g] ?? [] as $k => $v)
-                            <circle cx="{{ $x - 10 + $k * 4 }}" cy="{{ 130 - ($v - 1) * 28 }}" r="3.5" fill="{{ $byCode[$g]['color'] }}" opacity=".85"/>
-                        @endforeach
-                        <text x="{{ $x }}" y="152" text-anchor="middle" class="tv-svg-b">{{ $g }}</text>
-                    @endforeach
-                </svg>
-                <p class="tv-read">Cách đọc: mỗi chấm là một câu (1–5 sao). Chấm trong một nhóm dàn trải = khách chưa chắc chắn về nhóm đó.</p>
-            </div>
-            <div class="tv-card">
-                <h3>Khách có làm vội trang nào không?</h3>
-                <svg viewBox="0 0 320 160" width="100%" role="img" aria-label="Thời gian từng trang">
-                    @foreach ($r['pages'] as $p)
-                        @php($h = round($p['seconds'] / $maxPage * 110))
-                        <rect x="{{ 20 + ($p['page'] - 1) * 50 }}" y="{{ 130 - $h }}" width="34" height="{{ $h }}" rx="3" fill="{{ $p['avg'] < 2 ? '#C1121F' : '#12263F' }}"/>
-                        <text x="{{ 37 + ($p['page'] - 1) * 50 }}" y="{{ 124 - $h }}" text-anchor="middle" class="tv-svg-s">{{ $n($p['seconds']) }}s</text>
-                        <text x="{{ 37 + ($p['page'] - 1) * 50 }}" y="150" text-anchor="middle" class="tv-svg-s">Trang {{ $p['page'] }}</text>
-                    @endforeach
-                </svg>
-                <p class="tv-read">Cách đọc: cột đỏ = trung bình dưới 2 giây / câu, có thể đã đọc lướt. @if ($r['duration'])Tổng thời gian: {{ $r['duration']->format('%i phút %s giây') }}.@endif</p>
-            </div>
-            <div class="tv-card">
-                <h3>Mã của khách phổ biến hay hiếm?</h3>
-                @if ($r['codeShare'] !== null)
-                    <p class="tv-big">{{ $r['codeShare'] }}%</p>
-                    <p>khách đã làm bài có mã <b>{{ $r['customerCode'] }}</b> ({{ $r['population'] }} bài làm).</p>
-                @else
-                    <p class="tv-muted">Cần từ {{ \App\Modules\Respondent\Support\CounselorReport::MIN_POPULATION }} bài làm để so sánh (hiện {{ $r['population'] }}).</p>
-                @endif
-                <h3 style="margin-top:14px">Các lần làm bài</h3>
-                <table class="tv-table">
-                    <thead><tr><th>Ngày</th><th>Mã</th>@foreach ($order as $g)<th class="num">{{ $g }}</th>@endforeach</tr></thead>
-                    <tbody>
-                        @foreach ($r['attemptsList'] as $a)
-                            <tr @class(['is-top' => $a['current']])><td>{{ $a['date'] }}</td><td><b>{{ $a['code'] }}</b></td>
-                                @foreach ($order as $g)<td class="num">{{ isset($a['means'][$g]) ? $n($a['means'][$g]) : '—' }}</td>@endforeach</tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                </tbody>
+            </table>
+            <p class="small muted" style="margin-top:6px">Tên in đậm: khách thấy trong báo cáo; tên xám: chỉ tư vấn viên thấy.@if (count($r['majorsZoned']) > 12) Còn {{ count($r['majorsZoned']) - 12 }} ngành có mức khớp thấp hơn (xem ở báo cáo nội bộ).@endif</p>
         </div>
+        <aside class="side">
+            @foreach ($zones as $key => [$label, $hint])
+                <h3>{{ $label }} <span class="muted small">({{ $key === 'fit' ? '11 trở lên' : ($key === 'mid' ? '7–10' : 'dưới 7') }})</span></h3>
+                <p>{{ $hint }}.</p>
+            @endforeach
+            <p class="small muted" style="margin-top:12px">Mức khớp (0–18) so mã Holland của ngành với mã của học sinh. "Ngành nền của cặp mã" là ngành chuyên gia chọn sẵn cho 2 chữ đầu, luôn được gợi ý cho khách dù mức khớp thấp. Khách chỉ thấy nhãn chữ, không thấy con số.</p>
+        </aside>
+    </div>
+</section>
 
-        <div class="tv-card">
-            <h3>36 câu khách đã trả lời</h3>
-            <div class="tv-scroll">
-                <table class="tv-table">
-                    <thead><tr><th>#</th><th>Nhóm</th><th>Câu hỏi</th><th>Khách chọn</th><th class="num">Giây</th></tr></thead>
-                    <tbody>
-                        @foreach ($r['answers'] as $a)
-                            <tr><td>{{ $a['order'] }}</td><td>{{ $a['group'] }}</td><td>{{ $a['text'] }}</td><td>{{ $a['value'] ? $a['value'].' – '.$a['label'] : '—' }}</td><td class="num">{{ $a['seconds'] ?? '—' }}</td></tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+{{-- PHẦN 3 --}}
+<section class="pg">
+    {!! $head() !!}
+    <h2 class="sec">Chuẩn bị buổi tư vấn <span>Phần 3</span></h2>
+    <div class="box">
+        <h3>Gợi ý câu mở đầu cuộc gọi</h3>
+        <p class="script">“{{ $r['openingScript'] }}”</p>
+    </div>
+    <div class="cols">
+        <div class="box">
+            <h3>Câu nên hỏi</h3>
+            <ol class="list">
+                @forelse ($r['ask'] as $a)<li>{{ $a }}</li>@empty<li>Em thích hoạt động nào nhất trong tuần? Vì sao?</li>@endforelse
+                <li>Em thích học bằng thực hành, làm thật (Ausbildung, Duales Studium) hay học lý thuyết, nghiên cứu (Studium)?</li>
+                <li>Học lực, ngoại ngữ (tiếng Đức / Anh) hiện tại của em thế nào?</li>
+                <li>Gia đình dự kiến thời gian và chi phí cho việc du học ra sao?</li>
+            </ol>
         </div>
-    </details>
+        <div class="box">
+            <h3>Không nên gợi ý</h3>
+            <p>{{ $r['avoid'] ? 'Ngành thiên hẳn về nhóm '.implode(', ', $r['avoid']).' (học sinh ít quan tâm).' : 'Không có nhóm nào dưới mức trung bình.' }}</p>
+            <h3 style="margin-top:12px">Ngành ít hợp</h3>
+            <p>{{ collect($r['dissimilar'])->pluck('name')->implode(', ') ?: '—' }}</p>
+        </div>
+    </div>
+    <div class="box box--notes">
+        <h3>Ghi chú buổi tư vấn</h3>
+        @foreach (['Nguyện vọng của học sinh', 'Ý kiến phụ huynh', 'Học lực, ngoại ngữ', 'Ngân sách, thời gian', 'Bước tiếp theo, lịch hẹn'] as $line)
+            <div class="note-line"><span>{{ $line }}</span></div>
+        @endforeach
+    </div>
+</section>
 
-    <section class="tv-card tv-glossary">
-        <h3>Thuật ngữ</h3>
-        <dl>
-            <dt>Mã đầy đủ / mã khách thấy</dt><dd>3 nhóm điểm cao nhất; khách chỉ thấy 2 chữ đầu (trừ khi admin bật chữ thứ 3).</dd>
-            <dt>Mã thay thế</dt><dd>Khi hai nhóm sát điểm nhau, thứ tự có thể đảo; mã thay thế là cách đọc khác cũng hợp lý.</dd>
-            <dt>Độ nhất quán</dt><dd>Hai nhóm đầu đứng cạnh nhau trên lục giác (cao), cách một (trung bình) hay đối diện (thấp).</dd>
-            <dt>Độ rõ nét</dt><dd>Chênh lệch giữa nhóm cao nhất và thấp nhất; càng lớn khách càng biết rõ mình thích gì.</dd>
-            <dt>Mức khớp (chỉ số C)</dt><dd>Ngành có mã Holland giống mã khách đến đâu, 0–18; khách không thấy con số này.</dd>
-        </dl>
-    </section>
-</main>
+{{-- PHẦN 4 --}}
+<section class="pg">
+    {!! $head() !!}
+    <h2 class="sec">Tóm tắt câu trả lời <span>Phần 4</span></h2>
+    <p class="intro">Phần này dành cho tư vấn viên kiểm tra chất lượng bài làm trước khi giải thích kết quả.</p>
+    <table class="resp">
+        <thead><tr><th>Nhóm</th><th class="num">5 sao</th><th class="num">4 sao</th><th class="num">3 sao</th><th class="num">2 sao</th><th class="num">1 sao</th></tr></thead>
+        <tbody>
+            @foreach ($r['responseSummary'] as $row)
+                <tr><td>{{ $row['code'] }} · {{ $r['themes'][array_search($row['code'], array_column($r['themes'], 'code'))]['name'] }}</td>@foreach ($row['pct'] as $p)<td class="num">{{ $p }}%</td>@endforeach</tr>
+            @endforeach
+            <tr class="total"><td>Tổng</td>@foreach ($r['distributionPct'] as $p)<td class="num">{{ $p }}%</td>@endforeach</tr>
+        </tbody>
+    </table>
+    <p class="small muted">Số câu: {{ array_sum($r['distribution']) }} / {{ count($r['answers']) }} · @if ($r['duration'])Thời gian làm bài: {{ $r['duration']->format('%i phút %s giây') }} · @endif Độ tin cậy: {{ $r['reliability'] }}@if ($r['flags']) ({{ collect($r['flags'])->pluck('label')->implode('; ') }})@endif.</p>
+
+    <h3 class="sub">Thời gian từng trang</h3>
+    <table class="resp">
+        <thead><tr>@foreach ($r['pages'] as $p)<th class="num">Trang {{ $p['page'] }}</th>@endforeach</tr></thead>
+        <tbody><tr>@foreach ($r['pages'] as $p)<td class="num @if ($p['avg'] < 2) warn @endif">{{ $n($p['seconds']) }} giây</td>@endforeach</tr></tbody>
+    </table>
+    <p class="small muted">Ô tô vàng: trung bình dưới 2 giây / câu, có thể đã đọc lướt.</p>
+
+    @if (count($r['attemptsList']) > 1)
+        <h3 class="sub">Các lần làm bài</h3>
+        <table class="resp">
+            <thead><tr><th>Ngày</th><th>Mã</th>@foreach (str_split('RIASEC') as $g)<th class="num">{{ $g }}</th>@endforeach</tr></thead>
+            <tbody>@foreach ($r['attemptsList'] as $a)<tr @class(['total' => $a['current']])><td>{{ $a['date'] }}</td><td>{{ $a['code'] }}</td>@foreach (str_split('RIASEC') as $g)<td class="num">{{ isset($a['means'][$g]) ? $n($a['means'][$g]) : '—' }}</td>@endforeach</tr>@endforeach</tbody>
+        </table>
+    @endif
+
+    <h3 class="sub">36 câu học sinh đã trả lời</h3>
+    <table class="resp resp--q">
+        <thead><tr><th>#</th><th>Nhóm</th><th>Câu hỏi</th><th>Chọn</th><th class="num">Giây</th></tr></thead>
+        <tbody>@foreach ($r['answers'] as $a)<tr><td>{{ $a['order'] }}</td><td>{{ $a['group'] }}</td><td>{{ $a['text'] }}</td><td>{{ $a['value'] ? $a['value'].' sao' : '—' }}</td><td class="num">{{ $a['seconds'] ?? '—' }}</td></tr>@endforeach</tbody>
+    </table>
+
+    <h3 class="sub">Thuật ngữ</h3>
+    <dl class="gloss">
+        <dt>Mã Holland</dt><dd>3 nhóm điểm cao nhất; học sinh chỉ thấy 2 chữ đầu (trừ khi admin bật chữ thứ 3).</dd>
+        <dt>Mã thay thế</dt><dd>Khi hai nhóm sát điểm, thứ tự có thể đảo; mã thay thế cũng là cách đọc hợp lý.</dd>
+        <dt>Độ nhất quán</dt><dd>Hai nhóm đầu đứng cạnh nhau trên lục giác (cao), cách một (trung bình) hay đối diện (thấp).</dd>
+        <dt>Độ rõ nét</dt><dd>Chênh lệch giữa nhóm cao nhất và thấp nhất; càng lớn, học sinh càng biết rõ mình thích gì.</dd>
+        <dt>Mức khớp</dt><dd>Ngành có mã Holland giống mã của học sinh đến đâu (0–18).</dd>
+    </dl>
+</section>
+
 <script>
     document.querySelectorAll('[data-copy]').forEach(function (b) {
         b.addEventListener('click', function () {

@@ -2,9 +2,11 @@
 
 namespace App\Modules\Respondent\Support;
 
+use App\Modules\Assessment\Models\Major;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Support\Hexagon;
 use App\Modules\Assessment\Support\ReportLayout;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -27,7 +29,7 @@ final class CounselorReport
     public static function make(TestSession $session): array
     {
         $base = InternalReport::make($session);
-        unset($base['customer'], $base['aiJson'], $base['crmUrl'], $base['timeline']);
+        unset($base['customer'], $base['aiJson'], $base['crmUrl'], $base['timeline']); // hồ sơ dựng lại bên dưới
 
         $result = $session->result;
         $groups = $result['groups'];
@@ -104,7 +106,43 @@ final class CounselorReport
 
         $codeShare = $population['n'] >= self::MIN_POPULATION ? round(($population['codes'][$base['customerCode']] ?? 0) / $population['n'] * 100) : null;
 
+        // Hồ sơ học sinh (theo trang bìa SII "Report prepared for"): họ tên, ngày sinh, đối tượng, trường… Liên lạc chỉ khi đã đăng nhập Holland.
+        $customer = self::customerOf($session);
+        $firstName = trim((string) last(preg_split('/\s+/u', trim($customer['name'])) ?: [''])) ?: 'bạn';
+
+        // Ngành theo 3 vùng (giống Similar / Midrange / Dissimilar của SII), theo mức khớp C (0–18).
+        $zone = fn (?int $c) => match (true) {
+            $c === null => 'mid', $c >= 11 => 'fit', $c >= 7 => 'mid', default => 'low',
+        };
+        $majors = collect($base['majors'])->map(fn (array $m) => $m + ['zone' => $zone($m['c']), 'pair' => str_starts_with((string) ($m['label'] ?? ''), 'Ngành nền')])->all();
+        $lowGroups = array_slice($order, 4, 2);
+        $dissimilar = Major::query()->where('is_active', true)->whereNotNull('holland_codes')->orderBy('sort_order')->get()
+            ->filter(fn (Major $m) => in_array(substr((string) (($m->holland_codes ?? [])[0] ?? ''), 0, 1), $lowGroups, true))
+            ->take(5)->map(fn (Major $m) => ['name' => $m->name_vi, 'code' => ($m->holland_codes ?? [])[0] ?? ''])->values()->all();
+
+        // Tóm tắt câu trả lời theo nhóm (giống Response Summary của SII): % số câu ở mỗi mức sao.
+        $responseSummary = collect($order)->map(function (string $g) use ($byGroup) {
+            $values = $byGroup[$g] ?? [];
+            $count = max(1, count($values));
+
+            return ['code' => $g, 'pct' => array_map(fn (int $star) => (int) round(count(array_filter($values, fn ($v) => (int) $v === $star)) / $count * 100), [5, 4, 3, 2, 1])];
+        })->all();
+        $total = max(1, array_sum($distribution));
+
+        $script = strtr((string) setting('counsel_opening_script', 'Chào anh / chị, em là chuyên viên tư vấn của VIGER EDU. Em đã xem kết quả trắc nghiệm Holland của {ten}: {ten} nổi bật ở nhóm {nhom1} và {nhom2}. Những ngành như {nganh} khá hợp với sở thích này. Em muốn hỏi thêm vài điều để gợi ý ngành và trường tại Đức sát hơn ạ.'), [
+            '{ten}' => $firstName, '{nhom1}' => $name($order[0]), '{nhom2}' => $name($order[1]),
+            '{nganh}' => collect($majors)->where('zone', 'fit')->take(2)->pluck('name_vi')->implode(', ') ?: (collect($majors)->first()['name_vi'] ?? 'các ngành gợi ý'),
+        ]);
+
         return $base + [
+            'customer' => $customer,
+            'themes' => collect($order)->map(fn (string $g) => ['code' => $g, 'name' => $name($g), 'color' => ReportLayout::GROUPS[$g][2]] + self::themeColumns($g))->all(),
+            'majorsZoned' => $majors,
+            'dissimilar' => $dissimilar,
+            'lowGroups' => array_map($name, $lowGroups),
+            'responseSummary' => $responseSummary,
+            'distributionPct' => array_map(fn (int $star) => (int) round(($distribution[$star] ?? 0) / $total * 100), [5, 4, 3, 2, 1]),
+            'openingScript' => $script,
             'headline' => $headline,
             'lights' => $lights,
             'scoresDetailed' => $scores,
@@ -120,6 +158,45 @@ final class CounselorReport
             'codeShare' => $codeShare,
             'attemptsList' => self::attempts($session),
         ];
+    }
+
+    /** Mô tả 6 nhóm theo 4 cột (theo bảng Theme Descriptions của SII); admin sửa ở trang "Báo cáo tư vấn". */
+    public const THEMES = [
+        'R' => ['Máy móc, công cụ, thể thao, làm việc ngoài trời', 'Vận hành thiết bị, lắp ráp, sửa chữa, xây dựng', 'Khéo tay, hiểu cơ khí, phối hợp tay – mắt', 'Thực tế, bền bỉ, thích kết quả nhìn thấy được'],
+        'I' => ['Khoa học, y học, toán, nghiên cứu', 'Thí nghiệm, phân tích, giải bài toán khó, đọc tài liệu', 'Tư duy logic, toán, nghiên cứu, viết báo cáo', 'Tò mò, độc lập, ham học hỏi'],
+        'A' => ['Thể hiện bản thân, nghệ thuật, thiết kế, văn hóa', 'Sáng tác, vẽ, viết, biểu diễn, thiết kế', 'Sáng tạo, thẩm mỹ, diễn đạt ý tưởng', 'Cái đẹp, sự độc đáo, tự do'],
+        'S' => ['Con người, làm việc nhóm, giúp đỡ cộng đồng', 'Dạy học, chăm sóc, tư vấn, hướng dẫn', 'Giao tiếp, lắng nghe, thấu hiểu người khác', 'Hợp tác, vị tha, phục vụ người khác'],
+        'E' => ['Kinh doanh, lãnh đạo, chính trị, khởi nghiệp', 'Bán hàng, quản lý, thuyết phục, đàm phán', 'Thuyết trình, tạo động lực, ra quyết định', 'Thành công, địa vị, dám chấp nhận rủi ro'],
+        'C' => ['Tổ chức, dữ liệu, kế toán, quy trình', 'Lập kế hoạch, sắp xếp hồ sơ, xử lý số liệu, dùng phần mềm', 'Cẩn thận, chính xác, làm việc với số', 'Ổn định, trật tự, đúng quy định'],
+    ];
+
+    /**
+     * @return array{interests: string, activities: string, skills: string, values: string}
+     */
+    public static function themeColumns(string $code): array
+    {
+        $keys = ['interests', 'activities', 'skills', 'values'];
+        $out = [];
+        foreach ($keys as $i => $key) {
+            $out[$key] = trim((string) setting("counsel_theme_{$code}_{$key}")) ?: (self::THEMES[$code][$i] ?? '');
+        }
+
+        return $out;
+    }
+
+    /**
+     * Hồ sơ học sinh cho trang bìa: họ tên, ngày sinh (tuổi), đối tượng, các ô khác (trường, tỉnh); liên lạc để trang quyết định hiện hay không.
+     *
+     * @return array<string, mixed>
+     */
+    private static function customerOf(TestSession $session): array
+    {
+        $customer = InternalReport::customer($session);
+        $birth = $session->respondent?->birth_date;
+        $customer['age'] = $birth && strlen((string) $birth) === 10 ? Carbon::parse($birth)->age : null;
+        $customer['source'] = $session->utm['utm_source'] ?? null;
+
+        return $customer;
     }
 
     /**
