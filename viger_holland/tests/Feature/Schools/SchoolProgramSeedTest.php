@@ -28,8 +28,9 @@ class SchoolProgramSeedTest extends TestCase
     {
         $this->assertSame(197, SchoolProgram::count(), 'File 46 ngành: 199 dòng, 2 dòng trùng gộp vào ghi chú, không dòng nào bị bỏ qua');
         $this->assertSame(46, SchoolProgram::distinct()->count('major_id'), 'Ngành nào cũng có trường');
-        $this->assertSame(161, SchoolProgram::where('is_verified', true)->count());
-        $this->assertSame(36, SchoolProgram::where('note', 'like', '%Link không mở được%')->where('is_verified', false)->count());
+        $this->assertSame(194, SchoolProgram::where('is_verified', true)->count(), '33 link hỏng đã thay bằng link chính thức');
+        $this->assertSame(3, SchoolProgram::where('is_verified', false)->count(), 'Còn 3 dòng chưa kiểm tra, có ghi chú lý do');
+        $this->assertSame(0, SchoolProgram::where('note', 'like', '%Link không mở được%')->count());
         $this->assertStringContainsString('Trường còn có chương trình Verkehrswirtschaft',
             (string) SchoolProgram::whereHas('school', fn ($q) => $q->where('name', 'Technische Universität Dresden'))->whereHas('major', fn ($q) => $q->where('code', 'MAJ015'))->sole()->note);
 

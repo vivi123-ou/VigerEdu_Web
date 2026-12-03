@@ -256,12 +256,27 @@
                     <td class="muted">{{ $m['name_de'] ?? '–' }}</td>
                     <td class="scale"><div class="bar bar--thin"><i class="z-{{ $m['zone'] }}" style="width:{{ $m['c'] !== null ? max(3, $m['c'] / 18 * 100) : 50 }}%"></i></div></td>
                     <td class="num"><b>{{ $m['c'] ?? '–' }}</b></td>
-                    <td class="small">{{ $m['schools_total'] ? implode(', ', array_slice($m['schools'], 0, 2)).($m['schools_total'] > 2 ? ' và '.($m['schools_total'] - 2).' trường khác' : '') : '–' }}</td>
+                    <td class="small">{{ $m['schools_total'] ? $m['schools_total'].' trường' : '–' }}</td>
                 </tr>
             @endforeach
         </tbody>
     </table>
     <p class="small muted">Tên in đậm: học sinh thấy trong báo cáo. Tên màu xám: chỉ tư vấn viên thấy. "Ngành nền của cặp mã" là ngành chuyên gia chọn sẵn cho 2 chữ đầu của mã, luôn được gợi ý.@if (count($r['majorsZoned']) > 12) Còn {{ count($r['majorsZoned']) - 12 }} ngành có mức khớp thấp hơn, xem ở báo cáo nội bộ.@endif</p>
+    @php($withSchools = collect($r['majorsZoned'])->filter(fn ($m) => $m['shown'] && ! empty($m['schools'])))
+    @if ($withSchools->isNotEmpty())
+        <h3 class="h3">Trường có ngành gợi ý (tham khảo)</h3>
+        <table class="sii sii--schools">
+            <tbody>
+                @foreach ($withSchools as $m)
+                    <tr>
+                        <td><b>{{ $m['name_vi'] }}</b></td>
+                        <td class="small">{{ implode(', ', $m['schools']) }}@if ($m['schools_total'] > count($m['schools'])), và {{ $m['schools_total'] - count($m['schools']) }} trường khác trong admin @endif</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        <p class="small muted">Danh sách lấy từ "Trường &amp; vùng" &gt; "Ngành của trường", chỉ để tham khảo khi tư vấn: cần đối chiếu điều kiện đầu vào, ngôn ngữ và học phí trên trang trường trước khi đề xuất cho học sinh.</p>
+    @endif
 </section>
 
 {{-- PHẦN 4 --}}

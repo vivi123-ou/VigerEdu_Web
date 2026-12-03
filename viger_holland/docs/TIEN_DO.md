@@ -33,6 +33,14 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 | H6. Admin (Filament): danh mục, trường & vùng, form, danh sách khách, số liệu, lịch sử, trang nội dung | ✅ Xong (18/11) |
 | H7. API chatbot, sao lưu, tài liệu, nghiệm thu | ✅ Xong (18/11), chờ nghiệm thu |
 
+### Link trường, câu tham khảo, kết nối CRM (04/12/2026)
+
+- **Thay 33/36 link hỏng** bằng trang chính thức của trường (Leipzig dùng trang DAAD): 194/197 dòng "Đã kiểm tra". Còn 3 dòng chưa kiểm tra, có ghi chú: Magdeburg-Stendal (web trường không mở được khi kiểm tra tự động), HAW Hamburg Produktionstechnik (đang dừng tuyển, auslaufend), Hochschule Aalen Business Analytics (trang ngành đã bị gỡ). Kết quả ở `docs/truong_nganh/link_can_thay.csv`.
+- **Câu "chỉ mang tính chất tham khảo"** (sửa ở admin): đầu phần ngành trong báo cáo web, PDF và email (`report_majors_note`); dưới trang kết quả sơ lược (`result_note`); lưu ý cuối báo cáo luôn có trong email.
+- **Vài trường tham khảo** dưới mỗi ngành trong báo cáo khách (web, PDF, email): chỉ trường đã kiểm tra, số trường chỉnh ở admin (`report_schools_per_major`, mặc định 3, 0 = ẩn). Báo cáo tư vấn: mục "Trường có ngành gợi ý (tham khảo)", tối đa `counsel_schools_per_major` (mặc định 8) mỗi ngành, trường chưa kiểm tra ghi "(chưa kiểm tra)".
+- **CRM:** GitHub không có gì mới (CRM của Tuấn nằm trong `viger_web` + giao diện `viger_crm`). Đã chạy thử thật trên máy: CRM (PHP 8.4 tạm) cổng 8001, Holland gửi khách → CRM tạo `VIGER-LEAD-00001`, nhận mã, 6 điểm, link báo cáo tư vấn, lịch sử. Đổi chữ nút trong CRM thành "Mở báo cáo tư vấn Holland". **Lưu ý:** CRM bắt buộc có câu đồng ý; Holland để trống ô "câu đồng ý" thì mọi khách bị CRM từ chối (đúng hợp đồng mục 2.1).
+- 206 test Holland đạt.
+
 ### Trường ↔ ngành, đủ 46 ngành (03/12/2026, Thầy duyệt file)
 
 - File `docs/truong_nganh/mau_truong_nganh_MAJ001-MAJ046.csv` (199 dòng, đủ 46 ngành, đã gồm đợt 1) chép vào `database/seeders/data/schools/programs/truong_nganh_MAJ001-MAJ046.csv`; `SchoolProgramSeeder` tự nạp vào "Trường & vùng" > "Ngành của trường". **Mỗi file nạp một lần** (`settings.school_programs_seeded`): admin sửa, đổi ngành, bỏ dòng thì chạy lại seeder không bị đè.

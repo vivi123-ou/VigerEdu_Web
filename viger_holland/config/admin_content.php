@@ -108,6 +108,7 @@ return [
                 ['key' => 'result_more_3', 'label' => 'Ý 3', 'type' => 'text'],
                 ['key' => 'result_more_4', 'label' => 'Ý 4', 'type' => 'text'],
                 ['key' => 'result_button_text', 'label' => 'Chữ nút xem báo cáo đầy đủ', 'type' => 'text', 'required' => true],
+                ['key' => 'result_note', 'label' => 'Câu "chỉ mang tính tham khảo" dưới kết quả', 'type' => 'textarea', 'max' => 300, 'hint' => 'Để trống để ẩn.'],
             ],
             'Form thông tin' => [
                 ['key' => 'report_form_title', 'label' => 'Tiêu đề form', 'type' => 'text', 'required' => true],
@@ -200,6 +201,9 @@ return [
                 ['key' => 'report_jobs_label', 'label' => 'Nhãn phần nghề', 'type' => 'text', 'max' => 40],
                 ['key' => 'report_why_pair', 'label' => 'Lý do cho ngành nền của cặp', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {cap}: tự thay bằng tên cặp, ví dụ Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người.'],
                 ['key' => 'report_why_catalog', 'label' => 'Lý do cho ngành khác', 'type' => 'text', 'max' => 200],
+                ['key' => 'report_majors_note', 'label' => 'Câu "chỉ mang tính tham khảo" đầu phần ngành', 'type' => 'textarea', 'max' => 400, 'hint' => 'Hiện trên web, PDF và email. Để trống để ẩn.'],
+                ['key' => 'report_schools_label', 'label' => 'Nhãn phần trường', 'type' => 'text', 'max' => 40, 'hint' => 'Ví dụ: Vài trường tham khảo.'],
+                ['key' => 'report_schools_per_major', 'label' => 'Số trường tham khảo mỗi ngành', 'type' => 'number', 'min' => 0, 'max' => 5, 'hint' => 'Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường & vùng" > "Ngành của trường". 0 = không hiện trường.'],
             ],
             'Đọc thêm (bài viết trên web)' => [
                 ['key' => 'report_reads_intro', 'label' => 'Câu dẫn', 'type' => 'text', 'max' => 160],
@@ -248,6 +252,8 @@ return [
             'Chuẩn bị buổi tư vấn' => [
                 ['key' => 'counsel_opening_script', 'label' => 'Gợi ý câu mở đầu cuộc gọi', 'type' => 'textarea', 'max' => 600,
                     'hint' => 'Giữ {ten} (tên học sinh), {nhom1}, {nhom2} (2 nhóm nổi bật), {nganh} (2 ngành hợp nhất): tự thay theo từng học sinh.'],
+                ['key' => 'counsel_schools_per_major', 'label' => 'Số trường gợi ý mỗi ngành (Phần 3)', 'type' => 'number', 'min' => 0, 'max' => 15, 'default' => '8',
+                    'hint' => 'Lấy từ "Trường & vùng" > "Ngành của trường", trường đã kiểm tra xếp trước. 0 = không hiện trường.'],
             ],
             'R – Thực hành – Kỹ thuật' => [
                 ['key' => 'counsel_theme_R_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][0]],

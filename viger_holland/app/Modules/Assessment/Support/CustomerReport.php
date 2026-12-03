@@ -10,6 +10,8 @@ use App\Modules\Assessment\Models\RiasecType;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Models\ThirdLetter;
 use App\Modules\Assessment\Services\ScoringEngine;
+use App\Modules\Schools\Models\School;
+use App\Modules\Schools\Models\SchoolProgram;
 
 /**
  * Làm gì:   Dữ liệu cho báo cáo đầy đủ của khách (bản External) từ kết quả đã lưu của lượt làm bài:
@@ -17,7 +19,8 @@ use App\Modules\Assessment\Services\ScoringEngine;
  *           hình lục giác, mức độ quan tâm 6 nhóm (nhãn chữ, không hiện điểm số), ngành gợi ý kèm lý do và nghề tham khảo.
  *           Không có họ tên, không có % , không có mã 3 chữ khi khách chưa đủ điều kiện.
  * Ai gọi:   ReportController::show().
- * Dữ liệu:  test_sessions.result, riasec_types, riasec_pairs, third_letters, code_overrides, majors, occupations; cài đặt report_*.
+ * Dữ liệu:  test_sessions.result, riasec_types, riasec_pairs, third_letters, code_overrides, majors, occupations,
+ *           school_programs (vài trường tham khảo, chỉ trường đã kiểm tra); cài đặt report_*.
  */
 final class CustomerReport
 {
@@ -92,14 +95,17 @@ final class CustomerReport
 
     /**
      * @param  list<array<string, mixed>>  $rows  ngành khách được thấy (đã lọc lúc chấm)
-     * @return list<array{name_vi: string, name_de: ?string, routes: ?string, label: string, level: int, why: string, occupations: list<string>}>
+     * @return list<array{name_vi: string, name_de: ?string, routes: ?string, label: string, level: int, why: string, occupations: list<string>, schools: list<string>}>
      */
     private static function majors(array $rows, string $pairName, callable $fill): array
     {
-        $models = Major::query()->whereIn('code', array_column($rows, 'id'))->with('occupations')->get()->keyBy('code');
+        $schoolsPerMajor = max(0, min(5, (int) setting('report_schools_per_major', '3')));
+        $models = Major::query()->whereIn('code', array_column($rows, 'id'))
+            ->with(['occupations', 'programs' => fn ($query) => $query->where('is_verified', true)->orderBy('id')->with('school')])
+            ->get()->keyBy('code');
         $perMajor = max(0, (int) setting('report_occupations_per_major', '3'));
 
-        return array_map(function (array $row) use ($models, $pairName, $fill, $perMajor): array {
+        return array_map(function (array $row) use ($models, $pairName, $fill, $perMajor, $schoolsPerMajor): array {
             $isPair = ($row['source'] ?? null) === 'pair';
             $major = $models[$row['id']] ?? null;
 
@@ -117,8 +123,24 @@ final class CustomerReport
                     ? $major->occupations->where('is_active', true)->take($perMajor)
                         ->map(fn (Occupation $o) => self::occupationName($o))->filter()->values()->all()
                     : [],
+                // Vài trường tham khảo (chỉ trường đã kiểm tra link ở "Ngành của trường"), Thầy yêu cầu 03/12/2026.
+                'schools' => $major && $schoolsPerMajor > 0
+                    ? $major->programs->filter(fn (SchoolProgram $p) => $p->school !== null && ! $p->school->is_hidden)
+                        ->unique('school_id')->take($schoolsPerMajor)
+                        ->map(fn (SchoolProgram $p) => self::schoolName($p->school))->values()->all()
+                    : [],
             ];
         }, $rows);
+    }
+
+    /**
+     * Tên trường cho khách: tên quen gọi (ví dụ RWTH Aachen) kèm thành phố khi tên chưa có thành phố.
+     */
+    public static function schoolName(School $school): string
+    {
+        $name = (string) ($school->display_name ?: $school->short_name ?: $school->name);
+
+        return filled($school->city) && ! str_contains($name, (string) $school->city) ? $name.' ('.$school->city.')' : $name;
     }
 
     /**

@@ -117,6 +117,8 @@ h1,h2,h3,p{margin:0}
 .sii--facet .sii-scale{width:48%}
 .sii--majors td{vertical-align:middle}
 .sii--majors .bar--thin{margin-top:0}
+.sii--schools td:first-child{width:30%;vertical-align:top}
+.sii--schools td{line-height:1.5}
 .sii--resp th small{display:block;font-weight:normal;text-transform:none;font-size:10.5px;color:#6B7280}
 .sii--resp .total td{font-weight:bold;background:#ECEFF2}
 .sii--q td{font-size:12px}

@@ -4,11 +4,15 @@ namespace Tests\Feature\Respondent;
 
 use App\Models\Setting;
 use App\Models\User;
+use App\Modules\Assessment\Models\Major;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Services\AssessmentService;
+use App\Modules\Assessment\Support\CustomerReport;
 use App\Modules\Content\Filament\Pages\ReportLayoutPage;
 use App\Modules\Respondent\Mail\OtpCodeMail;
 use App\Modules\Respondent\Mail\ReportMail;
+use App\Modules\Respondent\Support\InternalReport;
+use App\Modules\Schools\Models\SchoolProgram;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -177,6 +181,65 @@ class ReportLayoutTest extends TestCase
      *
      * @return array{0: TestSession, 1: TestResponse}
      */
+    public function test_majors_say_reference_only_and_list_a_few_verified_schools_on_web_and_email(): void
+    {
+        [$session, $page] = $this->unlockedReport();
+        $majors = CustomerReport::make($session)['majors'];
+        $withSchools = collect($majors)->first(fn (array $m) => $m['schools'] !== []);
+        $this->assertNotNull($withSchools, 'Có ít nhất một ngành gợi ý có trường đã kiểm tra');
+        $this->assertLessThanOrEqual(3, count($withSchools['schools']));
+
+        $note = (string) setting('report_majors_note');
+        $this->assertStringContainsString('chỉ mang tính chất tham khảo', $note);
+        $page->assertSee($note)->assertSee('Vài trường tham khảo')->assertSee($withSchools['schools'][0]);
+
+        $mail = (new ReportMail($session))->render();
+        $this->assertStringContainsString(e($note), $mail);
+        $this->assertStringContainsString('Vài trường tham khảo', $mail);
+        $this->assertStringContainsString(e((string) setting('report_note')), $mail, 'Lưu ý cuối luôn có trong email');
+
+        // Trường chưa kiểm tra link không hiện cho khách; số trường = 0 thì ẩn hẳn.
+        $major = Major::query()->where('name_vi', $withSchools['name_vi'])->firstOrFail();
+        SchoolProgram::query()->where('major_id', $major->id)->update(['is_verified' => false]);
+        $this->assertSame([], collect(CustomerReport::make($session)['majors'])->firstWhere('name_vi', $withSchools['name_vi'])['schools']);
+
+        Setting::put('report_schools_per_major', '0', 'report');
+        $this->assertTrue(collect(CustomerReport::make($session)['majors'])->every(fn (array $m) => $m['schools'] === []));
+    }
+
+    public function test_counselor_report_lists_up_to_the_admin_number_of_schools_with_unchecked_marked(): void
+    {
+        [$session] = $this->unlockedReport();
+        $rows = collect(InternalReport::make($session)['majors'])->filter(fn (array $m) => $m['schools_total'] > 0);
+        $this->assertNotEmpty($rows);
+        $this->assertTrue($rows->every(fn (array $m) => count($m['schools']) <= 8));
+
+        Setting::put('counsel_schools_per_major', '2', 'report');
+        $this->assertTrue(collect(InternalReport::make($session)['majors'])->every(fn (array $m) => count($m['schools']) <= 2));
+
+        $major = Major::query()->where('name_vi', $rows->first()['name_vi'])->firstOrFail();
+        SchoolProgram::query()->where('major_id', $major->id)->update(['is_verified' => false]);
+        $first = collect(InternalReport::make($session)['majors'])->firstWhere('name_vi', $rows->first()['name_vi']);
+        $this->assertStringEndsWith('(chưa kiểm tra)', $first['schools'][0]);
+    }
+
+    public function test_short_result_page_says_it_is_for_reference_only(): void
+    {
+        $service = app(AssessmentService::class);
+        $session = $service->start(null, null);
+        $next = array_map(fn () => 0, self::HS01);
+        $answers = [];
+        foreach ($session->sessionQuestions()->get() as $item) {
+            $answers[$item->question_id] = ['value' => self::HS01[$item->group][$next[$item->group]++], 'ms' => 4000];
+        }
+        $service->finish($session, $answers);
+        $this->withSession(['holland.test' => $session->uuid]);
+
+        $this->get(route('test.result'))->assertOk()->assertSee((string) setting('result_note'));
+        Setting::put('result_note', '', 'texts');
+        $this->get(route('test.result'))->assertOk()->assertDontSee('chỉ mang tính chất tham khảo');
+    }
+
     private function unlockedReport(): array
     {
         $service = app(AssessmentService::class);

@@ -207,6 +207,12 @@ class SettingSeeder extends Seeder
                 'report_email_intro' => 'Chào bạn, cảm ơn bạn đã làm trắc nghiệm Holland cùng VIGER EDU. Đây là kết quả của bạn:',
                 'report_email_outro' => 'Bạn nhận email này vì đã bấm "Gửi báo cáo vào email" trên trang trắc nghiệm Holland của VIGER EDU.',
                 'contacts_days' => '7', // "Khách cần liên lạc" hiện khách của bấy nhiêu ngày gần nhất (không ghi ra trên trang của nhân viên)
+                // Trường tham khảo trong báo cáo khách và câu "chỉ mang tính tham khảo" (Thầy yêu cầu 03/12/2026)
+                'report_majors_note' => 'Các ngành và trường dưới đây chỉ mang tính chất tham khảo. Khi tư vấn, chuyên viên VIGER EDU sẽ phân tích kỹ và chọn lọc trường đa dạng hơn, phù hợp với năng lực và điều kiện của bạn.',
+                'report_schools_label' => 'Vài trường tham khảo',
+                'report_schools_per_major' => '3',
+                'result_note' => 'Kết quả sơ lược chỉ mang tính chất tham khảo, dựa trên sở thích bạn chọn trong bài. Báo cáo đầy đủ và buổi tư vấn sẽ giúp bạn hiểu rõ hơn.',
+                'counsel_schools_per_major' => '8',
                 'report_note' => 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.',
                 'report_tip' => 'Lời khuyên: tra tên ngành tiếng Đức trên Hochschulkompass để xem các trường đang đào tạo.',
                 'report_closed_title' => 'Báo cáo đã đóng',

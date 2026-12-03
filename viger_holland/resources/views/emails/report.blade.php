@@ -63,14 +63,20 @@
 
         @if ($sections->has('majors') && $report['majors'])
             <h2 style="{{ $h }}">{{ $sections['majors']['title'] }}</h2>
+            @if (filled(setting('report_majors_note')))
+                <p style="margin:6px 0 10px;padding:10px 12px;background:#f8f3e8;border-left:3px solid #b5892e;font-size:13px;line-height:1.6;color:#44546a">{{ setting('report_majors_note') }}</p>
+            @endif
             @foreach ($report['majors'] as $major)
                 <div style="border-left:4px solid {{ $major['level'] === 1 ? '#c1121f' : '#12263f' }};padding:6px 0 6px 12px;margin:10px 0">
                     <div style="font:700 15px Georgia,serif">{{ $major['name_vi'] }}
-                        <span style="font:400 12.5px Arial,sans-serif;color:#64748b">{{ collect([$major['name_de'], $major['routes']])->filter()->implode(' · ') }}</span>
-                        <span style="font:700 11.5px Arial,sans-serif;color:#c1121f"> · {{ $major['label'] }}</span></div>
+                        <span style="font:400 12.5px Arial,sans-serif;color:#64748b">{{ collect([$major['name_de'], $major['routes']])->filter()->implode(', ') }}</span>
+                        <span style="font:700 11.5px Arial,sans-serif;color:#c1121f">({{ $major['label'] }})</span></div>
                     <div style="font-size:13px;color:#44546a;line-height:1.55">{{ $major['why'] }}</div>
                     @if ($major['occupations'])
                         <div style="font-size:13px;color:#12263f;line-height:1.55">{{ setting('report_jobs_label', 'Nghề tham khảo') }}: {{ implode(', ', $major['occupations']) }}</div>
+                    @endif
+                    @if ($major['schools'] ?? [])
+                        <div style="font-size:13px;color:#12263f;line-height:1.55">{{ setting('report_schools_label', 'Vài trường tham khảo') }}: {{ implode(', ', $major['schools']) }}</div>
                     @endif
                 </div>
             @endforeach
@@ -96,7 +102,7 @@
             </div>
         @endif
 
-        @if ($sections->has('notes') && filled(setting('report_note')))
+        @if (filled(setting('report_note')))
             <p style="margin:14px 0 0;font-size:12.5px;color:#64748b;font-style:italic">{{ setting('report_note') }}</p>
         @endif
     </td></tr>
