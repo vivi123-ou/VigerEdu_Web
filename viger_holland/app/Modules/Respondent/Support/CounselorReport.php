@@ -4,6 +4,7 @@ namespace App\Modules\Respondent\Support;
 
 use App\Modules\Assessment\Models\Major;
 use App\Modules\Assessment\Models\TestSession;
+use App\Modules\Assessment\Services\AssessmentService;
 use App\Modules\Assessment\Support\Hexagon;
 use App\Modules\Assessment\Support\ReportLayout;
 use Illuminate\Support\Carbon;
@@ -141,6 +142,8 @@ final class CounselorReport
             'dissimilar' => $dissimilar,
             'lowGroups' => array_map($name, $lowGroups),
             'responseSummary' => $responseSummary,
+            // Tên 5 mức sao (Hoàn toàn giống tôi … Hoàn toàn không giống tôi), từ 5 sao xuống 1 sao, để bảng không ghi "5 sao" khó hiểu.
+            'likert' => array_reverse(array_values((array) (app(AssessmentService::class)->settingsFor($session)['likert_labels'] ?? []))),
             'distributionPct' => array_map(fn (int $star) => (int) round(($distribution[$star] ?? 0) / $total * 100), [5, 4, 3, 2, 1]),
             'openingScript' => $script,
             'headline' => $headline,

@@ -49,11 +49,13 @@ class CounselorReportTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSeeInOrder(['Bản dành cho tư vấn viên', 'Báo cáo chuẩn bị cho', 'NGUYỄN MINH ANH', 'Hồ sơ học sinh', 'Nguyễn Minh Anh', '15/03/2009',
                 'Tóm tắt hồ sơ', 'ISA', 'Khách thiên về nhóm Nghiên cứu – Khám phá', '5 ngành nên tư vấn trước', 'Tâm lý học', 'Kiểm tra trước khi tư vấn',
-                'Nhóm ít quan tâm', 'Ngành ít hợp', 'Điểm cần hỏi thêm',
-                '6 nhóm sở thích nghề nghiệp', 'Sở thích', 'Hoạt động', 'Kỹ năng tiềm năng', 'Giá trị', '4,67',
-                'Ngành học tại Đức', 'Mức khớp',
-                'Chuẩn bị buổi tư vấn', 'Gợi ý câu mở đầu cuộc gọi', 'Câu nên hỏi', 'Ghi chú buổi tư vấn',
-                'Tóm tắt câu trả lời', '36 câu học sinh đã trả lời', 'Thuật ngữ'])
+                'Điểm cần hỏi thêm', 'Nhóm học sinh ít quan tâm',
+                'Phần 1. Sáu nhóm sở thích nghề nghiệp', '4,67', 'Giải thích cho học sinh và phụ huynh', 'Sở thích', 'Hoạt động', 'Kỹ năng tiềm năng', 'Giá trị',
+                'Phần 2. Ngành học tại Đức', 'Mức khớp',
+                'Phần 3. Chuẩn bị buổi tư vấn', 'Gợi ý câu mở đầu cuộc gọi', 'Câu nên hỏi',
+                'Phần 4. Tóm tắt câu trả lời', 'Hoàn toàn giống tôi', 'Hoàn toàn không giống tôi', '36 câu học sinh đã trả lời',
+                'Ghi chú buổi tư vấn', 'Nguyện vọng của học sinh'])
+            ->assertDontSee('·')
             ->assertSee('NGUYỄN MINH ANH</b> | ', false)->assertSee('Trang 5')
             ->assertSee('Xem số điện thoại, email trong hồ sơ khách ở CRM.')
             ->assertDontSee('minhanh@gmail.com')->assertDontSee('0912345678')->assertDontSee('+84');
@@ -99,7 +101,7 @@ class CounselorReportTest extends TestCase
     public function test_comparison_with_other_customers_appears_when_there_is_enough_data(): void
     {
         $session = $this->customer();
-        $this->get(CounselorLink::url($session))->assertSee('Chưa đủ dữ liệu');
+        $this->get(CounselorLink::url($session))->assertDontSee('So với học sinh khác');
 
         Cache::put('holland.population', [
             'n' => 40,
