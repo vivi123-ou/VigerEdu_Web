@@ -27,13 +27,15 @@ class SettingSeeder extends Seeder
                 'logo_path' => 'img/logo.png',
                 'favicon_path' => 'img/favicon.png',
                 'primary_color' => '#c1121f',
-                'text_color' => '#12263f',
+                // Trắng, đen, đỏ, vàng như web chính (Vân chốt 03/12/2026)
+                'text_color' => '#141414',
                 'main_site_url' => 'https://viger.edu.vn',
                 'main_site_link_text' => 'Về trang chủ',
                 'crm_url' => '',
                 // Font theo mẫu giao diện đã chốt (Inter + Playfair Display); chọn lại được trong danh sách config('holland.fonts')
                 'font_body' => 'Inter',
                 'font_heading' => 'Playfair Display',
+                'font_accent' => 'Dancing Script',
             ],
             'contact' => [
                 'company_name' => 'Viger-Edu – Tư vấn du học Đức',
@@ -55,7 +57,7 @@ class SettingSeeder extends Seeder
             ],
             'intro' => [
                 // Chữ theo mẫu giao diện đã chốt (docs/mau_giao_dien/trang-gioi-thieu.html)
-                'intro_eyebrow' => 'Trắc nghiệm Holland · RIASEC',
+                'intro_eyebrow' => 'Trắc nghiệm hướng nghiệp Holland',
                 'intro_title' => 'Bạn hợp với hướng ngành nào khi',
                 'intro_title_accent' => 'du học Đức?',
                 'intro_subtitle' => '{so_cau} câu hỏi ngắn về những hoạt động bạn thích. Sau khoảng 8 phút, bạn sẽ:',
@@ -68,8 +70,19 @@ class SettingSeeder extends Seeder
                 'intro_sample_code' => 'IS',
                 'intro_sample_text' => 'Bạn có xu hướng thích tìm hiểu, phân tích vấn đề và dùng hiểu biết đó để hỗ trợ, phát triển con người.',
                 'intro_sample_majors_heading' => 'Ngành học tại Đức nên tìm hiểu',
-                'banner_image' => '',
+                // Khung ảnh bên phải tiêu đề (đổi ảnh, cỡ, tỉ lệ ở admin "Trang mở đầu")
+                'banner_image' => self::PORTRAIT,
                 'banner_image_mobile' => '',
+                'banner_image_width' => '78',
+                'banner_image_ratio' => '4/5',
+                'banner_image_fit' => 'cover',
+                'banner_image_focus' => 'top',
+                'banner_image_align' => 'center',
+                'banner_image_radius' => '14',
+                'banner_image_frame' => '1',
+                'banner_image_caption' => 'John L. Holland',
+                'banner_image_caption_sub' => '1919 – 2008, cha đẻ lý thuyết mật mã Holland',
+                'banner_image_credit' => '',
 
                 // Các khối nội dung (Cách làm bài, 6 nhóm Holland, Câu hỏi thường gặp…), sửa ở tab "Các khối nội dung"
                 'intro_blocks' => json_encode(IntroBlocks::defaults(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -238,6 +251,9 @@ class SettingSeeder extends Seeder
         ];
     }
 
+    /** Ảnh John L. Holland có sẵn trong public/img/holland. */
+    public const PORTRAIT = 'img/holland/john-holland.jpg';
+
     public function run(): void
     {
         foreach (self::defaults() as $group => $values) {
@@ -246,6 +262,35 @@ class SettingSeeder extends Seeder
             }
         }
 
+        self::upgradeLandingPage();
+
         Setting::flushCache();
+    }
+
+    /**
+     * Nâng cấp một lần cho máy chủ đã chạy trước 03/12/2026 (trang mở đầu thành bài giới thiệu, màu trắng đen đỏ vàng).
+     * Chỉ đổi những ô admin chưa sửa (còn đúng giá trị mặc định cũ); khối admin tự thêm được giữ nguyên, xếp sau các khối mới.
+     */
+    public static function upgradeLandingPage(): void
+    {
+        if (Setting::query()->where('key', 'landing_page_version')->exists()) {
+            return;
+        }
+
+        Setting::flushCache();
+        $replaceIfUnchanged = function (string $key, string $old, string $new): void {
+            Setting::query()->where('key', $key)->where('value', $old)->update(['value' => $new]);
+        };
+        $replaceIfUnchanged('banner_image', '', self::PORTRAIT);
+        $replaceIfUnchanged('text_color', '#12263f', '#141414');
+        $replaceIfUnchanged('intro_eyebrow', 'Trắc nghiệm Holland · RIASEC', 'Trắc nghiệm hướng nghiệp Holland');
+
+        $current = IntroBlocks::all();
+        $kept = array_values(array_filter($current, fn (array $block) => ! in_array($block['id'], IntroBlocks::LEGACY_IDS, true) || $block['enabled']));
+        $keptIds = array_column($kept, 'id');
+        $fresh = array_values(array_filter(IntroBlocks::defaults(), fn (array $block) => ! in_array($block['id'], $keptIds, true)));
+        Setting::put(IntroBlocks::SETTING_KEY, (string) json_encode([...$fresh, ...$kept], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'intro');
+
+        Setting::put('landing_page_version', '2', 'intro');
     }
 }

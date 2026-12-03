@@ -13,6 +13,7 @@ use App\Modules\Respondent\Support\CounselorReport;
 |
 | type: text | textarea | rich (trình soạn thảo, lọc HTML khi lưu) | image (thư viện ảnh) | color | font
 |       | url | email | links (danh sách link: chữ + địa chỉ) | domains (mỗi dòng một tên miền)
+|       | number (min, max, unit) | toggle | choice (chọn một trong 'options' => [giá trị => chữ hiện])
 | preview: trang khách dùng cho nút "Xem trước" (home, embed). Trang kết quả, email: làm lại ở GĐ3.
 |
 */
@@ -34,10 +35,30 @@ return [
                 ['key' => 'intro_benefit_3', 'label' => 'Lợi ích 3', 'type' => 'text'],
                 ['key' => 'intro_button_text', 'label' => 'Chữ trên nút bắt đầu', 'type' => 'text', 'required' => true],
                 ['key' => 'intro_button_note', 'label' => 'Dòng chữ nhỏ dưới nút', 'type' => 'text'],
-                ['key' => 'banner_image', 'label' => 'Ảnh banner (máy tính)', 'type' => 'image', 'hint' => 'Có ảnh thì ảnh thay cho "Báo cáo mẫu" bên phải tiêu đề. Nên rộng khoảng 1200px. Để trống thì hiện báo cáo mẫu.'],
-                ['key' => 'banner_image_mobile', 'label' => 'Ảnh banner (điện thoại)', 'type' => 'image', 'hint' => 'Hiện trên tiêu đề khi xem bằng điện thoại. Để trống = dùng ảnh máy tính.'],
             ],
-            'Báo cáo mẫu (bên phải tiêu đề)' => [
+            'Khung ảnh bên phải tiêu đề' => [
+                ['key' => 'banner_image', 'label' => 'Ảnh trong khung', 'type' => 'image', 'hint' => 'Mặc định là ảnh John L. Holland. Đổi ảnh khác bất cứ lúc nào. Để trống thì hiện "Báo cáo mẫu" (phần dưới).'],
+                ['key' => 'banner_image_mobile', 'label' => 'Ảnh riêng cho điện thoại', 'type' => 'image', 'hint' => 'Không bắt buộc. Để trống = dùng ảnh trên.'],
+                ['key' => 'banner_image_width', 'label' => 'Độ rộng khung', 'type' => 'number', 'min' => 30, 'max' => 100, 'unit' => '%', 'hint' => 'So với nửa bên phải của banner. 100% = rộng hết cỡ.'],
+                ['key' => 'banner_image_ratio', 'label' => 'Tỉ lệ khung', 'type' => 'choice', 'options' => [
+                    'auto' => 'Theo ảnh gốc (không cắt)', '1/1' => 'Vuông 1:1', '4/5' => 'Đứng 4:5 (hợp ảnh chân dung)', '3/4' => 'Đứng 3:4', '4/3' => 'Ngang 4:3', '16/9' => 'Ngang 16:9',
+                ]],
+                ['key' => 'banner_image_fit', 'label' => 'Ảnh khác tỉ lệ khung thì', 'type' => 'choice', 'options' => [
+                    'cover' => 'Lấp đầy khung (cắt bớt mép ảnh)', 'contain' => 'Hiện trọn ảnh (có thể dư khoảng trống)',
+                ]],
+                ['key' => 'banner_image_focus', 'label' => 'Khi cắt, giữ phần nào của ảnh', 'type' => 'choice', 'options' => [
+                    'top' => 'Phía trên (hợp ảnh chân dung)', 'center' => 'Chính giữa', 'bottom' => 'Phía dưới',
+                ]],
+                ['key' => 'banner_image_align', 'label' => 'Vị trí khung', 'type' => 'choice', 'options' => [
+                    'center' => 'Giữa', 'left' => 'Sát trái', 'right' => 'Sát phải',
+                ]],
+                ['key' => 'banner_image_radius', 'label' => 'Bo góc khung', 'type' => 'number', 'min' => 0, 'max' => 60, 'unit' => 'px', 'hint' => '0 = góc vuông.'],
+                ['key' => 'banner_image_frame', 'label' => 'Viền vàng và bóng đổ quanh khung', 'type' => 'toggle'],
+                ['key' => 'banner_image_caption', 'label' => 'Chú thích (chữ viết tay)', 'type' => 'text', 'max' => 60, 'hint' => 'Ví dụ: John L. Holland. Font chữ viết tay đổi ở "Logo, màu, hotline, chân trang". Để trống để ẩn.'],
+                ['key' => 'banner_image_caption_sub', 'label' => 'Dòng nhỏ dưới chú thích', 'type' => 'text', 'max' => 120, 'hint' => 'Ví dụ: 1919 – 2008, cha đẻ lý thuyết mật mã Holland.'],
+                ['key' => 'banner_image_credit', 'label' => 'Nguồn ảnh', 'type' => 'text', 'max' => 120, 'hint' => 'Ghi nguồn khi ảnh lấy từ nơi khác (ví dụ: Ảnh: Wikimedia Commons). Để trống để ẩn.'],
+            ],
+            'Báo cáo mẫu (chỉ hiện khi khung ảnh để trống)' => [
                 ['key' => 'intro_sample_label', 'label' => 'Dòng chữ trên khung', 'type' => 'text'],
                 ['key' => 'intro_sample_code', 'label' => 'Mã Holland làm ví dụ', 'type' => 'text', 'hint' => '2 chữ, ví dụ IS. Tên nhóm và ngành tự lấy từ danh mục.'],
                 ['key' => 'intro_sample_text', 'label' => 'Câu giải thích mẫu', 'type' => 'textarea'],
@@ -323,6 +344,7 @@ return [
                 ['key' => 'text_color', 'label' => 'Màu chữ', 'type' => 'color'],
                 ['key' => 'font_body', 'label' => 'Font chữ nội dung', 'type' => 'font'],
                 ['key' => 'font_heading', 'label' => 'Font chữ tiêu đề', 'type' => 'font'],
+                ['key' => 'font_accent', 'label' => 'Font chữ viết tay', 'type' => 'font', 'hint' => 'Dùng cho phần chữ nghiêng nổi bật của tiêu đề và chú thích ảnh ở trang mở đầu. Nên chọn Dancing Script, Great Vibes hoặc Pacifico (có đủ dấu tiếng Việt).'],
             ],
             'Về web chính' => [
                 ['key' => 'main_site_url', 'label' => 'Địa chỉ web chính', 'type' => 'url', 'hint' => 'Bấm logo thì về địa chỉ này; chân trang có link quay về.'],

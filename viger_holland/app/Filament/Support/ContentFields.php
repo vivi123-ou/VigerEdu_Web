@@ -29,7 +29,7 @@ use RuntimeException;
 final class ContentFields
 {
     /**
-     * @param  array{key: string, label: string, type: string, hint?: string, required?: bool, min?: int, max?: int, unit?: string}  $field
+     * @param  array{key: string, label: string, type: string, hint?: string, required?: bool, min?: int, max?: int, unit?: string, options?: array<string, string>}  $field
      */
     public static function make(array $field): Component
     {
@@ -53,6 +53,7 @@ final class ContentFields
                 Toggle::make('new_tab')->label('Mở ở thẻ mới')->inline(false),
             ]),
             'toggle' => Toggle::make($key),
+            'choice' => Select::make($key)->native(false)->selectablePlaceholder(false)->options((array) ($field['options'] ?? [])),
             'sections' => self::sections($key, (array) ($field['options'] ?? [])),
             'reads' => Repeater::make($key)->columns(2)->addActionLabel('Thêm bài viết')->defaultItems(0)->maxItems($field['max'] ?? 6)
                 ->collapsible()->itemLabel(fn (array $state): ?string => $state['title'] ?? null)

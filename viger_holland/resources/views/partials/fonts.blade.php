@@ -1,9 +1,11 @@
-{{-- Font lấy từ Cài đặt (mặc định giống web chính: Work Sans + Playfair Display), chỉ nhận font trong danh sách cho phép. --}}
+{{-- Font lấy từ Cài đặt (mặc định giống web chính: Work Sans + Playfair Display, chữ viết tay Dancing Script), chỉ nhận font trong danh sách cho phép. --}}
 @php
     $allowedFonts = config('holland.fonts');
-    $bodyFont = array_key_exists((string) setting('font_body'), $allowedFonts) ? setting('font_body') : 'Work Sans';
-    $headingFont = array_key_exists((string) setting('font_heading'), $allowedFonts) ? setting('font_heading') : 'Playfair Display';
-    $families = collect([$bodyFont, $headingFont])->unique()
+    $pickFont = fn (string $key, string $fallback) => array_key_exists((string) setting($key), $allowedFonts) ? setting($key) : $fallback;
+    $bodyFont = $pickFont('font_body', 'Work Sans');
+    $headingFont = $pickFont('font_heading', 'Playfair Display');
+    $accentFont = $pickFont('font_accent', 'Dancing Script');
+    $families = collect([$bodyFont, $headingFont, $accentFont])->unique()
         ->map(fn ($font) => 'family='.str_replace(' ', '+', $font).':wght@'.$allowedFonts[$font][1])
         ->implode('&');
 @endphp
@@ -14,5 +16,6 @@
     :root {
         --font-body: "{{ $bodyFont }}", {{ $allowedFonts[$bodyFont][0] }};
         --font-heading: "{{ $headingFont }}", {{ $allowedFonts[$headingFont][0] }};
+        --font-accent: "{{ $accentFont }}", {{ $allowedFonts[$accentFont][0] }};
     }
 </style>

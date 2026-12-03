@@ -33,7 +33,7 @@ class PageEditorTest extends TestCase
             ->assertSee('data-page-editor', false)
             ->assertSee('Đang sửa: Trang mở đầu')
             ->assertSee('data-ed="intro_title"', false)
-            ->assertSee('data-ed="block:faq01:items.0.question"', false)
+            ->assertSee('data-ed="block:faq02:items.0.question"', false)
             ->assertSee('data-ed="group_name_R"', false)
             ->assertSee('data-ed="hotline"', false)
             ->assertSee('data-ed-image="banner_image"', false)
@@ -52,8 +52,8 @@ class PageEditorTest extends TestCase
         $this->postJson(route('admin.page-editor.save'), ['changes' => [
             'intro_title' => "  Chọn ngành\n đúng  ",
             'group_name_R' => 'Kỹ thuật – Thực hành',
-            'block:faq01:items.0.question' => 'Có mất phí không?',
-            'block:faq01:items.0.answer' => '<p>Không <img src=x onerror=alert(1)></p>',
+            'block:faq02:items.0.question' => 'Có mất phí không?',
+            'block:faq02:items.0.answer' => '<p>Không <img src=x onerror=alert(1)></p>',
             'banner_image' => 'storage/media/2026/11/abc.jpg',
             'hotline' => '0909 123 456',
         ]])->assertOk()->assertJsonPath('saved', 6);
@@ -61,13 +61,13 @@ class PageEditorTest extends TestCase
         $this->assertSame('Chọn ngành đúng', setting('intro_title'));
         $this->assertSame('Kỹ thuật – Thực hành', setting('group_name_R'));
         $this->assertSame('storage/media/2026/11/abc.jpg', setting('banner_image'));
-        $faq = IntroBlocks::find('faq01');
+        $faq = IntroBlocks::find('faq02');
         $this->assertSame('Có mất phí không?', $faq['data']['items'][0]['question']);
         $this->assertSame('<p>Không </p>', $faq['data']['items'][0]['answer']);
 
-        $this->get(route('home'))->assertSee('Chọn ngành đúng')->assertSee('0909 123 456')->assertDontSee('Có mất phí không?', 'Khối câu hỏi thường gặp đang tắt');
-        $this->patch(route('admin.intro-blocks.toggle', 'faq01'));
-        $this->get(route('home'))->assertSee('Có mất phí không?');
+        $this->get(route('home'))->assertSee('Chọn ngành đúng')->assertSee('0909 123 456')->assertSee('Có mất phí không?');
+        $this->patch(route('admin.intro-blocks.toggle', 'faq02'));
+        $this->get(route('home'))->assertDontSee('Có mất phí không?', 'Tắt khối câu hỏi thường gặp thì khách không thấy');
 
         $intro = AdminActivity::where('subject_type', 'settings.intro')->sole();
         Livewire::test(IntroPage::class)->callTableAction('revert', $intro);
@@ -82,7 +82,7 @@ class PageEditorTest extends TestCase
         $this->postJson(route('admin.page-editor.save'), ['changes' => ['intro_title' => '   ']])
             ->assertStatus(422)->assertJsonValidationErrors(['intro_title' => 'Ô này không được để trống.']);
         $this->postJson(route('admin.page-editor.save'), ['changes' => ['banner_image' => 'javascript:alert(1)']])->assertStatus(422);
-        $this->postJson(route('admin.page-editor.save'), ['changes' => ['block:faq01:data.evil' => 'x']])->assertStatus(422);
+        $this->postJson(route('admin.page-editor.save'), ['changes' => ['block:faq02:data.evil' => 'x']])->assertStatus(422);
     }
 
     public function test_staff_can_edit_content_but_not_footer_contact(): void

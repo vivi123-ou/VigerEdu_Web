@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Assessment;
 
+use App\Models\Setting;
 use App\Modules\Assessment\Models\SessionQuestion;
 use App\Modules\Assessment\Models\TestSession;
 use Database\Seeders\CatalogSeeder;
@@ -42,13 +43,20 @@ class CustomerFlowTest extends TestCase
             ->assertSee('du học Đức?')
             ->assertSee('VIGER.EDU.VN')
             ->assertSee('From Vietnam to Europe')
-            ->assertSee('Báo cáo mẫu')
-            ->assertSee('Nghiên cứu – Xã hội')
-            ->assertSee('Tâm lý học')
+            ->assertSee('img/holland/john-holland.jpg', false)
+            ->assertSee('John L. Holland')
+            ->assertDontSee('Báo cáo mẫu')
             ->assertSee(route('test.start'), false)
             ->assertSee('0819 949 968')
-            ->assertDontSee('Câu hỏi thường gặp', false)
+            ->assertSee('Câu hỏi thường gặp')
             ->assertDontSee('name="robots"', false);
+
+        // Xóa ảnh trong khung thì quay về "Báo cáo mẫu" lấy từ danh mục.
+        Setting::put('banner_image', '', 'intro');
+        $this->get(route('home'))
+            ->assertSee('Báo cáo mẫu')
+            ->assertSee('Nghiên cứu – Xã hội')
+            ->assertSee('Tâm lý học');
     }
 
     public function test_quiz_and_result_need_a_started_test(): void

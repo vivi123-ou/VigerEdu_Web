@@ -61,6 +61,7 @@ final class ContentPages
                 'reads' => ['nullable', 'array', 'max:'.($field['max'] ?? 6)],
                 'sections' => ['nullable', 'array'],
                 'toggle' => ['nullable', 'boolean'],
+                'choice' => [$presence, Rule::in(array_keys((array) ($field['options'] ?? [])))],
                 'rich' => [$presence, 'string', 'max:'.($field['max'] ?? 20000)],
                 'domains' => [$presence, 'string', 'max:20000'],
                 'textarea' => [$presence, 'string', 'max:'.($field['max'] ?? 2000)],

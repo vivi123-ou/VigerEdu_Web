@@ -53,6 +53,10 @@ return [
         'Roboto' => ['sans-serif', '400;500;700'],
         'Montserrat' => ['sans-serif', '400;500;600;700'],
         'Lora' => ['serif', '400;600;700'],
+        // Chữ viết tay (có đủ dấu tiếng Việt): dùng cho chữ nghiêng nổi bật và chú thích ảnh ở trang mở đầu.
+        'Dancing Script' => ['cursive', '400;500;600;700'],
+        'Great Vibes' => ['cursive', '400'],
+        'Pacifico' => ['cursive', '400'],
     ],
 
     // Thư mục dữ liệu mẫu dùng cho seeder

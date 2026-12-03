@@ -33,6 +33,16 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 | H6. Admin (Filament): danh mục, trường & vùng, form, danh sách khách, số liệu, lịch sử, trang nội dung | ✅ Xong (18/11) |
 | H7. API chatbot, sao lưu, tài liệu, nghiệm thu | ✅ Xong (18/11), chờ nghiệm thu |
 
+### Trang mở đầu thành bài giới thiệu Holland (03/12/2026, Vân yêu cầu)
+
+- **Màu trắng, đen, đỏ, vàng như viger.edu.vn** (đỏ `#c1121f`, vàng `#ffb703`, chữ `#141414`); CSS riêng `public/css/trang-chu.css`, chỉ nạp ở trang chủ.
+- **Khung ảnh bên phải tiêu đề:** mặc định ảnh John L. Holland (`public/img/holland/`), chú thích chữ viết tay. Admin "Trang mở đầu" chỉnh được ảnh, ảnh riêng cho điện thoại, độ rộng (%), tỉ lệ khung, cắt hay hiện trọn ảnh, giữ phần nào khi cắt, vị trí, bo góc, viền vàng, chú thích, nguồn ảnh. Để trống ảnh thì quay về "Báo cáo mẫu".
+- **Font chữ viết tay** (Dancing Script, Great Vibes, Pacifico; có dấu tiếng Việt) chọn ở "Logo, màu, hotline, chân trang"; dùng cho chữ "du học Đức?" và chú thích ảnh.
+- **6 khối mới, đang bật:** Trắc nghiệm Holland là gì (đoạn 1 của Thầy), 6 nhóm sở thích (đoạn 2 của Thầy, hình lục giác Vân gửi, 6 thẻ có màu nhóm và 3 ngành tại Đức lấy từ danh mục, theo công tắc "chỉ ngành đã kiểm tra"), Bài trắc nghiệm của VIGER EDU (đoạn 3 của Thầy, câu hỏi mẫu với 5 nhãn sao thật, đoạn 4 của Thầy làm lưu ý), Cách làm bài, Câu hỏi thường gặp, nút làm bài cuối trang. Ảnh trong khối có ô độ rộng (%) và chú thích. Nội dung viết lại bằng lời mình theo bố cục bài của huongnghiepaau.edu.vn, không chép nguyên (bản quyền, trùng nội dung, bài đó nói mã 3 chữ và 15 phút).
+- **Nâng cấp máy chủ đang chạy:** `php artisan db:seed --class=SettingSeeder` chạy một lần (`landing_page_version`): thay 3 khối mẫu cũ đang tắt bằng 6 khối mới, đặt ảnh Holland nếu khung trống, đổi màu chữ và dòng chữ nhỏ chỉ khi admin chưa sửa; khối admin tự thêm được giữ.
+- Kiểu ô mới `choice` (chọn một) cho trang nội dung. **200 test đạt** (8 test mới ở `LandingPageTest`).
+- **Cần Vân:** ảnh John L. Holland và hình lục giác lấy từ mạng; nên ghi nguồn ở ô "Nguồn ảnh" hoặc thay ảnh có giấy phép trước khi chạy thật.
+
 ### Báo cáo khách mới (03/12/2026, Thầy yêu cầu, Vân chọn thiết kế "Hồ sơ học thuật châu Âu" từ bản Gemini)
 
 - Kéo bản mới từ GitHub (CRM, chatbot, web chính của Hoàng). Nhánh `holland/bao-cao-moi`.
