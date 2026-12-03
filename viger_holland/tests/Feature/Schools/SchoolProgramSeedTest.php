@@ -26,9 +26,12 @@ class SchoolProgramSeedTest extends TestCase
 
     public function test_approved_batch_is_loaded_with_verified_marks_and_dual_programs_kept_apart(): void
     {
-        $this->assertSame(32, SchoolProgram::count(), 'Đợt 1 (MAJ001–MAJ008): đủ 32 dòng, không dòng nào bị bỏ qua');
-        $this->assertSame(28, SchoolProgram::where('is_verified', true)->count());
-        $this->assertSame(4, SchoolProgram::where('note', 'like', '%Link hỏng%')->where('is_verified', false)->count());
+        $this->assertSame(197, SchoolProgram::count(), 'File 46 ngành: 199 dòng, 2 dòng trùng gộp vào ghi chú, không dòng nào bị bỏ qua');
+        $this->assertSame(46, SchoolProgram::distinct()->count('major_id'), 'Ngành nào cũng có trường');
+        $this->assertSame(161, SchoolProgram::where('is_verified', true)->count());
+        $this->assertSame(36, SchoolProgram::where('note', 'like', '%Link không mở được%')->where('is_verified', false)->count());
+        $this->assertStringContainsString('Trường còn có chương trình Verkehrswirtschaft',
+            (string) SchoolProgram::whereHas('school', fn ($q) => $q->where('name', 'Technische Universität Dresden'))->whereHas('major', fn ($q) => $q->where('code', 'MAJ015'))->sole()->note);
 
         $darmstadt = School::where('name', 'Hochschule Darmstadt')->sole();
         $mechatronik = Major::where('code', 'MAJ002')->sole();
@@ -39,7 +42,7 @@ class SchoolProgramSeedTest extends TestCase
     public function test_admin_hand_edits_survive_running_the_seeder_again(): void
     {
         $program = SchoolProgram::query()->whereHas('major', fn ($q) => $q->where('code', 'MAJ001'))->firstOrFail();
-        $otherMajor = Major::where('code', 'MAJ020')->sole();
+        $otherMajor = Major::where('code', 'MAJ045')->sole();
 
         // Admin thay ngành bằng ngành khác và bỏ một dòng.
         $program->update(['major_id' => $otherMajor->id, 'note' => 'Admin sửa tay']);
@@ -48,7 +51,7 @@ class SchoolProgramSeedTest extends TestCase
 
         $this->seed(SchoolProgramSeeder::class);
 
-        $this->assertSame(31, SchoolProgram::count(), 'Dòng admin đã bỏ không bị nạp lại');
+        $this->assertSame(196, SchoolProgram::count(), 'Dòng admin đã bỏ không bị nạp lại');
         $this->assertSame($otherMajor->id, $program->fresh()->major_id);
         $this->assertSame('Admin sửa tay', $program->fresh()->note);
     }
