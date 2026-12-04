@@ -103,6 +103,7 @@ $crm->name('crm.')->group(function () {
         Route::get('/leads/export', [LeadController::class, 'export'])->middleware('crm.can:leads.export')->name('leads.export');
         Route::get('/leads/{lead}', [LeadController::class, 'show'])->middleware('crm.can:leads.view')->name('leads.show');
         Route::delete('/leads/{lead}', [LeadController::class, 'destroy'])->middleware('crm.can:leads.delete')->name('leads.destroy');
+        Route::patch('/leads/{lead}/keep-test', [LeadController::class, 'keepTest'])->middleware('crm.can:leads.delete')->name('leads.keep-test');
 
         Route::middleware('crm.can:leads.update')->group(function () {
             Route::get('/leads/{lead}/edit/{section}', [LeadController::class, 'edit'])->name('leads.edit');

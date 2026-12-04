@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Crm;
 
 use App\Http\Controllers\Controller;
 use App\Models\CrmAuditLog;
+use App\Models\CrmSetting;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\User;
@@ -14,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeadController extends Controller
 {
-    private const FILTER_KEYS = ['q', 'status', 'source', 'assigned_to', 'date'];
+    private const FILTER_KEYS = ['q', 'status', 'source', 'assigned_to', 'date', 'test'];
 
     /** Các trường có trong form "Thêm khách hàng" */
     private const CREATE_FIELDS = ['full_name', 'phone', 'email', 'source', 'status', 'assigned_to', 'note'];
@@ -135,6 +136,26 @@ class LeadController extends Controller
 
         return redirect()->route('crm.leads.index')
             ->with('success', "Đã xoá khách hàng {$lead->full_name} ({$lead->code()}).");
+    }
+
+    /**
+     * Khách "Test" (làm bài Holland tại văn phòng) là khách thật: bỏ nhãn Test, khách vào quy trình chăm sóc bình thường.
+     * Cùng quyền với xoá khách (quản trị viên quyết định giữ hay xoá).
+     */
+    public function keepTest(Request $request, Lead $lead)
+    {
+        abort_unless($lead->is_test, 404);
+        $lead->update(['is_test' => false]);
+        $lead->log('Quản trị viên giữ khách này làm khách thật (bỏ nhãn Test).');
+        // Khách test chưa được tự chia lúc vào CRM: giờ là khách thật thì chia như khách mới (trang Cấu hình CRM).
+        if (! $lead->assigned_to && ($assignee = CrmSetting::nextAssignee())) {
+            $lead->update(['assigned_to' => $assignee->id]);
+            $lead->log('Tự động phân công tư vấn viên: '.$assignee->displayName().'.');
+        }
+        CrmAuditLog::record('leads.delete', "Giữ khách test {$lead->code()} làm khách thật.");
+
+        return redirect()->route('crm.leads.show', $lead)
+            ->with('success', "Đã giữ {$lead->full_name} ({$lead->code()}) làm khách thật.");
     }
 
     /** Mục VI — thêm ghi chú / hoạt động trao đổi với phụ huynh */

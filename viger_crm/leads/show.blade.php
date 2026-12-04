@@ -24,12 +24,27 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+    @if ($lead->is_test)
+        {{-- Khách "Test": làm bài Holland tại văn phòng bằng tài khoản nhân viên (hợp đồng 3.3). Quản trị viên quyết định giữ hay xoá. --}}
+        <div class="alert alert-warning lead-test-alert">
+            <b>Khách test.</b> Khách làm bài Holland tại văn phòng bằng tài khoản nhân viên, chưa được chia cho tư vấn viên.
+            @if (auth()->user()->crmCan('leads.delete'))
+                Nếu đây là khách thật, bấm "Giữ làm khách thật"; nếu chỉ là làm thử, bấm "Xoá" ở trên.
+                <form method="POST" action="{{ route('crm.leads.keep-test', $lead) }}" style="display:inline-block;margin-left:8px">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-primary btn-sm">Giữ làm khách thật</button>
+                </form>
+            @endif
+        </div>
+    @endif
+
     {{-- ===== THÔNG TIN KHÁCH HÀNG ===== --}}
     <section class="card lead-hero" id="general">
         <div class="lead-hero-top">
             <span class="crm-avatar lg">{{ mb_strtoupper(mb_substr($lead->full_name, 0, 1)) }}</span>
             <div class="lead-hero-name">
-                <h1>{{ $lead->full_name }}</h1>
+                <h1>{{ $lead->full_name }} @if ($lead->is_test)<span class="badge badge-amber">Test</span>@endif</h1>
                 <p class="muted">
                     {{ $lead->code() }}
                     @if ($lead->student_name) · Học sinh: <b>{{ $lead->student_name }}</b>@endif

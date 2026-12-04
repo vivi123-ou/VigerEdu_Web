@@ -29,6 +29,12 @@ class Lead extends Model
         'other' => 'Nguồn khác',
     ];
 
+    /** Bộ lọc khách "Test" (làm bài Holland tại văn phòng) */
+    public const TEST_FILTERS = [
+        'only' => 'Chỉ khách test',
+        'hide' => 'Ẩn khách test',
+    ];
+
     /** Bộ lọc "Ngày tạo" */
     public const DATE_RANGES = [
         'today' => 'Hôm nay',
@@ -61,6 +67,7 @@ class Lead extends Model
             'student_dob' => 'date',
             'gpa' => 'decimal:2',
             'holland_result' => 'array',
+            'is_test' => 'boolean',
         ];
     }
 
@@ -328,6 +335,12 @@ class Lead extends Model
                     ->orWhere('student_name', 'like', "%{$term}%"));
             })
             ->when($f['status'] ?? null, fn (Builder $q, $v) => $q->where('status', $v))
+            // Khách "Test" (làm bài Holland tại văn phòng): only = chỉ khách test, hide = ẩn khách test.
+            ->when($f['test'] ?? null, fn (Builder $q, $v) => match ($v) {
+                'only' => $q->where('is_test', true),
+                'hide' => $q->where(fn (Builder $w) => $w->where('is_test', false)->orWhereNull('is_test')),
+                default => $q,
+            })
             ->when($f['source'] ?? null, fn (Builder $q, $v) => $q->where('source', $v))
             ->when($f['assigned_to'] ?? null, fn (Builder $q, $v) => $v === 'none'
                 ? $q->whereNull('assigned_to')

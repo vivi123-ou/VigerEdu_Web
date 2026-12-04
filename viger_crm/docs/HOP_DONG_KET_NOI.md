@@ -1,5 +1,7 @@
 # HỢP ĐỒNG KẾT NỐI GIỮA CÁC ỨNG DỤNG – VIGER EDU (bản 3.1, 18/11/2026)
 
+> **Bản 3.3 (04/12/2026, Thầy yêu cầu):** gói `lead/2` có thêm `is_test` (true/false). `true` = khách làm bài Holland **tại văn phòng** bằng tài khoản nhân viên (không qua mã email, nên `contact.email_verified = false`). CRM gắn nhãn **"Test"**, không tự chia cho tư vấn viên; quản trị viên CRM chọn **"Giữ làm khách thật"** (bỏ nhãn, chia như khách mới) hoặc **xoá**. Hồ sơ khách thật đã có mà làm thêm bài tại văn phòng thì giữ nguyên là khách thật, chỉ ghi lịch sử. CRM hiện nút "Mở báo cáo tư vấn Holland" cho `quiz.view_url`.
+>
 > **Bản 3.1 (18/11/2026)** sửa theo quyết định của Vân và đúng như Holland đang gửi:
 > - `consent`: bỏ `guardian_required`, `guardian_confirmed` (không còn ô phụ huynh đồng ý); thêm `text` (đúng câu đồng ý khách thấy).
 > - `contact.birth_date` (YYYY-MM-DD) gửi kèm `contact.birth_year`.
@@ -77,6 +79,7 @@ Quy tắc:
 - **Bắt buộc:**
   - `consent.agreed = true` (Holland chỉ gửi `true` khi khách thật sự thấy câu đồng ý dưới nút "Xem báo cáo"; admin Holland xóa câu này thì gói có `agreed: false` và CRM trả `422`);
   - có ít nhất `contact.phone` hoặc `contact.email`.
+- `is_test` (bản 3.3): không có hoặc `false` = khách tự làm; `true` = làm tại văn phòng bằng tài khoản nhân viên (CRM gắn nhãn "Test").
 - `consent.text` là đúng câu khách thấy lúc bấm; `consent.version` đổi khi câu đổi.
 - `contact.birth_date` dạng `YYYY-MM-DD`; luôn có kèm `contact.birth_year`.
 - `guardian.phone`: số điện thoại phụ huynh. Người điền là phụ huynh thì đây là số của chính họ và `contact.phone` không có.
