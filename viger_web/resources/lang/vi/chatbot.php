@@ -14,6 +14,10 @@ return [
     'send' => 'Gửi',
     'open' => 'Mở Chatbot AI',
     'close_bot' => 'Đóng Chatbot AI',
+    // Tư vấn viên CRM tiếp quản cuộc chat
+    'agent_joined' => 'Tư vấn viên :name đã vào trò chuyện cùng bạn.',
+    'agent_left' => 'Trợ lý AI tiếp tục hỗ trợ bạn.',
+    'agent' => 'Tư vấn viên',
 
     // Câu trả lời tạm thời theo từ khoá (có thể chứa HTML)
     'replies' => [

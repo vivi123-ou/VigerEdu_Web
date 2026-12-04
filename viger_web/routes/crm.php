@@ -5,6 +5,7 @@ use App\Http\Controllers\Crm\ActivityController;
 use App\Http\Controllers\Crm\AppointmentController;
 use App\Http\Controllers\Crm\AuditLogController;
 use App\Http\Controllers\Crm\AuthController;
+use App\Http\Controllers\Crm\ChatController;
 use App\Http\Controllers\Crm\ConvertedController;
 use App\Http\Controllers\Crm\CustomerController;
 use App\Http\Controllers\Crm\DashboardController;
@@ -127,6 +128,23 @@ $crm->name('crm.')->group(function () {
         Route::middleware('crm.can:activities.view')->group(function () {
             Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
             Route::get('/notes', [NoteController::class, 'index'])->name('notes.index');
+        });
+
+        // ---- Hội thoại chatbot (phiên chưa gắn khách + phiên của khách trong phạm vi) ----
+        Route::middleware('crm.can:chats.view')->group(function () {
+            Route::get('/chats', [ChatController::class, 'index'])->name('chats.index');
+            Route::get('/chats/{chatSession}', [ChatController::class, 'show'])->whereNumber('chatSession')->name('chats.show');
+            Route::post('/chats/{chatSession}/messages/{message}/teach', [ChatController::class, 'teach'])
+                ->whereNumber(['chatSession', 'message'])->middleware('crm.can:chats.teach')->name('chats.teach');
+            Route::get('/chats/waiting', [ChatController::class, 'waiting'])->name('chats.waiting');
+            Route::post('/chats/{chatSession}/assign', [ChatController::class, 'assign'])
+                ->whereNumber('chatSession')->middleware('crm.can:leads.assign')->name('chats.assign');
+            Route::get('/chats/{chatSession}/feed', [ChatController::class, 'feed'])->whereNumber('chatSession')->name('chats.feed');
+            Route::middleware('crm.can:chats.reply')->whereNumber('chatSession')->group(function () {
+                Route::post('/chats/{chatSession}/takeover', [ChatController::class, 'takeover'])->name('chats.takeover');
+                Route::post('/chats/{chatSession}/release', [ChatController::class, 'release'])->name('chats.release');
+                Route::post('/chats/{chatSession}/reply', [ChatController::class, 'reply'])->name('chats.reply');
+            });
         });
 
         // ---- Nguồn & báo cáo ----

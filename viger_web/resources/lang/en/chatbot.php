@@ -14,6 +14,10 @@ return [
     'send' => 'Send',
     'open' => 'Open AI Chatbot',
     'close_bot' => 'Close AI Chatbot',
+    // Tư vấn viên CRM tiếp quản cuộc chat
+    'agent_joined' => 'Consultant :name has joined the chat.',
+    'agent_left' => 'The AI assistant is back to help you.',
+    'agent' => 'Consultant',
 
     'replies' => [
         'cost' => 'Most public universities in Germany charge no tuition fees; you only pay a semester fee and cover your living costs. Learn more at <a href="/giao-duc-tai-duc/chi-phi-va-co-hoi">Costs and Opportunities</a>.',

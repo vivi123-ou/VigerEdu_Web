@@ -37,7 +37,10 @@ class Catalog:
     @classmethod
     def from_excel(cls, path: Path | str = DEFAULT_FILE) -> "Catalog":
         wb = load_workbook(path, read_only=True, data_only=True)
-        return cls(_read_sheet(wb, "DM_KHU_VUC"), _read_sheet(wb, "DM_TRUONG"))
+        try:
+            return cls(_read_sheet(wb, "DM_KHU_VUC"), _read_sheet(wb, "DM_TRUONG"))
+        finally:
+            wb.close()  # read_only giữ file mở; phải đóng để thay file được (Windows)
 
     # ---- bang ----
     def find_region(self, query: str) -> dict | None:

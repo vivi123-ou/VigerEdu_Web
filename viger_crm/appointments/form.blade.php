@@ -54,7 +54,8 @@
                 <span>Thời gian <i>*</i></span>
                 <input type="datetime-local" name="scheduled_at" required step="300"
                        value="{{ old('scheduled_at', $appointment->scheduled_at?->format('Y-m-d\TH:i')) }}"
-                       min="{{ now()->format('Y-m-d\TH:i') }}">
+                       {{-- min phải rơi đúng mốc 5 phút: trình duyệt tính bước (step) tính từ min, min lẻ phút => 14:00 bị báo không hợp lệ --}}
+                       min="{{ now()->ceilMinutes(5)->format('Y-m-d\TH:i') }}">
                 @error('scheduled_at')<small class="error">{{ $message }}</small>@enderror
             </label>
 

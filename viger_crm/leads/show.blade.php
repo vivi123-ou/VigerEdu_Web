@@ -229,6 +229,27 @@
                 </ul>
             </section>
 
+            {{-- Hội thoại AI Chatbot của khách --}}
+            @if (auth()->user()->crmCan('chats.view') && ($chats = $lead->chatSessions()->latest('last_message_at')->take(5)->get())->isNotEmpty())
+                <section class="card" id="chats">
+                    <div class="card-head">
+                        <h3 class="section-title"><span>
+                            <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </span>Hội thoại chatbot</h3>
+                    </div>
+                    <ul class="mini-appts">
+                        @foreach ($chats as $c)
+                            <li>
+                                <div>
+                                    <a href="{{ route('crm.chats.show', $c->id) }}" class="link-strong">{{ $c->last_message_at?->format('H:i d/m/Y') }}</a>
+                                    · {{ $c->message_count }} tin nhắn
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             <section class="card" id="history">
                 <div class="card-head">
                     <h3 class="section-title"><span>V</span>Lịch sử tư vấn</h3>

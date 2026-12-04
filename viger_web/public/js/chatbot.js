@@ -21,6 +21,7 @@
         toggle.setAttribute('aria-expanded', 'true');
         toggle.setAttribute('aria-label', t.close_bot);
         input.focus();
+        if (typeof pollAgent === 'function') pollAgent();
     }
 
     function closeChat() {
@@ -240,6 +241,57 @@
         });
     }
 
+    /*
+     * Tư vấn viên trên CRM tiếp quản: khi khung chat đang mở, cứ 4 giây hỏi chatbot (GET /chat/updates)
+     * xem có tin tư vấn viên mới không. Đang do tư vấn viên trả lời thì bot im lặng, không hiện "đang gõ".
+     */
+    var AGENT_KEY = 'viger_chatbot_agent_last';
+    var agentMode = false;
+    var agentName = null;
+    var lastAgentId = 0;
+    try { lastAgentId = parseInt(sessionStorage.getItem(AGENT_KEY), 10) || 0; } catch (e) {}
+
+    function addAgentMessage(m, name) {
+        var el = addMessage(formatBotText(m.text), 'agent', true);
+        var label = document.createElement('span');
+        label.className = 'chatbot-agent-name';
+        label.textContent = name ? (t.agent || '') + ' ' + name : (t.agent || '');
+        el.insertBefore(label, el.firstChild);
+    }
+
+    function setAgentMode(on, name) {
+        if (on && (!agentMode || name !== agentName)) {
+            addMessage(String(t.agent_joined || '').replace(':name', name || ''), 'notice');
+        } else if (!on && agentMode) {
+            addMessage(t.agent_left || '', 'notice');
+        }
+        agentMode = on;
+        agentName = name;
+    }
+
+    function applyUpdates(data) {
+        if (!data) return;
+        setAgentMode(data.mode === 'agent', data.agent);
+        (data.messages || []).forEach(function (m) {
+            if (m.id <= lastAgentId) return;
+            lastAgentId = m.id;
+            addAgentMessage(m, data.agent);
+        });
+        // Chờ tư vấn viên quá lâu: bot xin số điện thoại để gọi lại
+        (data.bot || []).forEach(function (text) { addMessage(formatBotText(text), 'bot', true); });
+        try { sessionStorage.setItem(AGENT_KEY, String(lastAgentId)); } catch (e) {}
+    }
+
+    function pollAgent() {
+        if (!endpoint || !sessionCode || chatWindow.hidden || document.hidden) return;
+        fetch(endpoint + '/updates?session_code=' + encodeURIComponent(sessionCode) + '&after_id=' + lastAgentId, {
+            headers: { 'Accept': 'application/json' }
+        }).then(function (res) { return res.ok ? res.json() : null; })
+          .then(applyUpdates)
+          .catch(function () {});
+    }
+    setInterval(pollAgent, 4000);
+
     function send(text) {
         text = text.trim().slice(0, 1000);
         if (!text || busy) return;
@@ -263,6 +315,15 @@
             return;
         }
         askServer(text).then(function (data) {
+            if (data.mode === 'agent') {
+                // Tư vấn viên đang trả lời: không có câu của bot, tin tư vấn viên đến qua pollAgent
+                typing.remove();
+                setAgentMode(true, data.agent);
+                busy = false;
+                pollAgent();
+                return;
+            }
+            setAgentMode(false, null);
             done(formatBotText(data.reply || ''), data.suggestions);
         }).catch(function () {
             done(getLocalReply(text));

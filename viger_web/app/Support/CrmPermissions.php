@@ -27,6 +27,9 @@ final class CrmPermissions
         'activities.view' => ['Xem lịch sử tư vấn', 'Tư vấn'],
         'appointments.manage' => ['Đặt & cập nhật lịch hẹn', 'Tư vấn'],
         'notes.manage_all' => ['Sửa / xoá ghi chú của người khác', 'Tư vấn'],
+        'chats.view' => ['Xem hội thoại chatbot', 'Tư vấn'],
+        'chats.teach' => ['Dạy chatbot từ hội thoại', 'Tư vấn'],
+        'chats.reply' => ['Tiếp quản và nhắn tin với khách', 'Tư vấn'],
         'sources.view' => ['Xem nguồn khách hàng', 'Nguồn & báo cáo'],
         'reports.view' => ['Xem báo cáo (theo phạm vi)', 'Nguồn & báo cáo'],
         'staff.manage' => ['Quản lý nhân viên', 'Hệ thống'],
@@ -55,7 +58,7 @@ final class CrmPermissions
             'scope' => 'all',
             'system' => false,
             'permissions' => ['dashboard.view', 'leads.view', 'leads.create', 'leads.update', 'leads.delete', 'leads.assign', 'leads.export',
-                'activities.view', 'appointments.manage', 'notes.manage_all', 'sources.view', 'reports.view', 'staff.manage', 'settings.manage'],
+                'activities.view', 'appointments.manage', 'notes.manage_all', 'chats.view', 'chats.teach', 'chats.reply', 'sources.view', 'reports.view', 'staff.manage', 'settings.manage'],
         ],
         'manager' => [
             'name' => 'Manager',
@@ -63,7 +66,7 @@ final class CrmPermissions
             'scope' => 'team',
             'system' => false,
             'permissions' => ['dashboard.view', 'leads.view', 'leads.create', 'leads.update', 'leads.assign',
-                'activities.view', 'appointments.manage', 'sources.view', 'reports.view', 'staff.manage'],
+                'activities.view', 'appointments.manage', 'chats.view', 'chats.teach', 'chats.reply', 'sources.view', 'reports.view', 'staff.manage'],
         ],
         'consultant' => [
             'name' => 'Consultant',

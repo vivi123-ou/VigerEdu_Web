@@ -18,7 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         // API của CRM (nhóm "api": không session, không CSRF) — tạm nằm trong viger_web
-        then: fn () => Route::middleware('api')->group(__DIR__.'/../routes/crm_api.php'),
+        then: function () {
+            Route::middleware('api')->group(__DIR__.'/../routes/crm_api.php');
+            // API của web chính (tri thức chatbot...)
+            Route::middleware('api')->group(__DIR__.'/../routes/api.php');
+        },
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([

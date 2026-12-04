@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CrmAppointmentTest extends TestCase
@@ -72,6 +73,46 @@ class CrmAppointmentTest extends TestCase
         $this->book(['return' => 'lead'])->assertRedirect(self::CRM."/leads/{$this->lead->id}#appointments");
 
         $this->get(self::CRM."/leads/{$this->lead->id}")->assertSee('Gặp tại văn phòng')->assertSee('Đổi lịch');
+    }
+
+    public function test_booking_assigns_unassigned_lead_but_keeps_existing_assignee(): void
+    {
+        $other = User::factory()->create(['crm_role' => 'consultant', 'active' => true, 'full_name' => 'Tư Vấn B']);
+
+        // Khách chưa gán => giao cho tư vấn viên của lịch hẹn
+        $free = Lead::factory()->create(['assigned_to' => null]);
+        $this->book(['lead_id' => $free->id, 'user_id' => $other->id]);
+        $this->assertSame($other->id, $free->fresh()->assigned_to);
+        $this->assertStringContainsString('Phân công tư vấn viên: Tư Vấn B (theo lịch hẹn)', $free->activities()->pluck('content')->implode("\n"));
+
+        // Khách đã có người phụ trách => giữ nguyên
+        $this->book(['user_id' => $other->id, 'scheduled_at' => now()->addDays(2)->setTime(9, 0)->format('Y-m-d\TH:i')]);
+        $this->assertSame($this->user->id, $this->lead->fresh()->assigned_to);
+    }
+
+    public function test_app_runs_in_vietnam_time_and_old_utc_times_are_shifted(): void
+    {
+        $this->assertSame('Asia/Ho_Chi_Minh', config('app.timezone'));
+
+        // Giờ tạo do hệ thống ghi theo UTC (02:15 UTC = 09:15 VN) => cộng 7 tiếng; giờ hẹn do người gõ theo giờ VN => giữ nguyên
+        DB::table('appointments')->insert(['lead_id' => $this->lead->id, 'user_id' => $this->user->id, 'scheduled_at' => '2026-12-01 10:00:00',
+            'duration_minutes' => 30, 'type' => 'call', 'status' => 'scheduled', 'created_at' => '2026-11-30 02:15:00', 'updated_at' => '2026-11-30 02:15:00']);
+
+        (require database_path('migrations/2026_12_04_000001_shift_crm_times_to_vietnam_timezone.php'))->up();
+
+        $a = Appointment::sole();
+        $this->assertSame('2026-12-01 10:00', $a->scheduled_at->format('Y-m-d H:i'));
+        $this->assertSame('2026-11-30 09:15', $a->created_at->format('Y-m-d H:i'));
+    }
+
+    public function test_time_input_min_is_on_five_minute_step(): void
+    {
+        // Lúc 10:03, min phải là 10:05 — min lẻ phút làm trình duyệt chặn các giờ chẵn như 14:00 (step 5 phút tính từ min)
+        $this->travelTo(now()->setDate(2026, 12, 4)->setTime(10, 3, 20));
+
+        $this->actingAs($this->user)->get(self::CRM.'/appointments/create')
+            ->assertOk()
+            ->assertSee('min="2026-12-04T10:05"', false);
     }
 
     public function test_validation_past_time_and_overlap(): void

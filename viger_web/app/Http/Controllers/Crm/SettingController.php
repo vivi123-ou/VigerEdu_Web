@@ -7,6 +7,7 @@ use App\Models\CrmAuditLog;
 use App\Models\CrmRole;
 use App\Models\CrmSetting;
 use App\Models\User;
+use App\Support\ChatWorkHours;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,7 @@ class SettingController extends Controller
             'channels' => $channels,
             'roles' => $roles,
             'roleCounts' => $roleCounts,
+            'workDays' => ChatWorkHours::toDays(CrmSetting::get('chat_work_hours')),
         ]);
     }
 
@@ -54,6 +56,12 @@ class SettingController extends Controller
             'closed_days' => ['required', 'integer', 'between:1,365'],
             'auto_assign' => ['required', Rule::in(['off', 'round_robin'])],
             'auto_assign_role' => ['required', Rule::exists('crm_roles', 'key')->where('is_system', false)],
+            'work' => ['nullable', 'array'],
+            'work.*.on' => ['nullable', 'boolean'],
+            'work.*.ranges' => ['nullable', 'array', 'max:2'],
+            'work.*.ranges.*.0' => ['nullable', 'date_format:H:i'],
+            'work.*.ranges.*.1' => ['nullable', 'date_format:H:i'],
+            'chat_holidays' => ['nullable', 'string', 'max:2000'],
         ], [], [
             'idle_days' => 'số ngày chăm sóc lại',
             'closed_days' => 'số ngày hiện khách đã chốt',
@@ -61,16 +69,37 @@ class SettingController extends Controller
             'auto_assign_role' => 'vai trò nhận khách',
         ]);
 
+        // Giờ trực chat: form 7 ngày => chuỗi cấu hình; giờ kết thúc phải sau giờ bắt đầu
+        foreach ($data['work'] ?? [] as $day => $row) {
+            foreach ($row['ranges'] ?? [] as $range) {
+                if (! empty($row['on']) && filled($range[0] ?? null) && filled($range[1] ?? null) && $range[1] <= $range[0]) {
+                    return back()->withErrors(['work' => (ChatWorkHours::DAYS[$day] ?? $day).': giờ kết thúc phải sau giờ bắt đầu.'])->withInput();
+                }
+            }
+        }
+        // Form không gửi phần này (gọi từ nơi khác) => giữ nguyên, không xoá giờ trực
+        if ($request->has('work')) {
+            $data['chat_work_hours'] = ChatWorkHours::fromForm($data['work']);
+        }
+        if ($request->has('chat_holidays')) {
+            $data['chat_holidays'] = ChatWorkHours::normalizeHolidays($data['chat_holidays']);
+        }
+        unset($data['work']);
+
         // Ghi nhật ký bằng tên dễ hiểu, không dùng mã cấu hình
         $names = [
             'idle_days' => 'Nhắc chăm sóc lại sau (ngày)',
             'closed_days' => 'Kanban: hiện khách đã chốt trong (ngày)',
             'auto_assign' => 'Phân công tự động',
             'auto_assign_role' => 'Chia cho vai trò',
+            'chat_work_hours' => 'Giờ trực chat',
+            'chat_holidays' => 'Ngày nghỉ chat',
         ];
         $show = fn (string $k, $v) => match ($k) {
             'auto_assign' => $v === 'round_robin' ? 'Chia đều lần lượt' : 'Tắt',
             'auto_assign_role' => CrmRole::where('key', $v)->value('name') ?? $v,
+            'chat_work_hours' => $v === '' ? 'không trực' : (string) $v,
+            'chat_holidays' => $v === '' ? 'không có' : (string) $v,
             default => (string) $v,
         };
         $changes = collect($data)->filter(fn ($v, $k) => (string) CrmSetting::get($k) !== (string) $v)

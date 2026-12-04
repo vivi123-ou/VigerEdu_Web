@@ -81,4 +81,38 @@ class CrmSettingTest extends TestCase
             ->orderBy('phone')->pluck('assigned_to')->all());
         $this->assertStringContainsString('Tự động phân công', Lead::firstWhere('phone', '0911000002')->activities()->pluck('content')->implode("\n"));
     }
+
+    public function test_chat_work_hours_are_edited_in_settings_and_served_to_chatbot(): void
+    {
+        $this->travelTo(now('Asia/Ho_Chi_Minh')->setDate(2026, 12, 4));
+        $admin = User::factory()->create(['active' => true, 'role' => 'USER', 'crm_role' => 'admin']);
+        $base = ['idle_days' => 7, 'closed_days' => 30, 'auto_assign' => 'off', 'auto_assign_role' => 'consultant'];
+        $api = fn () => $this->getJson(self::CRM.'/api/v1/chat-settings', ['X-Api-Token' => self::TOKEN]);
+
+        // Mặc định
+        $api()->assertOk()->assertJsonPath('work_hours', 'T2-T6 08:00-17:30; T7 08:00-12:00')->assertJsonPath('holidays', []);
+        $this->actingAs($admin)->get(self::CRM.'/settings')->assertOk()->assertSee('Giờ tư vấn viên trực chat');
+
+        // T2 có nghỉ trưa, T3 một ca, các ngày khác tắt; ngày nghỉ gõ dạng d/m/Y, có ngày đã qua và ngày sai
+        $work = ['T2' => ['on' => '1', 'ranges' => [['08:00', '12:00'], ['13:30', '17:30']]],
+            'T3' => ['on' => '1', 'ranges' => [['09:00', '17:00'], ['', '']]],
+            'T4' => ['on' => '0', 'ranges' => [['08:00', '17:30']]]];
+        $this->actingAs($admin)->put(self::CRM.'/settings', [...$base, 'work' => $work,
+            'chat_holidays' => "01/01/2027, 2026-01-01\n30/04/2027, sai-ngay, 01/01/2027"])->assertSessionHas('success');
+
+        $this->assertSame('T2 08:00-12:00; T2 13:30-17:30; T3 09:00-17:00', CrmSetting::get('chat_work_hours'));
+        $api()->assertJsonPath('work_hours', 'T2 08:00-12:00; T2 13:30-17:30; T3 09:00-17:00')
+            ->assertJsonPath('holidays', ['2027-01-01', '2027-04-30']);  // bỏ ngày đã qua, ngày sai, ngày trùng
+
+        // Giờ kết thúc trước giờ bắt đầu => báo lỗi, không lưu
+        $this->actingAs($admin)->put(self::CRM.'/settings', [...$base, 'work' => ['T5' => ['on' => '1', 'ranges' => [['17:00', '08:00']]]]])
+            ->assertSessionHasErrors('work');
+        $this->assertSame('T2 08:00-12:00; T2 13:30-17:30; T3 09:00-17:00', CrmSetting::get('chat_work_hours'));
+
+        // Lưu form không có phần giờ trực => giữ nguyên
+        $this->actingAs($admin)->put(self::CRM.'/settings', $base);
+        $this->assertSame('T2 08:00-12:00; T2 13:30-17:30; T3 09:00-17:00', CrmSetting::get('chat_work_hours'));
+
+        $this->getJson(self::CRM.'/api/v1/chat-settings')->assertUnauthorized();
+    }
 }

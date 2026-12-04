@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .data import Catalog, norm
+from .knowledge import from_env as knowledge_from_env, prepare
 
 FAQ_FILE = Path(__file__).resolve().parent.parent / "data" / "faq.json"
 
@@ -60,16 +61,16 @@ def load_faq(path: Path | str | None = None) -> list[dict]:
     p = Path(path or os.getenv("CHATBOT_FAQ_FILE") or FAQ_FILE)
     if not p.exists():
         return []
-    items = json.loads(p.read_text(encoding="utf-8")).get("items", [])
-    for it in items:
-        it["_kw"] = [norm(k) for k in it.get("keywords", []) if k]
-    return items
+    return prepare(json.loads(p.read_text(encoding="utf-8")).get("items", []))
 
 
 class RuleEngine:
     def __init__(self, catalog: Catalog, faq: list[dict] | None = None):
         self.catalog = catalog
-        self.faq = load_faq() if faq is None else faq
+        # faq truyền vào (test) => cố định; không thì đọc từ Admin của web (nếu cấu hình), dự phòng data/faq.json
+        self._static_faq = faq
+        self._file_faq: list[dict] | None = None
+        self._remote = knowledge_from_env(self._load_file_faq) if faq is None else None
         # bảng tra tên bang
         self.region_names: list[tuple[str, str]] = []
         for r in catalog.regions:
@@ -90,6 +91,17 @@ class RuleEngine:
                 if len(n) >= 4:
                     self.school_names.append((n, s["code"]))
         self.school_names.sort(key=lambda x: -len(x[0]))
+
+    def _load_file_faq(self) -> list[dict]:
+        if self._file_faq is None:
+            self._file_faq = load_faq()
+        return self._file_faq
+
+    @property
+    def faq(self) -> list[dict]:
+        if self._static_faq is not None:
+            return self._static_faq
+        return self._remote.items() if self._remote else self._load_file_faq()
 
     # ---------- phân tích câu ----------
     def _region(self, q: str) -> str | None:
@@ -123,7 +135,7 @@ class RuleEngine:
 
     def _faq(self, q: str) -> tuple[dict | None, int]:
         best, score = None, 0
-        for it in self.faq:
+        for it in self.faq:  # đọc 1 lần mỗi câu hỏi
             s = sum(len(k) for k in it["_kw"] if _has(q, k))
             if s > score:
                 best, score = it, s

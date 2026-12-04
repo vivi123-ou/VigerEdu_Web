@@ -47,6 +47,9 @@ return [
     // giới hạn theo IP + CORS phía chatbot). Để trống => widget dùng câu trả lời soạn sẵn.
     'chatbot' => [
         'url' => env('CHATBOT_API_URL'),
+        // Chatbot đọc tri thức (Admin > Tri thức Chatbot) qua GET /api/v1/chatbot/knowledge.
+        // Chỉ lưu bản băm SHA-256 của token: php -r "echo hash('sha256', 'TOKEN');"
+        'knowledge_token_hash' => env('CHATBOT_KNOWLEDGE_TOKEN_HASH'),
     ],
 
 ];

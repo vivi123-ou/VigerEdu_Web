@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             BannerSeeder::class,
             SettingSeeder::class,
             PageSeeder::class,
+            ChatbotKnowledgeSeeder::class,
         ]);
     }
 }

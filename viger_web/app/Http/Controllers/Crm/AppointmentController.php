@@ -90,6 +90,7 @@ class AppointmentController extends Controller
             .($appointment->note ? ". Nội dung: {$appointment->note}" : '.'),
             'appointment'
         );
+        $this->assignLeadIfUnassigned($appointment);
 
         return $this->backTo($request, $appointment, 'Đã đặt lịch hẹn '.$appointment->summary().'.');
     }
@@ -111,8 +112,24 @@ class AppointmentController extends Controller
         if ($appointment->wasChanged(['scheduled_at', 'type'])) {
             $appointment->lead->log("Đổi lịch hẹn: {$old} → {$appointment->summary()}.", 'appointment');
         }
+        $this->assignLeadIfUnassigned($appointment->load('consultant'));
 
         return $this->backTo($request, $appointment, 'Đã cập nhật lịch hẹn.');
+    }
+
+    /**
+     * Khách chưa có người phụ trách mà được đặt lịch với một tư vấn viên => giao khách cho tư vấn viên đó
+     * (để cột "Phụ trách" không còn "Chưa gán"). Khách đã có người phụ trách thì giữ nguyên.
+     */
+    private function assignLeadIfUnassigned(Appointment $appointment): void
+    {
+        $lead = $appointment->lead;
+        if ($lead->assigned_to !== null || ! $appointment->consultant) {
+            return;
+        }
+
+        $lead->update(['assigned_to' => $appointment->consultant->id]);
+        $lead->log('Phân công tư vấn viên: '.$appointment->consultant->displayName().' (theo lịch hẹn).');
     }
 
     /** Cập nhật kết quả: hoàn thành (kèm kết quả) / khách vắng mặt / huỷ. */

@@ -138,6 +138,7 @@
             });
         });
     </script>
+    @include('crm::partials.chat-waiting')
     @stack('scripts')
 </body>
 </html>

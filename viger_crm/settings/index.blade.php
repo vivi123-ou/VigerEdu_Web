@@ -62,6 +62,47 @@
             </label>
         </div>
 
+        <h2 class="settings-title">Giờ tư vấn viên trực chat</h2>
+        <p class="muted settings-note">
+            Trong giờ: khách bấm “gặp tư vấn viên” trên chatbot sẽ vào hàng chờ và nhân viên được báo.
+            Ngoài giờ hoặc ngày nghỉ: bot báo giờ làm việc và xin số điện thoại để gọi lại, không báo nhân viên.
+            Chatbot cập nhật sau khoảng 1 phút.
+        </p>
+        @error('work')<div class="alert alert-danger">{{ $message }}</div>@enderror
+        <table class="table work-hours">
+            <thead><tr><th>Ngày</th><th>Ca 1</th><th>Ca 2 (không bắt buộc, ví dụ sau nghỉ trưa)</th></tr></thead>
+            <tbody>
+                @foreach (\App\Support\ChatWorkHours::DAYS as $day => $dayLabel)
+                    @php($r = $workDays[$day])
+                    @php($on = old("work.$day.on", $r !== [] ? '1' : null))
+                    <tr>
+                        <td>
+                            <label class="chip">
+                                <input type="hidden" name="work[{{ $day }}][on]" value="0">
+                                <input type="checkbox" name="work[{{ $day }}][on]" value="1" @checked($on)> {{ $dayLabel }}
+                            </label>
+                        </td>
+                        @foreach ([0, 1] as $i)
+                            <td>
+                                <input type="time" name="work[{{ $day }}][ranges][{{ $i }}][0]" aria-label="{{ $dayLabel }} ca {{ $i + 1 }} từ"
+                                       value="{{ old("work.$day.ranges.$i.0", $r[$i][0] ?? ($i === 0 ? '08:00' : '')) }}">
+                                –
+                                <input type="time" name="work[{{ $day }}][ranges][{{ $i }}][1]" aria-label="{{ $dayLabel }} ca {{ $i + 1 }} đến"
+                                       value="{{ old("work.$day.ranges.$i.1", $r[$i][1] ?? ($i === 0 ? '17:30' : '')) }}">
+                            </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        <div class="form-grid">
+            <label class="field @error('chat_holidays') has-error @enderror">
+                <span>Ngày nghỉ (lễ, Tết)</span>
+                <textarea name="chat_holidays" rows="3" placeholder="01/01/2027, 16/02/2027, 17/02/2027">{{ old('chat_holidays', collect(explode(',', (string) $settings['chat_holidays']))->filter(fn ($d) => trim($d) !== '')->map(fn ($d) => \Illuminate\Support\Carbon::parse(trim($d))->format('d/m/Y'))->implode(', ')) }}</textarea>
+                <small class="muted">Gõ ngày dạng 30/04/2027, cách nhau bằng dấu phẩy hoặc xuống dòng. Cả ngày nghỉ coi như ngoài giờ.</small>
+            </label>
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Lưu cấu hình</button>
         </div>
@@ -86,3 +127,12 @@
         </table>
     </section>
 @endsection
+
+@push('styles')
+    <style>
+        .settings-note { margin: 0 20px 10px; }
+        .work-hours { margin: 0 0 12px; }
+        .work-hours td { vertical-align: middle; white-space: nowrap; }
+        .work-hours input[type="time"] { width: 7.5em; }
+    </style>
+@endpush

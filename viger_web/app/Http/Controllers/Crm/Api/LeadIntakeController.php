@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Crm\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ChatSession;
 use App\Models\CrmSetting;
 use App\Models\Lead;
 use App\Models\LeadActivity;
@@ -143,6 +144,13 @@ class LeadIntakeController extends Controller
                     .(! empty($holland['reliability']) ? " · độ tin cậy: {$holland['reliability']}" : '')
                     .(! empty($holland['consistency']) ? " · nhất quán: {$holland['consistency']}" : '').'.');
             }
+
+            // Phiên chat đã gửi trước khi có hồ sơ (cùng SĐT / email) => gắn vào khách này
+            ChatSession::whereNull('lead_id')
+                ->where(fn ($q) => $q->when($phone, fn ($w) => $w->orWhere('contact_phone', $phone))
+                    ->when($email, fn ($w) => $w->orWhere('contact_email', $email)))
+                ->when(! $phone && ! $email, fn ($q) => $q->whereRaw('1 = 0'))
+                ->get()->each->linkLead();
 
             $lead->load('assignee');
             $response = [

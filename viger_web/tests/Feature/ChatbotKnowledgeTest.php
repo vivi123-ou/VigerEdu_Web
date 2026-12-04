@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Resources\ChatbotKnowledge\Pages\CreateChatbotKnowledge;
+use App\Filament\Resources\ChatbotKnowledge\Pages\ListChatbotKnowledge;
+use App\Models\ChatbotKnowledge;
+use App\Models\User;
+use Database\Seeders\ChatbotKnowledgeSeeder;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class ChatbotKnowledgeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const TOKEN = 'test-chatbot-token';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['services.chatbot.knowledge_token_hash' => hash('sha256', self::TOKEN)]);
+    }
+
+    private function actingAsAdmin(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'ADMIN', 'active' => true]));
+        Filament::setCurrentPanel('admin');
+    }
+
+    public function test_seeder_imports_current_faq_and_does_not_overwrite_edits(): void
+    {
+        $this->seed(ChatbotKnowledgeSeeder::class);
+        $this->assertSame(12, ChatbotKnowledge::count());
+
+        ChatbotKnowledge::where('code', 'hoc_phi')->update(['answer' => 'Đã sửa trên Admin']);
+        $this->seed(ChatbotKnowledgeSeeder::class);
+
+        $this->assertSame(12, ChatbotKnowledge::count());
+        $this->assertSame('Đã sửa trên Admin', ChatbotKnowledge::where('code', 'hoc_phi')->value('answer'));
+    }
+
+    public function test_admin_can_list_and_create_knowledge_with_normalized_keywords(): void
+    {
+        $this->seed(ChatbotKnowledgeSeeder::class);
+        $this->actingAsAdmin();
+
+        Livewire::test(ListChatbotKnowledge::class)->assertOk()->assertSee('Học phí ở Đức');
+
+        Livewire::test(CreateChatbotKnowledge::class)
+            ->fillForm([
+                'title' => 'Học bổng DAAD',
+                'keywords' => ['Học bổng', 'DAAD', 'học bổng'],
+                'answer' => 'DAAD có nhiều chương trình học bổng cho sinh viên quốc tế.',
+                'suggestions' => ['Học phí ở Đức', ' '],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $item = ChatbotKnowledge::where('title', 'Học bổng DAAD')->firstOrFail();
+        $this->assertSame(['hoc bong', 'daad'], $item->keywords);
+        $this->assertSame(['Học phí ở Đức'], $item->suggestions);
+        $this->assertSame('hoc_bong_daad', $item->code);
+        $this->assertTrue($item->is_active);
+    }
+
+    public function test_api_requires_valid_token(): void
+    {
+        $this->getJson('/api/v1/chatbot/knowledge')->assertUnauthorized();
+        $this->withToken('wrong')->getJson('/api/v1/chatbot/knowledge')->assertUnauthorized();
+
+        config(['services.chatbot.knowledge_token_hash' => null]);
+        $this->withToken(self::TOKEN)->getJson('/api/v1/chatbot/knowledge')->assertUnauthorized();
+    }
+
+    public function test_api_returns_only_active_items_in_chatbot_format(): void
+    {
+        ChatbotKnowledge::create(['code' => 'b', 'title' => 'B', 'keywords' => ['hoc phi'], 'answer' => 'Trả lời B', 'sort_order' => 2]);
+        ChatbotKnowledge::create(['code' => 'a', 'title' => 'A', 'keywords' => ['Visa'], 'answer' => 'Trả lời A', 'suggestions' => ['Tư vấn trực tiếp'], 'sort_order' => 1]);
+        ChatbotKnowledge::create(['code' => 'off', 'title' => 'Tắt', 'keywords' => ['x'], 'answer' => 'Không dùng', 'is_active' => false]);
+
+        $this->withToken(self::TOKEN)->getJson('/api/v1/chatbot/knowledge')
+            ->assertOk()
+            ->assertJsonStructure(['version', 'items'])
+            ->assertJsonCount(2, 'items')
+            ->assertJsonPath('items.0', ['id' => 'a', 'keywords' => ['visa'], 'answer' => 'Trả lời A', 'suggestions' => ['Tư vấn trực tiếp']])
+            ->assertJsonPath('items.1.id', 'b');
+    }
+}

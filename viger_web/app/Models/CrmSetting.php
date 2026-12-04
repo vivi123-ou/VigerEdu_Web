@@ -26,6 +26,8 @@ class CrmSetting extends Model
         'auto_assign' => 'off',      // khách mới từ API: off | round_robin
         'auto_assign_role' => 'consultant',
         'auto_assign_last' => null,  // id người được chia gần nhất (nội bộ)
+        'chat_work_hours' => 'T2-T6 08:00-17:30; T7 08:00-12:00', // giờ tư vấn viên trực chat (App\Support\ChatWorkHours)
+        'chat_holidays' => '',       // ngày nghỉ (Y-m-d, cách nhau dấu phẩy): chatbot coi như ngoài giờ
     ];
 
     public static function get(string $key): mixed

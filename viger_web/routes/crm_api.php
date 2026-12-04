@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Crm\Api\ChatAgentFeedController;
+use App\Http\Controllers\Crm\Api\ChatSessionIntakeController;
+use App\Http\Controllers\Crm\Api\ChatSettingsController;
 use App\Http\Controllers\Crm\Api\EventIntakeController;
 use App\Http\Controllers\Crm\Api\LeadIntakeController;
 use Illuminate\Http\Request;
@@ -25,6 +28,24 @@ $api->prefix('api/v1')->name('crm.api.')->middleware('throttle:60,1')->group(fun
     Route::post('/events', [EventIntakeController::class, 'store'])
         ->middleware('crm.token:events:write')
         ->name('events.store');
+
+    // Phiên chat (chatbot): gửi nhiều lần cùng session_code => nối thêm tin nhắn
+    Route::post('/chat-sessions', [ChatSessionIntakeController::class, 'store'])
+        ->middleware('crm.token:chat:write')
+        ->name('chat-sessions.store');
+
+    // Tư vấn viên tiếp quản: chatbot hỏi phiên đang bot hay người trả lời + tin mới (khung chat hỏi vài giây một lần,
+    // mọi khách đi qua một IP server chatbot => giới hạn riêng, cao hơn)
+    Route::get('/chat-sessions/{sessionCode}/agent', [ChatAgentFeedController::class, 'show'])
+        ->where('sessionCode', '[A-Za-z0-9_-]{1,64}')
+        ->middleware(['crm.token:chat:write'])
+        ->withoutMiddleware('throttle:60,1')->middleware('throttle:1200,1')
+        ->name('chat-sessions.agent');
+
+    // Giờ tư vấn viên trực chat + ngày nghỉ (Cấu hình CRM) cho chatbot
+    Route::get('/chat-settings', [ChatSettingsController::class, 'show'])
+        ->middleware('crm.token:chat:write')
+        ->name('chat-settings.show');
 
     // Nút "Kiểm tra kết nối" của các kênh
     Route::get('/ping', fn (Request $request) => response()->json(['ok' => true, 'channel' => $request->attributes->get('crm_channel')]))

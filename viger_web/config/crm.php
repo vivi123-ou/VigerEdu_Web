@@ -31,7 +31,7 @@ return [
             'code' => 'chatbot',
             'enabled' => (bool) env('CRM_CHANNEL_CHATBOT_ENABLED', true),
             'token_hash' => env('CRM_CHANNEL_CHATBOT_TOKEN_HASH'),
-            'scopes' => ['leads:write', 'events:write'],
+            'scopes' => ['leads:write', 'events:write', 'chat:write'],
         ],
         [
             // viger_holland gửi khách kèm kết quả trắc nghiệm (holland-result/3)
@@ -73,6 +73,7 @@ return [
                 ['name' => 'Lịch hẹn', 'permission' => 'leads.view', 'route' => 'crm.appointments.index', 'active' => 'crm.appointments.*', 'icon' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'],
                 ['name' => 'Lịch sử hoạt động', 'permission' => 'activities.view', 'route' => 'crm.activities.index', 'icon' => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>'],
                 ['name' => 'Ghi chú tư vấn', 'permission' => 'activities.view', 'route' => 'crm.notes.index', 'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'],
+                ['name' => 'Hội thoại chatbot', 'permission' => 'chats.view', 'route' => 'crm.chats.index', 'active' => 'crm.chats.*', 'icon' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>'],
             ],
         ],
         [

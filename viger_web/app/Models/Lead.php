@@ -130,6 +130,12 @@ class Lead extends Model
         return $this->hasMany(Appointment::class)->orderBy('scheduled_at');
     }
 
+    /** Phiên chat AI Chatbot đã gắn với khách (ChatSession::linkLead). */
+    public function chatSessions(): HasMany
+    {
+        return $this->hasMany(ChatSession::class);
+    }
+
     /** Tìm khách theo mã VIGER-LEAD-00001 (customer_code các kênh gửi lại, utm_content của link Holland). */
     public static function findByCode(?string $code): ?self
     {
