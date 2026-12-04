@@ -19,12 +19,12 @@ class ReportAccessService
 {
     public function __construct(private readonly ReportForm $form) {}
 
-    public function complete(TestSession $session, ?string $consentText): Respondent
+    public function complete(TestSession $session, ?string $consentText, bool $emailVerified = true): Respondent
     {
         $values = $this->form->valuesByCrmKey($session);
         $email = mb_strtolower((string) ($values['email'] ?? ''));
 
-        return DB::transaction(function () use ($session, $values, $email, $consentText): Respondent {
+        return DB::transaction(function () use ($session, $values, $email, $consentText, $emailVerified): Respondent {
             $respondent = Respondent::withTrashed()->firstOrNew(['email_hash' => Respondent::hashOf($email)]);
             if (! $respondent->exists) {
                 $respondent->uuid = (string) Str::uuid();
@@ -41,7 +41,8 @@ class ReportAccessService
                 // CRM nhận năm sinh: lấy từ ô năm sinh, hoặc tách từ ngày sinh (YYYY-MM-DD).
                 'birth_year' => isset($values['birth_year']) ? (int) $values['birth_year'] : (isset($values['birth_date']) ? (int) substr($values['birth_date'], 0, 4) : null),
                 'role' => $values['role'] ?? null,
-                'email_verified_at' => now(),
+                // Làm tại văn phòng (không qua mã email): giữ nguyên trạng thái xác nhận cũ của email, không tự đánh dấu đã xác nhận.
+                'email_verified_at' => $emailVerified ? now() : $respondent->email_verified_at,
             ])->save();
 
             if (filled($consentText)) {

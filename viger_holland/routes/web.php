@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageEditorController;
 use App\Http\Controllers\EmbedController;
 use App\Http\Controllers\HomeController;
+use App\Modules\Assessment\Http\Controllers\OfficeTestController;
 use App\Modules\Assessment\Http\Controllers\QuizController;
 use App\Modules\Respondent\Http\Controllers\CounselorReportController;
 use App\Modules\Respondent\Http\Controllers\ReportController;
@@ -61,6 +62,9 @@ Route::prefix('admin')->name('admin.')->middleware(['noindex', 'auth', 'admin'])
         Route::post('intro-blocks/reorder', [IntroBlockController::class, 'reorder'])->name('intro-blocks.reorder');
         Route::patch('intro-blocks/{id}/toggle', [IntroBlockController::class, 'toggle'])->name('intro-blocks.toggle');
     });
+
+    // Làm bài tại văn phòng: mở lượt làm bài có nhãn "Test" trên trình duyệt của nhân viên (OfficeTestController).
+    Route::post('lam-bai-tai-van-phong', OfficeTestController::class)->middleware('menu:office-test')->name('office-test.start');
 
     Route::middleware('menu:media')->group(function (): void {
         Route::get('media', [MediaController::class, 'index'])->name('media.index');

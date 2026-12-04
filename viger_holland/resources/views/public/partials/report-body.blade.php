@@ -11,6 +11,10 @@
 @endphp
 
 <article class="rp" data-report-body>
+    @if (($report['previous'] ?? null) && filled(setting('report_duplicate_notice')))
+        {{-- Email đã có báo cáo từ lần làm trước (chỉ hiện trên web, không in ra PDF). --}}
+        <p class="rp-dup rp-web-only" role="status">{{ strtr((string) setting('report_duplicate_notice'), ['{ngay}' => $report['previous']['date'], '{so_lan}' => (string) $report['previous']['count']]) }}</p>
+    @endif
     @include('public.report.cover', ['report' => $report])
     @include('public.report.print-header')
 

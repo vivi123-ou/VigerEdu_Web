@@ -33,6 +33,14 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 | H6. Admin (Filament): danh mục, trường & vùng, form, danh sách khách, số liệu, lịch sử, trang nội dung | ✅ Xong (18/11) |
 | H7. API chatbot, sao lưu, tài liệu, nghiệm thu | ✅ Xong (18/11), chờ nghiệm thu |
 
+### Làm bài tại văn phòng và email trùng (04/12/2026, Thầy yêu cầu)
+
+- **Khách tự làm không giới hạn số lần** (chỉ có giới hạn chống gửi dồn theo IP / email như trước).
+- **Email đã có báo cáo:** sau khi nhập đúng mã, đầu báo cáo (web) hiện "Email này đã có báo cáo từ lần làm ngày …" (`report_duplicate_notice`, giữ {ngay}, {so_lan}). Không báo lúc gõ email để không lộ ai đã làm bài.
+- **Làm bài tại văn phòng** (menu "Khách hàng", quyền mới `tests.office`: quản trị viên, nhân viên; máy chủ đang chạy được gán tự động khi chạy RoleSeeder): nút "Mở bài làm cho khách" mở bài ở thẻ mới, nhân viên đăng nhập thì không bị giới hạn số lần, không Turnstile, **không cần mã email** (báo cáo mở ngay, email ghi là chưa xác nhận). Lượt làm bài có `is_test`, `office_user_id`, nguồn `office`; danh sách khách có nhãn và bộ lọc "Tại văn phòng (Test)"; trang có bảng các lượt mở hôm nay.
+- **CRM** (`viger_web` + `viger_crm`): cột `leads.is_test`; nhận `is_test` từ Holland (hợp đồng 3.3); khách test có nhãn "Test", không tự chia; bộ lọc "Khách test"; hồ sơ khách có nút "Giữ làm khách thật" (bỏ nhãn, chia như khách mới) và "Xoá" (quyền xoá khách). Khách thật làm thêm tại văn phòng vẫn là khách thật.
+- Migration chỉ thêm cột cho phép rỗng (Holland: `test_sessions.is_test`, `office_user_id`; CRM: `leads.is_test`).
+
 ### Link trường, câu tham khảo, kết nối CRM (04/12/2026)
 
 - **Thay 33/36 link hỏng** bằng trang chính thức của trường (Leipzig dùng trang DAAD): 194/197 dòng "Đã kiểm tra". Còn 3 dòng chưa kiểm tra, có ghi chú: Magdeburg-Stendal (web trường không mở được khi kiểm tra tự động), HAW Hamburg Produktionstechnik (đang dừng tuyển, auslaufend), Hochschule Aalen Business Analytics (trang ngành đã bị gỡ). Kết quả ở `docs/truong_nganh/link_can_thay.csv`.

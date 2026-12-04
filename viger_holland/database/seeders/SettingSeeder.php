@@ -213,6 +213,9 @@ class SettingSeeder extends Seeder
                 'report_schools_per_major' => '3',
                 'result_note' => 'Kết quả sơ lược chỉ mang tính chất tham khảo, dựa trên sở thích bạn chọn trong bài. Báo cáo đầy đủ và buổi tư vấn sẽ giúp bạn hiểu rõ hơn.',
                 'counsel_schools_per_major' => '8',
+                // Email đã có báo cáo trước (Thầy yêu cầu 04/12/2026); giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước).
+                'report_duplicate_notice' => 'Email này đã có báo cáo từ lần làm ngày {ngay}. Báo cáo dưới đây là kết quả lần làm mới nhất; tư vấn viên VIGER EDU vẫn xem được các lần trước để so sánh.',
+                'office_form_note' => 'Làm bài tại văn phòng: bấm "Xem báo cáo" là báo cáo hiện ngay, không cần mã gửi về email. Kết quả gửi sang CRM với nhãn "Test".',
                 'report_note' => 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.',
                 'report_tip' => 'Lời khuyên: tra tên ngành tiếng Đức trên Hochschulkompass để xem các trường đang đào tạo.',
                 'report_closed_title' => 'Báo cáo đã đóng',

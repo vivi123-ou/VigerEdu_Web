@@ -18,8 +18,12 @@ class RoleSeeder extends Seeder
     {
         $sort = 0;
         // Chữ của quyền do code định nghĩa (admin không sửa), nên chạy lại thì cập nhật theo bản mới nhất.
+        $newCodes = [];
         foreach (Permissions::ALL as $code => [$name, $group, $description]) {
-            Permission::updateOrCreate(['code' => $code], ['name' => $name, 'group' => $group, 'description' => $description, 'sort_order' => ++$sort]);
+            $permission = Permission::updateOrCreate(['code' => $code], ['name' => $name, 'group' => $group, 'description' => $description, 'sort_order' => ++$sort]);
+            if ($permission->wasRecentlyCreated) {
+                $newCodes[] = $code;
+            }
         }
 
         $sort = 0;
@@ -33,6 +37,11 @@ class RoleSeeder extends Seeder
                     ? Permission::query()->pluck('id')
                     : Permission::query()->whereIn('code', $permissions)->pluck('id');
                 $role->permissions()->sync($ids);
+            } elseif ($newCodes !== []) {
+                // Máy chủ đang chạy: quyền mới thêm sau (ví dụ "mở bài làm tại văn phòng") được gán cho vai trò có sẵn theo mặc định,
+                // một lần lúc quyền vừa được tạo; quyền admin đã bỏ tick trước đó không bị gán lại.
+                $grant = $permissions === ['*'] ? $newCodes : array_values(array_intersect($newCodes, $permissions));
+                $role->permissions()->syncWithoutDetaching(Permission::query()->whereIn('code', $grant)->pluck('id'));
             }
         }
     }

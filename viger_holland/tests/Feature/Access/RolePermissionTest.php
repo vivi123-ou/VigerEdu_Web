@@ -35,7 +35,7 @@ class RolePermissionTest extends TestCase
         $this->assertSame(['ADMIN', 'STAFF', 'COUNSELOR'], Role::orderBy('sort_order')->pluck('code')->all(), 'Thứ bậc: Quản trị viên > Nhân viên > Tư vấn viên');
         $this->assertCount(count(Permissions::ALL), $permissions('ADMIN'));
         $this->assertSame(['reports.lookup', 'schools.view'], $permissions('COUNSELOR'), 'Tư vấn viên tra cứu từng khách và xem danh sách trường');
-        $this->assertSame(['contacts.view', 'content.manage'], $permissions('STAFF'), 'Nhân viên: liên lạc khách mới, sửa trang khách xem');
+        $this->assertSame(['contacts.view', 'content.manage', 'tests.office'], $permissions('STAFF'), 'Nhân viên: liên lạc khách mới, sửa trang khách xem, mở bài làm tại văn phòng');
     }
 
     public function test_every_permission_reads_as_a_plain_sentence_with_a_group(): void

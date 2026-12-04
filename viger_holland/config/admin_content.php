@@ -108,6 +108,8 @@ return [
                 ['key' => 'result_more_3', 'label' => 'Ý 3', 'type' => 'text'],
                 ['key' => 'result_more_4', 'label' => 'Ý 4', 'type' => 'text'],
                 ['key' => 'result_button_text', 'label' => 'Chữ nút xem báo cáo đầy đủ', 'type' => 'text', 'required' => true],
+                ['key' => 'office_form_note', 'label' => 'Ghi chú cho nhân viên khi làm bài tại văn phòng', 'type' => 'textarea', 'max' => 300,
+                    'hint' => 'Chỉ nhân viên đang đăng nhập thấy, ở đầu form thông tin của lượt làm bài tại văn phòng.'],
                 ['key' => 'result_note', 'label' => 'Câu "chỉ mang tính tham khảo" dưới kết quả', 'type' => 'textarea', 'max' => 300, 'hint' => 'Để trống để ẩn.'],
             ],
             'Form thông tin' => [
@@ -201,6 +203,8 @@ return [
                 ['key' => 'report_jobs_label', 'label' => 'Nhãn phần nghề', 'type' => 'text', 'max' => 40],
                 ['key' => 'report_why_pair', 'label' => 'Lý do cho ngành nền của cặp', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {cap}: tự thay bằng tên cặp, ví dụ Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người.'],
                 ['key' => 'report_why_catalog', 'label' => 'Lý do cho ngành khác', 'type' => 'text', 'max' => 200],
+                ['key' => 'report_duplicate_notice', 'label' => 'Thông báo khi email đã có báo cáo trước', 'type' => 'textarea', 'max' => 300,
+                    'hint' => 'Hiện đầu báo cáo (trên web) khi email này đã làm bài trước. Giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước). Để trống để ẩn.'],
                 ['key' => 'report_majors_note', 'label' => 'Câu "chỉ mang tính tham khảo" đầu phần ngành', 'type' => 'textarea', 'max' => 400, 'hint' => 'Hiện trên web, PDF và email. Để trống để ẩn.'],
                 ['key' => 'report_schools_label', 'label' => 'Nhãn phần trường', 'type' => 'text', 'max' => 40, 'hint' => 'Ví dụ: Vài trường tham khảo.'],
                 ['key' => 'report_schools_per_major', 'label' => 'Số trường tham khảo mỗi ngành', 'type' => 'number', 'min' => 0, 'max' => 5, 'hint' => 'Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường & vùng" > "Ngành của trường". 0 = không hiện trường.'],

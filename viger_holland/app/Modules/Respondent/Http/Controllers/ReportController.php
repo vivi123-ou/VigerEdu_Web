@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Support\CurrentTest;
 use App\Modules\Assessment\Support\CustomerReport;
+use App\Modules\Assessment\Support\OfficeMode;
 use App\Modules\CrmSync\Services\CrmSync;
 use App\Modules\Respondent\Mail\ReportMail;
 use App\Modules\Respondent\Models\OtpCode;
@@ -67,7 +68,8 @@ class ReportController extends Controller
             'form' => $this->form,
             'values' => $values,
             'consent' => self::consentHtml((string) setting('report_consent_text'), (string) setting('report_privacy_url')),
-            'turnstileKey' => $this->turnstile->enabled() ? config('services.turnstile.site_key') : null,
+            'turnstileKey' => $this->turnstile->enabled() && ! OfficeMode::active($request, $session) ? config('services.turnstile.site_key') : null,
+            'office' => OfficeMode::active($request, $session),
         ]);
     }
 
@@ -82,20 +84,27 @@ class ReportController extends Controller
         ['rules' => $rules, 'attributes' => $attributes, 'messages' => $messages] = $this->form->rules($input);
         $data = Validator::make($input, $rules, $messages, $attributes)->validate();
 
-        if (! $this->turnstile->passes($request->input('cf-turnstile-response'), $request->ip())) {
+        // Làm bài tại văn phòng (nhân viên đã đăng nhập, lượt có nhãn Test): khách ngồi trước nhân viên nên không cần kiểm tra
+        // trình duyệt và mã email; báo cáo mở ngay (Thầy yêu cầu 04/12/2026).
+        $office = OfficeMode::active($request, $session);
+        if (! $office && ! $this->turnstile->passes($request->input('cf-turnstile-response'), $request->ip())) {
             throw ValidationException::withMessages(['form' => setting('report_bot_error', 'Chưa kiểm tra được trình duyệt. Bạn tải lại trang rồi thử lại.')]);
         }
 
         $email = (string) $data['email'];
-        $this->ensureCanSend($session, $email, 'email');
+        if (! $office) {
+            $this->ensureCanSend($session, $email, 'email');
+        }
 
         $this->form->save($session, $data);
         $request->session()->put(self::CONSENT_KEY, filled(setting('report_consent_text')) ? (string) setting('report_consent_text') : null);
-
-        $response = $this->sendCode($request, $session, $email, 'form');
         $this->tracker->record($session, 'form_submitted');
 
-        return $response;
+        if ($office) {
+            return $this->unlock($request, $session, app(ReportAccessService::class), emailVerified: false);
+        }
+
+        return $this->sendCode($request, $session, $email, 'form');
     }
 
     public function code(Request $request): View|RedirectResponse
@@ -142,7 +151,16 @@ class ReportController extends Controller
             throw ValidationException::withMessages(['code' => $message]);
         }
 
-        $access->complete($session, $request->session()->pull(self::CONSENT_KEY));
+        return $this->unlock($request, $session, $access);
+    }
+
+    /**
+     * Mở báo cáo: tạo / gộp hồ sơ khách, ghi câu đồng ý, gửi khách sang CRM (chạy nền), cấp chìa khóa xem cho thẻ này.
+     * Lượt làm tại văn phòng không qua mã email nên email chưa được xác nhận (CRM nhận email_verified = false).
+     */
+    private function unlock(Request $request, TestSession $session, ReportAccessService $access, bool $emailVerified = true): RedirectResponse
+    {
+        $access->complete($session, $request->session()->pull(self::CONSENT_KEY), $emailVerified);
         $session = $session->fresh('respondent');
         $this->tracker->record($session, 'report_unlocked');
         // Gửi khách sang CRM chạy nền: CRM lỗi hay chưa bật thì khách vẫn xem báo cáo bình thường.

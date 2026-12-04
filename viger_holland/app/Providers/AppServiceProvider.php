@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Assessment\Support\OfficeMode;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -34,12 +35,21 @@ class AppServiceProvider extends ServiceProvider
         $tooMany = fn (string $field) => fn () => back()->withInput()->withErrors([
             $field => setting('throttle_error', 'Bạn vừa gửi quá nhiều lần. Vui lòng đợi 1 phút rồi thử lại.'),
         ]);
-        RateLimiter::for('quiz-start', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
-        RateLimiter::for('quiz-page', fn (Request $request) => Limit::perMinute(30)->by($request->ip())->response($tooMany('answers')));
-        RateLimiter::for('report-form', fn (Request $request) => Limit::perMinute(5)->by($request->ip())->response($tooMany('form')));
-        RateLimiter::for('report-code', fn (Request $request) => Limit::perMinute(10)->by($request->ip())->response($tooMany('code')));
-        RateLimiter::for('track', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
-        RateLimiter::for('report-view', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
-        RateLimiter::for('report-resend', fn (Request $request) => Limit::perMinute(5)->by($request->ip())->response($tooMany('code')));
+        // Nhân viên có quyền "mở bài làm tại văn phòng" đang đăng nhập: không giới hạn (nhiều khách làm liên tiếp trên một máy, Thầy yêu cầu 04/12/2026).
+        $limit = fn (int $perMinute, ?string $field = null) => function (Request $request) use ($perMinute, $field, $tooMany) {
+            if (OfficeMode::staff($request)) {
+                return Limit::none();
+            }
+            $rule = Limit::perMinute($perMinute)->by($request->ip());
+
+            return $field === null ? $rule : $rule->response($tooMany($field));
+        };
+        RateLimiter::for('quiz-start', $limit(10));
+        RateLimiter::for('quiz-page', $limit(30, 'answers'));
+        RateLimiter::for('report-form', $limit(5, 'form'));
+        RateLimiter::for('report-code', $limit(10, 'code'));
+        RateLimiter::for('track', $limit(60));
+        RateLimiter::for('report-view', $limit(30));
+        RateLimiter::for('report-resend', $limit(5, 'code'));
     }
 }

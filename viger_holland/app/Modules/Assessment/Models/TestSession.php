@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Ai gọi:   Luồng làm bài (H3), ScoringService (H2), báo cáo, CrmSync (H5).
  * Dữ liệu:  bảng test_sessions, session_questions, responses, field_values.
  */
-#[Fillable(['respondent_id', 'uuid', 'result_token', 'test_config_version_id', 'status', 'device_hash', 'generation_seed', 'generation_warnings', 'source', 'utm', 'scores', 'result', 'code2', 'code3', 'profile_case', 'needs_counseling', 'reliability', 'crm_status', 'started_at', 'answered_at', 'completed_at', 'verified_at', 'report_viewed_at'])]
+#[Fillable(['respondent_id', 'uuid', 'result_token', 'test_config_version_id', 'status', 'device_hash', 'generation_seed', 'generation_warnings', 'source', 'is_test', 'office_user_id', 'utm', 'scores', 'result', 'code2', 'code3', 'profile_case', 'needs_counseling', 'reliability', 'crm_status', 'started_at', 'answered_at', 'completed_at', 'verified_at', 'report_viewed_at'])]
 class TestSession extends Model
 {
     public const STATUS_IN_PROGRESS = 'in_progress';
@@ -22,6 +22,9 @@ class TestSession extends Model
     public const STATUS_ANSWERED = 'answered';
 
     public const STATUS_COMPLETED = 'completed';
+
+    /** Nguồn của lượt làm bài tại văn phòng (nhân viên mở bài cho khách đến trực tiếp). */
+    public const SOURCE_OFFICE = 'office';
 
     /**
      * @return array<string, string>
@@ -34,6 +37,7 @@ class TestSession extends Model
             'scores' => 'array',
             'result' => 'array',
             'needs_counseling' => 'boolean',
+            'is_test' => 'boolean',
             'started_at' => 'datetime',
             'answered_at' => 'datetime',
             'completed_at' => 'datetime',

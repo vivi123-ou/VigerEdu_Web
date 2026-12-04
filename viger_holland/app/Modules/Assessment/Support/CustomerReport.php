@@ -12,6 +12,7 @@ use App\Modules\Assessment\Models\ThirdLetter;
 use App\Modules\Assessment\Services\ScoringEngine;
 use App\Modules\Schools\Models\School;
 use App\Modules\Schools\Models\SchoolProgram;
+use Illuminate\Support\Carbon;
 
 /**
  * Làm gì:   Dữ liệu cho báo cáo đầy đủ của khách (bản External) từ kết quả đã lưu của lượt làm bài:
@@ -90,6 +91,29 @@ final class CustomerReport
             'scale' => $scale,
             'ticks' => array_column(TestConfig::get('bands') ?? [], 'label'),
             'majors' => self::majors($result['customer']['majors'] ?? [], implode(' và ', array_map($name, array_slice($letters, 0, 2))), $fill),
+            'previous' => self::previous($session),
+        ];
+    }
+
+    /**
+     * Email này đã có báo cáo từ lần làm trước (Thầy yêu cầu 04/12/2026): ngày lần gần nhất và số lần trước đó.
+     * Chỉ tính sau khi khách đã mở báo cáo (đã nhập đúng mã, hoặc làm tại văn phòng), nên không lộ cho người gõ thử email.
+     *
+     * @return array{date: string, count: int}|null
+     */
+    private static function previous(TestSession $session): ?array
+    {
+        if ($session->respondent_id === null) {
+            return null;
+        }
+
+        $earlier = TestSession::query()->where('respondent_id', $session->respondent_id)->whereKeyNot($session->id)
+            ->whereNotNull('verified_at')->where('verified_at', '<=', $session->verified_at ?? now());
+        $last = (clone $earlier)->latest('verified_at')->value('verified_at');
+
+        return $last === null ? null : [
+            'date' => Carbon::parse($last)->timezone(config('app.timezone'))->format('d/m/Y'),
+            'count' => $earlier->count(),
         ];
     }
 

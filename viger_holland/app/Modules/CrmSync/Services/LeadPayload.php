@@ -43,6 +43,8 @@ class LeadPayload
             'schema_version' => 'lead/2',
             'event_id' => $eventId,
             'channel' => 'holland',
+            // Làm bài tại văn phòng bằng tài khoản nhân viên (hợp đồng 3.3): CRM gắn nhãn "Test" để quản trị viên xóa hoặc giữ làm khách thật.
+            'is_test' => (bool) $session->is_test,
             'external_ref' => InternalReport::code($session),
             'customer_code' => $respondent?->crm_customer_code,
             'consent' => $consent

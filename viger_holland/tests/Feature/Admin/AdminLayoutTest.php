@@ -58,10 +58,10 @@ class AdminLayoutTest extends TestCase
         $shortcuts = AdminMenu::shortcutsFor($admin);
 
         $this->assertCount(6, $shortcuts);
-        $this->assertSame(['lookup', 'contacts', 'stats', 'questions', 'settings', 'intro'], $shortcuts->pluck('key')->all(), 'Việc dùng được ngay đứng trước mục Sắp có');
+        $this->assertSame(['lookup', 'contacts', 'office-test', 'stats', 'questions', 'settings'], $shortcuts->pluck('key')->all(), 'Việc dùng được ngay đứng trước mục Sắp có');
 
         $this->assertSame(['lookup'], AdminMenu::shortcutsFor(User::factory()->create(['role' => User::ROLE_COUNSELOR]))->pluck('key')->all());
-        $this->assertSame(['contacts', 'intro', 'report-layout', 'media'], AdminMenu::shortcutsFor(User::factory()->create(['role' => User::ROLE_STAFF]))->pluck('key')->all());
+        $this->assertSame(['contacts', 'office-test', 'intro', 'report-layout', 'media'], AdminMenu::shortcutsFor(User::factory()->create(['role' => User::ROLE_STAFF]))->pluck('key')->all());
     }
 
     public function test_every_menu_item_opens_for_admin(): void

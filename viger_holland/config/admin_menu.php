@@ -7,6 +7,7 @@ use App\Modules\Access\Filament\Resources\Users\UserResource;
 use App\Modules\Api\Filament\Pages\ApiClients;
 use App\Modules\Assessment\Filament\Pages\HollandCodes;
 use App\Modules\Assessment\Filament\Pages\MajorsCatalog;
+use App\Modules\Assessment\Filament\Pages\OfficeTest;
 use App\Modules\Assessment\Filament\Pages\TestSettings;
 use App\Modules\Assessment\Filament\Pages\TestStats;
 use App\Modules\Assessment\Filament\Resources\Questions\QuestionResource;
@@ -94,6 +95,22 @@ return [
                     ['Nhắn Zalo', 'bấm nút "Zalo" ở cuối dòng.'],
                     ['Tìm một khách', 'gõ tên hoặc số điện thoại vào ô tìm kiếm.'],
                 ],
+            ],
+        ],
+        'office-test' => [
+            'group' => 'Khách hàng', 'label' => 'Làm bài tại văn phòng', 'icon' => 'heroicon-o-building-office-2',
+            'permission' => 'tests.office', 'shortcut' => true,
+            'page' => OfficeTest::class,
+            'summary' => 'Mở bài trắc nghiệm cho khách đến trực tiếp: không giới hạn số lần, không cần mã email.',
+            'help' => [
+                'intro' => 'Dùng khi khách đến văn phòng và làm bài trên máy của trung tâm. Kết quả vẫn lưu và gửi sang CRM, kèm nhãn "Test".',
+                'steps' => [
+                    ['Cho khách làm bài', 'bấm "Mở bài làm cho khách". Bài mở ở thẻ mới; đưa máy cho khách làm.'],
+                    ['Khách làm xong', 'khách điền thông tin rồi bấm "Xem báo cáo": báo cáo hiện ngay, không cần mã gửi về email.'],
+                    ['Khách tiếp theo', 'đóng thẻ báo cáo, quay lại trang này và bấm "Mở bài làm cho khách" lần nữa.'],
+                    ['Sau buổi tư vấn', 'trong CRM, khách có nhãn "Test": quản trị viên CRM chọn "Giữ làm khách thật" hoặc "Xóa khách test".'],
+                ],
+                'note' => 'Khách tự làm ở nhà vẫn đi đường bình thường (mã gửi về email).',
             ],
         ],
         'customers' => [
