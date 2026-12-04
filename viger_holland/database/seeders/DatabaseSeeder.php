@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             TestConfigSeeder::class,
             FormFieldSeeder::class,
             SchoolSeeder::class,
+            SchoolProgramSeeder::class,
         ]);
     }
 }

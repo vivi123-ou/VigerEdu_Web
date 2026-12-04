@@ -107,7 +107,7 @@ final class InternalReport
      *
      * @return array<string, mixed>
      */
-    private static function customer(TestSession $session): array
+    public static function customer(TestSession $session): array
     {
         $respondent = $session->respondent;
         $fields = FormField::withTrashed()->get()->keyBy('key');
@@ -197,8 +197,10 @@ final class InternalReport
                 'routes' => $row['routes'] ?? null,
                 'verified' => (bool) ($row['verified'] ?? false),
                 'occupations' => $major ? $major->occupations->take(3)->map(fn (Occupation $o) => CustomerReport::occupationName($o))->implode(', ') : '',
-                'schools' => $major ? $major->programs->unique('school_id')->take(5)
-                    ->map(fn ($p) => ($p->school->short_name ?: $p->school->name).($p->school->city ? ' ('.$p->school->city.')' : ''))->values()->all() : [],
+                // Số trường mỗi ngành: ô "Số trường gợi ý mỗi ngành" ở admin "Báo cáo tư vấn" (mặc định 8); trường đã kiểm tra xếp trước.
+                'schools' => $major ? $major->programs->filter(fn ($p) => $p->school !== null)->unique('school_id')
+                    ->take(max(0, min(15, (int) setting('counsel_schools_per_major', '8'))))
+                    ->map(fn ($p) => CustomerReport::schoolName($p->school).($p->is_verified ? '' : ' (chưa kiểm tra)'))->values()->all() : [],
                 'schools_total' => $major ? $major->programs->unique('school_id')->count() : 0,
                 'schools_url' => $major ? SchoolsCatalog::getUrl(['the' => 'chuong-trinh', 'nganh' => $major->id]) : null,
             ];

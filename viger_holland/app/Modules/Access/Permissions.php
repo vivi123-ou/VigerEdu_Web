@@ -13,6 +13,9 @@ final class Permissions
     /** Quyền xuất dữ liệu: chỉ quản trị viên (Vân chốt 14/11), không cấp được cho vai trò khác. */
     public const EXPORT = 'data.export';
 
+    /** Quyền mở bài làm tại văn phòng (Thầy yêu cầu 04/12/2026): quản trị viên, nhân viên. */
+    public const OFFICE_TEST = 'tests.office';
+
     public const GROUP_PERSONAL = 'Có thông tin cá nhân của khách';
 
     public const GROUP_GENERAL = 'Không có thông tin cá nhân';
@@ -43,6 +46,8 @@ final class Permissions
             'Trang mở đầu, chữ trên báo cáo và email, ô giới thiệu trên viger.edu.vn, kho ảnh.'],
         'appearance.manage' => ['Được đổi logo, màu, hotline, chân trang', self::GROUP_GENERAL,
             'Ảnh hưởng mọi trang khách xem.'],
+        self::OFFICE_TEST => ['Được mở bài làm cho khách tại văn phòng', self::GROUP_TEST,
+            'Khách đến văn phòng làm bài trên máy của trung tâm: không giới hạn số lần, không cần mã email. Kết quả gửi sang CRM với nhãn "Test" để quản trị viên CRM xóa hoặc giữ.'],
         'questions.manage' => ['Được sửa, tạm ngưng, thêm câu hỏi trắc nghiệm', self::GROUP_TEST, null],
         'test_settings.manage' => ['Được đổi cách bốc đề và chấm điểm', self::GROUP_TEST,
             'Số câu, khi nào khách thấy mã 3 chữ, số ngành gợi ý.'],
@@ -70,7 +75,7 @@ final class Permissions
      */
     public const DEFAULT_ROLES = [
         'ADMIN' => ['Quản trị viên', 'Toàn quyền; người duy nhất được xem toàn bộ khách và tải dữ liệu.', ['*'], true],
-        'STAFF' => ['Nhân viên', 'Liên lạc với khách mới; sửa chữ, ảnh trên trang khách (gồm việc marketing).', ['contacts.view', 'content.manage'], true],
+        'STAFF' => ['Nhân viên', 'Liên lạc với khách mới; sửa chữ, ảnh trên trang khách (gồm việc marketing); mở bài làm cho khách tại văn phòng.', ['contacts.view', 'content.manage', self::OFFICE_TEST], true],
         'COUNSELOR' => ['Tư vấn viên', 'Tra cứu từng khách và đọc báo cáo nội bộ để tư vấn; xem danh sách trường.', ['reports.lookup', 'schools.view'], true],
     ];
 

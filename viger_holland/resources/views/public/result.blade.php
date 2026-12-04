@@ -58,6 +58,9 @@
                     {{ setting('result_button_text', 'Xem báo cáo đầy đủ') }} <svg class="ic"><use href="#i-arrow-right"/></svg>
                 </a>
             </div>
+            @if (filled(setting('result_note')))
+                <p style="margin:20px 0 0;font-size:13.5px;line-height:1.6;color:var(--mute);text-align:center;font-style:italic">{{ setting('result_note') }}</p>
+            @endif
         </div>
     </div>
 @endsection

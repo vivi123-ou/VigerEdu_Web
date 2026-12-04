@@ -6,6 +6,7 @@ use App\Models\AdminActivity;
 use App\Models\User;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Services\AssessmentService;
+use App\Modules\Content\Filament\Pages\ReportLayoutPage;
 use App\Modules\Content\Filament\Pages\ReportTexts;
 use App\Modules\Respondent\Filament\Pages\ContactsToCall;
 use App\Modules\Respondent\Filament\Pages\InternalReportPage;
@@ -161,13 +162,15 @@ class AdminCustomerPagesTest extends TestCase
         $this->actingAs($this->user(User::ROLE_STAFF));
 
         $this->get(ReportTexts::getUrl())->assertOk()
-            ->assertSeeInOrder(['Trang làm bài', 'Kết quả sơ lược', 'Form thông tin', 'Mã xác nhận', 'Email gửi mã', 'Báo cáo đầy đủ', 'Báo cáo đã đóng'])
+            ->assertSeeInOrder(['Trang làm bài', 'Kết quả sơ lược', 'Form thông tin', 'Mã xác nhận', 'Email gửi mã', 'Báo cáo đã đóng'])
             ->assertDontSee('Xem trước');
 
-        Livewire::test(ReportTexts::class)
-            ->fillForm(['report_kicker' => 'Bản đồ sở thích của bạn', 'quiz_next_text' => 'Trang sau'])
-            ->call('save')
-            ->assertHasNoFormErrors();
+        Livewire::test(ReportTexts::class)->fillForm(['quiz_next_text' => 'Trang sau'])->call('save')->assertHasNoFormErrors();
+
+        // Chữ của báo cáo đầy đủ chuyển sang trang "Báo cáo khách" (03/12/2026).
+        $this->get(ReportLayoutPage::getUrl())->assertOk()
+            ->assertSeeInOrder(['Các phần của báo cáo', 'Giới thiệu Holland', 'Tên 6 nhóm trong báo cáo', 'Đọc thêm', 'Bước tiếp theo', 'Email gửi báo cáo']);
+        Livewire::test(ReportLayoutPage::class)->fillForm(['report_kicker' => 'Bản đồ sở thích của bạn'])->call('save')->assertHasNoFormErrors();
 
         $this->assertSame('Bản đồ sở thích của bạn', setting('report_kicker'));
         $this->assertSame('Trang sau', setting('quiz_next_text'));

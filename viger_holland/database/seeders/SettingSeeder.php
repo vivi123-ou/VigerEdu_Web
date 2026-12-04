@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Setting;
+use App\Modules\Assessment\Support\ReportLayout;
 use App\Support\IntroBlocks;
 use Illuminate\Database\Seeder;
 
@@ -26,13 +27,15 @@ class SettingSeeder extends Seeder
                 'logo_path' => 'img/logo.png',
                 'favicon_path' => 'img/favicon.png',
                 'primary_color' => '#c1121f',
-                'text_color' => '#12263f',
+                // Trắng, đen, đỏ, vàng như web chính (Vân chốt 03/12/2026)
+                'text_color' => '#141414',
                 'main_site_url' => 'https://viger.edu.vn',
                 'main_site_link_text' => 'Về trang chủ',
                 'crm_url' => '',
                 // Font theo mẫu giao diện đã chốt (Inter + Playfair Display); chọn lại được trong danh sách config('holland.fonts')
                 'font_body' => 'Inter',
                 'font_heading' => 'Playfair Display',
+                'font_accent' => 'Dancing Script',
             ],
             'contact' => [
                 'company_name' => 'Viger-Edu – Tư vấn du học Đức',
@@ -54,7 +57,7 @@ class SettingSeeder extends Seeder
             ],
             'intro' => [
                 // Chữ theo mẫu giao diện đã chốt (docs/mau_giao_dien/trang-gioi-thieu.html)
-                'intro_eyebrow' => 'Trắc nghiệm Holland · RIASEC',
+                'intro_eyebrow' => 'Trắc nghiệm hướng nghiệp Holland',
                 'intro_title' => 'Bạn hợp với hướng ngành nào khi',
                 'intro_title_accent' => 'du học Đức?',
                 'intro_subtitle' => '{so_cau} câu hỏi ngắn về những hoạt động bạn thích. Sau khoảng 8 phút, bạn sẽ:',
@@ -67,8 +70,19 @@ class SettingSeeder extends Seeder
                 'intro_sample_code' => 'IS',
                 'intro_sample_text' => 'Bạn có xu hướng thích tìm hiểu, phân tích vấn đề và dùng hiểu biết đó để hỗ trợ, phát triển con người.',
                 'intro_sample_majors_heading' => 'Ngành học tại Đức nên tìm hiểu',
-                'banner_image' => '',
+                // Khung ảnh bên phải tiêu đề (đổi ảnh, cỡ, tỉ lệ ở admin "Trang mở đầu")
+                'banner_image' => self::PORTRAIT,
                 'banner_image_mobile' => '',
+                'banner_image_width' => '78',
+                'banner_image_ratio' => '4/5',
+                'banner_image_fit' => 'cover',
+                'banner_image_focus' => 'top',
+                'banner_image_align' => 'center',
+                'banner_image_radius' => '14',
+                'banner_image_frame' => '1',
+                'banner_image_caption' => 'John L. Holland',
+                'banner_image_caption_sub' => '1919 – 2008, cha đẻ lý thuyết mật mã Holland',
+                'banner_image_credit' => '',
 
                 // Các khối nội dung (Cách làm bài, 6 nhóm Holland, Câu hỏi thường gặp…), sửa ở tab "Các khối nội dung"
                 'intro_blocks' => json_encode(IntroBlocks::defaults(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -166,7 +180,42 @@ class SettingSeeder extends Seeder
                 'report_retake' => 'Làm lại với câu hỏi mới',
                 'report_once_note' => 'Báo cáo chỉ xem được trên thẻ (tab) này. Đóng thẻ là báo cáo đóng.',
                 'report_loading' => 'Đang mở báo cáo…',
+                // Báo cáo khách – thiết kế mới (03/12/2026), sửa ở "Báo cáo khách"
+                'report_cover_title' => 'Báo cáo kết quả trắc nghiệm Holland',
+                'report_cover_subtitle' => 'VIGER EDU Career Map, định hướng ngành học tại Đức',
+                'report_cover_code_label' => 'Mã Holland của bạn',
+                'report_intro_kicker' => 'Trước khi đọc kết quả',
+                'report_intro_body' => ReportLayout::INTRO_DEFAULT,
+                'report_intro_diagram' => '1',
+                'report_intro_diagram_caption' => 'Sơ đồ 6 nhóm sở thích nghề nghiệp RIASEC',
+                'report_intro_portrait' => '',
+                'report_intro_portrait_caption' => 'John L. Holland (1919–2008)',
+                'report_intro_slogan' => 'Hiểu bản thân → Khám phá nghề nghiệp → Lựa chọn ngành học → Kiến tạo tương lai',
+                'report_hex_caption' => 'Vùng tô đỏ thể hiện mức độ quan tâm của bạn ở 6 nhóm',
+                'report_reads_intro' => 'Bài viết trên viger.edu.vn giúp bạn hiểu sâu hơn kết quả của mình.',
+                'report_reads_more' => 'Đọc bài viết →',
+                'report_links' => '[]',
+                'report_print_contact_title' => 'Liên hệ chuyên viên VIGER EDU',
+                'report_save_text' => 'Báo cáo chỉ xem được trên thẻ này. Bạn có thể lưu lại để xem sau.',
+                'report_pdf_button' => 'Tải PDF',
+                'report_pdf_hint' => 'Bấm “Tải PDF” rồi chọn “Lưu thành PDF” trong hộp in của trình duyệt.',
+                'report_email_button' => 'Gửi báo cáo vào email',
+                'report_email_sent' => 'Đã gửi báo cáo tới {email} (email bạn đã xác nhận). Bạn kiểm tra cả mục Thư rác / Quảng cáo.',
+                'report_email_limit' => 'Bạn đã gửi báo cáo nhiều lần. Vui lòng kiểm tra hộp thư (cả mục Thư rác).',
+                'report_email_max' => '3',
+                'report_email_subject' => 'Kết quả trắc nghiệm Holland của bạn: {ma} – {nhom}',
+                'report_email_intro' => 'Chào bạn, cảm ơn bạn đã làm trắc nghiệm Holland cùng VIGER EDU. Đây là kết quả của bạn:',
+                'report_email_outro' => 'Bạn nhận email này vì đã bấm "Gửi báo cáo vào email" trên trang trắc nghiệm Holland của VIGER EDU.',
                 'contacts_days' => '7', // "Khách cần liên lạc" hiện khách của bấy nhiêu ngày gần nhất (không ghi ra trên trang của nhân viên)
+                // Trường tham khảo trong báo cáo khách và câu "chỉ mang tính tham khảo" (Thầy yêu cầu 03/12/2026)
+                'report_majors_note' => 'Các ngành và trường dưới đây chỉ mang tính chất tham khảo. Khi tư vấn, chuyên viên VIGER EDU sẽ phân tích kỹ và chọn lọc trường đa dạng hơn, phù hợp với năng lực và điều kiện của bạn.',
+                'report_schools_label' => 'Vài trường tham khảo',
+                'report_schools_per_major' => '3',
+                'result_note' => 'Kết quả sơ lược chỉ mang tính chất tham khảo, dựa trên sở thích bạn chọn trong bài. Báo cáo đầy đủ và buổi tư vấn sẽ giúp bạn hiểu rõ hơn.',
+                'counsel_schools_per_major' => '8',
+                // Email đã có báo cáo trước (Thầy yêu cầu 04/12/2026); giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước).
+                'report_duplicate_notice' => 'Email này đã có báo cáo từ lần làm ngày {ngay}. Báo cáo dưới đây là kết quả lần làm mới nhất; tư vấn viên VIGER EDU vẫn xem được các lần trước để so sánh.',
+                'office_form_note' => 'Làm bài tại văn phòng: bấm "Xem báo cáo" là báo cáo hiện ngay, không cần mã gửi về email. Kết quả gửi sang CRM với nhãn "Test".',
                 'report_note' => 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.',
                 'report_tip' => 'Lời khuyên: tra tên ngành tiếng Đức trên Hochschulkompass để xem các trường đang đào tạo.',
                 'report_closed_title' => 'Báo cáo đã đóng',
@@ -211,6 +260,9 @@ class SettingSeeder extends Seeder
         ];
     }
 
+    /** Ảnh John L. Holland có sẵn trong public/img/holland. */
+    public const PORTRAIT = 'img/holland/john-holland.jpg';
+
     public function run(): void
     {
         foreach (self::defaults() as $group => $values) {
@@ -219,6 +271,35 @@ class SettingSeeder extends Seeder
             }
         }
 
+        self::upgradeLandingPage();
+
         Setting::flushCache();
+    }
+
+    /**
+     * Nâng cấp một lần cho máy chủ đã chạy trước 03/12/2026 (trang mở đầu thành bài giới thiệu, màu trắng đen đỏ vàng).
+     * Chỉ đổi những ô admin chưa sửa (còn đúng giá trị mặc định cũ); khối admin tự thêm được giữ nguyên, xếp sau các khối mới.
+     */
+    public static function upgradeLandingPage(): void
+    {
+        if (Setting::query()->where('key', 'landing_page_version')->exists()) {
+            return;
+        }
+
+        Setting::flushCache();
+        $replaceIfUnchanged = function (string $key, string $old, string $new): void {
+            Setting::query()->where('key', $key)->where('value', $old)->update(['value' => $new]);
+        };
+        $replaceIfUnchanged('banner_image', '', self::PORTRAIT);
+        $replaceIfUnchanged('text_color', '#12263f', '#141414');
+        $replaceIfUnchanged('intro_eyebrow', 'Trắc nghiệm Holland · RIASEC', 'Trắc nghiệm hướng nghiệp Holland');
+
+        $current = IntroBlocks::all();
+        $kept = array_values(array_filter($current, fn (array $block) => ! in_array($block['id'], IntroBlocks::LEGACY_IDS, true) || $block['enabled']));
+        $keptIds = array_column($kept, 'id');
+        $fresh = array_values(array_filter(IntroBlocks::defaults(), fn (array $block) => ! in_array($block['id'], $keptIds, true)));
+        Setting::put(IntroBlocks::SETTING_KEY, (string) json_encode([...$fresh, ...$kept], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'intro');
+
+        Setting::put('landing_page_version', '2', 'intro');
     }
 }

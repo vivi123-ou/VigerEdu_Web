@@ -145,12 +145,12 @@ class AccountManagementTest extends TestCase
 
         Livewire::test(EditRole::class, ['record' => $staffRole->getRouteKey()])
             ->assertSee('Nhân viên được làm gì?')
-            ->assertSchemaStateSet(['permissions_0' => [$id('contacts.view')], 'permissions_1' => [$id('content.manage')]])
+            ->assertSchemaStateSet(['permissions_0' => [$id('contacts.view')], 'permissions_1' => [$id('content.manage')], 'permissions_2' => [$id('tests.office')]])
             ->fillForm(['permissions_1' => [$id('content.manage'), $id('stats.view')]])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertSame(['contacts.view', 'content.manage', 'stats.view'], $staffRole->permissions()->pluck('code')->sort()->values()->all());
+        $this->assertSame(['contacts.view', 'content.manage', 'stats.view', 'tests.office'], $staffRole->permissions()->pluck('code')->sort()->values()->all());
     }
 
     public function test_admin_can_lock_and_unlock_an_account_but_not_their_own(): void

@@ -10,7 +10,7 @@ Bản 1 (18/11/2026). Mỗi trang quản trị có nút **"?"** vàng ở góc t
 2. Làm 36 câu, mỗi trang 6 câu, chấm 1–5 sao; câu nào cũng phải chọn.
 3. Kết quả sơ lược: mã 2 chữ, 2 ngành hiện rõ, các ngành sau làm mờ.
 4. Điền thông tin (họ tên, ngày sinh, email, số phụ huynh…) → nhận **mã 6 số qua email** → nhập mã.
-5. Báo cáo đầy đủ: chỉ xem trong thẻ (tab) đó; tải lại vẫn còn, đóng thẻ là mất. Muốn xem lại thì làm bài lại.
+5. Báo cáo đầy đủ: mở đầu là đoạn giới thiệu Holland và sơ đồ 6 nhóm, rồi đến kết quả. Chỉ xem trong thẻ (tab) đó; tải lại vẫn còn, đóng thẻ là mất. Khách lưu lại bằng nút **Tải PDF** hoặc **Gửi báo cáo vào email** (tới đúng email đã nhập mã, tối đa 3 lần).
 6. Thông tin và kết quả tự gửi sang CRM để tư vấn viên liên hệ.
 
 ## 2. Tư vấn viên
@@ -18,6 +18,7 @@ Bản 1 (18/11/2026). Mỗi trang quản trị có nút **"?"** vàng ở góc t
 | Việc | Cách làm |
 |---|---|
 | Khách gọi đến, xem kết quả của khách | **Tra cứu báo cáo khách** → gõ đúng số điện thoại (của học sinh hoặc phụ huynh, kiểu gì cũng được: `0912 345 678`, `+84…`), email hoặc mã báo cáo 8 ký tự → "Tìm" → "Đọc báo cáo đầy đủ" |
+| Xem báo cáo tư vấn có biểu đồ, chỉ số (cả khi đang ở CRM) | Trong hồ sơ khách ở CRM bấm **"Xem bài làm trên Holland"** (không cần đăng nhập Holland), hoặc ở báo cáo nội bộ bấm **"Mở báo cáo tư vấn"**. Đọc trang **Tóm tắt hồ sơ** là đủ để gọi (mã, 5 ngành nên tư vấn, kiểm tra trước khi tư vấn, điểm cần hỏi); các phần sau: 6 nhóm, ngành 3 vùng Hợp / Có thể / Ít hợp, chuẩn bị buổi tư vấn (câu mở đầu, câu nên hỏi, ô ghi chú), tóm tắt câu trả lời. Bấm "In / Lưu PDF" để in mang theo. Nút "Sao chép tóm tắt" để dán vào ghi chú CRM |
 | Đọc nhanh trước khi tư vấn | Phần "Đọc trước khi tư vấn": mã khách đang thấy, mã đầy đủ, mã thay thế, điểm cần hỏi thêm, độ tin cậy bài làm |
 | Khách làm bài nhiều lần | Mỗi lần một dòng; báo cáo có phần so sánh với lần trước |
 | Tra trường ở Đức | **Trường & vùng** → gõ tên trường / thành phố, lọc theo bang, loại hình |
@@ -33,7 +34,9 @@ Ghi chú cuộc gọi, lịch hẹn: làm ở CRM.
 | Chuyển khách cho tư vấn viên | Đọc "Mã báo cáo" ở cột thứ hai cho tư vấn viên tra cứu |
 | Sửa chữ, ảnh trang bắt đầu | **Trang mở đầu** → thẻ "Banner" sửa ô cần sửa → "Xem trước" → "Lưu". Hoặc bấm "Sửa trực tiếp trên trang" → bấm vào chữ có viền chấm để gõ → "Lưu thay đổi" |
 | Thêm, ẩn, đổi thứ tự khối dưới banner (câu hỏi thường gặp, cảm nhận…) | **Trang mở đầu** → thẻ "Các khối nội dung" → "Thêm khối" / kéo ⋮⋮ / bật tắt "Hiện khối này" → "Lưu các khối" |
-| Sửa chữ trang làm bài, báo cáo, email gửi mã | **Chữ trên báo cáo & email** → sửa ô cần sửa → "Lưu". Giữ nguyên chữ trong ngoặc nhọn như `{email}`, `{phut}` |
+| Sửa chữ báo cáo kết quả (giới thiệu Holland, tiêu đề từng phần, đổi thứ tự / ẩn phần, Bước tiếp theo, PDF, email báo cáo) | **Báo cáo khách** → sửa → "Xem trước" → "Lưu". Mỗi ô có giới hạn số chữ để bản PDF không vỡ |
+| Gắn link bài viết "Đọc thêm" dưới báo cáo | **Báo cáo khách** → phần "Đọc thêm" → "Thêm bài viết" → dán link; gõ chữ (ví dụ IS) để chỉ hiện cho khách có mã đó |
+| Sửa chữ trang làm bài, kết quả sơ lược, form, mã xác nhận, email gửi mã | **Chữ trang làm bài & email mã** → sửa ô cần sửa → "Lưu". Giữ nguyên chữ trong ngoặc nhọn như `{email}`, `{phut}` |
 | Đổi ô giới thiệu trên viger.edu.vn | **Ô giới thiệu trên viger.edu.vn** → sửa → "Xem trước" → "Lưu" |
 | Tải ảnh | **Kho ảnh** → "Chọn ảnh" (chọn nhiều ảnh một lần). Ở các trang khác: bấm vào ô ảnh để chọn, hoặc nút tải lên bên cạnh ô |
 | Lấy lại ảnh đã xóa | **Kho ảnh** → bộ lọc "Thùng rác" → "Khôi phục" |

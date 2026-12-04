@@ -26,7 +26,9 @@ Trạng thái: **Sẵn sàng thử** = đã làm và có test tự động; **Ch
 | Kết quả sơ lược: mã 2 chữ, 2 ngành rõ, ngành còn lại làm mờ không lộ tên | Sẵn sàng thử |
 | Form 8 ô (ngày sinh chọn lịch, SĐT phụ huynh bắt buộc, chọn Phụ huynh thì ẩn SĐT học sinh), câu đồng ý dưới nút | Sẵn sàng thử |
 | Mã 6 số qua email (5 phút, sai 5 lần khóa 30 phút, gửi lại sau 60 giây) | Sẵn sàng thử (cần SMTP thật khi chạy thật) |
-| Báo cáo chỉ trong thẻ: tải lại còn, đóng thẻ mất; không họ tên, không %, không PDF | Sẵn sàng thử |
+| Báo cáo chỉ trong thẻ: tải lại còn, đóng thẻ mất; không họ tên, không %, không mã báo cáo | Sẵn sàng thử |
+| (Thầy 03/12) Đầu báo cáo có giới thiệu Holland + sơ đồ 6 nhóm; Tải PDF (đầu trang VIGER, liên hệ, số trang); Gửi báo cáo vào email; Đọc thêm do admin gắn link | Sẵn sàng thử: làm bài → mở báo cáo → bấm Tải PDF (Lưu thành PDF) và Gửi email (cần SMTP thật để nhận) |
+| Admin "Báo cáo khách": đổi thứ tự, ẩn, đổi tiêu đề các phần, sửa giới thiệu, tên 6 nhóm trong báo cáo, xem trước | Sẵn sàng thử |
 | Khách luôn thấy mã 2 chữ; công tắc "Cho khách thấy chữ thứ 3" | Sẵn sàng thử |
 | Tư vấn viên chỉ tra cứu từng khách, không danh sách; nhân viên chỉ liên lạc khách mới; số liệu và tải dữ liệu chỉ quản trị viên; trang không có quyền báo 404, không ghi ra giới hạn | Sẵn sàng thử |
 | Ngành phải có thật ở Đức theo nguồn chính thức; "Chỉ gợi ý ngành đã kiểm tra" | Chờ dữ liệu: 46 ngành chưa kiểm tra (Ngành học & nghề gợi ý) |

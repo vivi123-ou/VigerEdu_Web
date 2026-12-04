@@ -48,6 +48,8 @@ class LeadIntakeController extends Controller
             'holland_result.scores.*' => ['numeric', 'between:1,5'],
             'holland_result.code_full' => ['nullable', 'string', 'regex:/^[RIASEC]{2,3}$/'],
             'customer_code' => ['nullable', 'string', 'max:40'],
+            // Khách làm bài Holland tại văn phòng bằng tài khoản nhân viên (hợp đồng 3.3): gắn nhãn "Test"
+            'is_test' => ['nullable', 'boolean'],
             'utm' => ['nullable', 'array'],
             'utm.*' => ['nullable', 'string', 'max:255'],
             'quiz' => ['nullable', 'array'],
@@ -92,6 +94,7 @@ class LeadIntakeController extends Controller
             $lead ??= $email ? Lead::where('email', $email)->first() : null;
 
             $isNew = ! $lead;
+            $isTest = $request->boolean('is_test');
 
             if ($isNew) {
                 // Lead::created tự ghi "CRM tiếp nhận khách hàng từ nguồn …"
@@ -102,10 +105,14 @@ class LeadIntakeController extends Controller
                     'source' => self::CHANNEL_SOURCES[$channel] ?? 'other',
                     'status' => 'new',
                     'note' => $message,
+                    'is_test' => $isTest,
                 ]);
 
-                // Tự chia khách (trang Cấu hình CRM)
-                if ($assignee = CrmSetting::nextAssignee()) {
+                if ($isTest) {
+                    // Khách test: chưa tự chia cho tư vấn viên, chờ quản trị viên chọn "Giữ làm khách thật" hoặc xoá.
+                    $lead->log('Khách "Test": làm bài Holland tại văn phòng bằng tài khoản nhân viên. Quản trị viên chọn "Giữ làm khách thật" hoặc xoá.');
+                } elseif ($assignee = CrmSetting::nextAssignee()) {
+                    // Tự chia khách (trang Cấu hình CRM)
                     $lead->update(['assigned_to' => $assignee->id]);
                     $lead->log('Tự động phân công tư vấn viên: '.$assignee->displayName().'.');
                 }
@@ -118,7 +125,9 @@ class LeadIntakeController extends Controller
 
                 $nameNote = ! empty($contact['full_name']) && $contact['full_name'] !== $lead->full_name
                     ? " (tên trên form: {$contact['full_name']})" : '';
-                $lead->log("Khách quay lại, gửi thông tin qua {$sourceLabel}{$nameNote}.");
+                // Khách thật làm thêm bài tại văn phòng: giữ nguyên hồ sơ thật (không gắn nhãn Test), chỉ ghi lại.
+                $lead->log("Khách quay lại, gửi thông tin qua {$sourceLabel}{$nameNote}"
+                    .($isTest ? ' (làm bài tại văn phòng).' : '.'));
             }
 
             if ($message) {

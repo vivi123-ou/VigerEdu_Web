@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Support\CurrentTest;
 use App\Modules\Assessment\Support\CustomerReport;
+use App\Modules\Assessment\Support\OfficeMode;
 use App\Modules\CrmSync\Services\CrmSync;
+use App\Modules\Respondent\Mail\ReportMail;
 use App\Modules\Respondent\Models\OtpCode;
 use App\Modules\Respondent\Models\Respondent;
 use App\Modules\Respondent\Services\OtpService;
@@ -14,9 +16,12 @@ use App\Modules\Respondent\Services\ReportAccessService;
 use App\Modules\Respondent\Services\ReportForm;
 use App\Modules\Respondent\Services\Turnstile;
 use App\Modules\Tracking\Services\Tracker;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -41,7 +46,6 @@ class ReportController extends Controller
 
     private const CONSENT_KEY = 'holland.consent';
 
-
     public function __construct(
         private readonly ReportForm $form,
         private readonly OtpService $otp,
@@ -64,7 +68,8 @@ class ReportController extends Controller
             'form' => $this->form,
             'values' => $values,
             'consent' => self::consentHtml((string) setting('report_consent_text'), (string) setting('report_privacy_url')),
-            'turnstileKey' => $this->turnstile->enabled() ? config('services.turnstile.site_key') : null,
+            'turnstileKey' => $this->turnstile->enabled() && ! OfficeMode::active($request, $session) ? config('services.turnstile.site_key') : null,
+            'office' => OfficeMode::active($request, $session),
         ]);
     }
 
@@ -79,20 +84,27 @@ class ReportController extends Controller
         ['rules' => $rules, 'attributes' => $attributes, 'messages' => $messages] = $this->form->rules($input);
         $data = Validator::make($input, $rules, $messages, $attributes)->validate();
 
-        if (! $this->turnstile->passes($request->input('cf-turnstile-response'), $request->ip())) {
+        // Làm bài tại văn phòng (nhân viên đã đăng nhập, lượt có nhãn Test): khách ngồi trước nhân viên nên không cần kiểm tra
+        // trình duyệt và mã email; báo cáo mở ngay (Thầy yêu cầu 04/12/2026).
+        $office = OfficeMode::active($request, $session);
+        if (! $office && ! $this->turnstile->passes($request->input('cf-turnstile-response'), $request->ip())) {
             throw ValidationException::withMessages(['form' => setting('report_bot_error', 'Chưa kiểm tra được trình duyệt. Bạn tải lại trang rồi thử lại.')]);
         }
 
         $email = (string) $data['email'];
-        $this->ensureCanSend($session, $email, 'email');
+        if (! $office) {
+            $this->ensureCanSend($session, $email, 'email');
+        }
 
         $this->form->save($session, $data);
         $request->session()->put(self::CONSENT_KEY, filled(setting('report_consent_text')) ? (string) setting('report_consent_text') : null);
-
-        $response = $this->sendCode($request, $session, $email, 'form');
         $this->tracker->record($session, 'form_submitted');
 
-        return $response;
+        if ($office) {
+            return $this->unlock($request, $session, app(ReportAccessService::class), emailVerified: false);
+        }
+
+        return $this->sendCode($request, $session, $email, 'form');
     }
 
     public function code(Request $request): View|RedirectResponse
@@ -139,7 +151,16 @@ class ReportController extends Controller
             throw ValidationException::withMessages(['code' => $message]);
         }
 
-        $access->complete($session, $request->session()->pull(self::CONSENT_KEY));
+        return $this->unlock($request, $session, $access);
+    }
+
+    /**
+     * Mở báo cáo: tạo / gộp hồ sơ khách, ghi câu đồng ý, gửi khách sang CRM (chạy nền), cấp chìa khóa xem cho thẻ này.
+     * Lượt làm tại văn phòng không qua mã email nên email chưa được xác nhận (CRM nhận email_verified = false).
+     */
+    private function unlock(Request $request, TestSession $session, ReportAccessService $access, bool $emailVerified = true): RedirectResponse
+    {
+        $access->complete($session, $request->session()->pull(self::CONSENT_KEY), $emailVerified);
         $session = $session->fresh('respondent');
         $this->tracker->record($session, 'report_unlocked');
         // Gửi khách sang CRM chạy nền: CRM lỗi hay chưa bật thì khách vẫn xem báo cáo bình thường.
@@ -206,6 +227,33 @@ class ReportController extends Controller
         $this->tracker->record($session, 'report_viewed', ['reload' => true]);
 
         return $this->private(response()->view('public.partials.report-body', ['report' => CustomerReport::make($session)]));
+    }
+
+    /**
+     * "Gửi báo cáo vào email" (Thầy yêu cầu 03/12/2026): chỉ gửi tới email đã nhập đúng mã xác nhận, cần chìa khóa xem của thẻ
+     * (như khi tải lại báo cáo); mỗi lượt làm bài tối đa report_email_max lần (mặc định 3); gửi qua hàng đợi.
+     */
+    public function email(Request $request): JsonResponse
+    {
+        $session = CurrentTest::get($request);
+        $key = $request->input('key');
+        abort_unless($session !== null && $session->verified_at !== null && is_string($key) && $this->keyOpens($request, $session, $key), 404);
+
+        $email = (string) $session->respondent?->email;
+        abort_if($email === '', 404);
+
+        $counter = 'report-email:'.$session->uuid;
+        $sent = (int) Cache::get($counter, 0);
+        if ($sent >= max(1, (int) setting('report_email_max', '3'))) {
+            return response()->json(['message' => setting('report_email_limit', 'Bạn đã gửi báo cáo nhiều lần. Vui lòng kiểm tra hộp thư (cả mục Thư rác).')], 429);
+        }
+        Cache::put($counter, $sent + 1, now()->addDays(30));
+
+        Mail::to($email)->queue(new ReportMail($session));
+        $this->tracker->record($session, 'report_emailed');
+
+        return response()->json(['message' => str_replace('{email}', self::maskEmail($email),
+            (string) setting('report_email_sent', 'Đã gửi báo cáo tới {email} (email bạn đã xác nhận). Bạn kiểm tra cả mục Thư rác / Quảng cáo.'))]);
     }
 
     /**

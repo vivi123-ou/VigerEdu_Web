@@ -63,6 +63,12 @@
                         <option value="{{ $id }}" @selected((string) ($filters['assigned_to'] ?? '') === (string) $id)>{{ $name }}</option>
                     @endforeach
                 </select>
+                <select name="test" data-autosubmit title="Khách làm bài Holland tại văn phòng bằng tài khoản nhân viên">
+                    <option value="">Khách test</option>
+                    @foreach (Lead::TEST_FILTERS as $key => $label)
+                        <option value="{{ $key }}" @selected(($filters['test'] ?? '') === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
                 <select name="date" data-autosubmit>
                     <option value="">Ngày tạo</option>
                     @foreach (Lead::DATE_RANGES as $key => $label)
@@ -98,6 +104,7 @@
                                     <span class="crm-avatar sm">{{ mb_strtoupper(mb_substr($lead->full_name, 0, 1)) }}</span>
                                     <div>
                                         <a href="{{ route('crm.leads.show', $lead) }}" class="link-strong">{{ $lead->full_name }}</a>
+                                        @if ($lead->is_test)<span class="badge badge-amber" title="Làm bài Holland tại văn phòng bằng tài khoản nhân viên">Test</span>@endif
                                         @if ($lead->email)<small class="muted d-block">{{ $lead->email }}</small>@endif
                                     </div>
                                 </div>

@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\Assessment\Support\ReportLayout;
+use App\Modules\Respondent\Support\CounselorReport;
+
 /*
 |--------------------------------------------------------------------------
 | Các trang "Nội dung trang" trong admin (giai đoạn 3c)
@@ -10,6 +13,7 @@
 |
 | type: text | textarea | rich (trình soạn thảo, lọc HTML khi lưu) | image (thư viện ảnh) | color | font
 |       | url | email | links (danh sách link: chữ + địa chỉ) | domains (mỗi dòng một tên miền)
+|       | number (min, max, unit) | toggle | choice (chọn một trong 'options' => [giá trị => chữ hiện])
 | preview: trang khách dùng cho nút "Xem trước" (home, embed). Trang kết quả, email: làm lại ở GĐ3.
 |
 */
@@ -31,10 +35,30 @@ return [
                 ['key' => 'intro_benefit_3', 'label' => 'Lợi ích 3', 'type' => 'text'],
                 ['key' => 'intro_button_text', 'label' => 'Chữ trên nút bắt đầu', 'type' => 'text', 'required' => true],
                 ['key' => 'intro_button_note', 'label' => 'Dòng chữ nhỏ dưới nút', 'type' => 'text'],
-                ['key' => 'banner_image', 'label' => 'Ảnh banner (máy tính)', 'type' => 'image', 'hint' => 'Có ảnh thì ảnh thay cho "Báo cáo mẫu" bên phải tiêu đề. Nên rộng khoảng 1200px. Để trống thì hiện báo cáo mẫu.'],
-                ['key' => 'banner_image_mobile', 'label' => 'Ảnh banner (điện thoại)', 'type' => 'image', 'hint' => 'Hiện trên tiêu đề khi xem bằng điện thoại. Để trống = dùng ảnh máy tính.'],
             ],
-            'Báo cáo mẫu (bên phải tiêu đề)' => [
+            'Khung ảnh bên phải tiêu đề' => [
+                ['key' => 'banner_image', 'label' => 'Ảnh trong khung', 'type' => 'image', 'hint' => 'Mặc định là ảnh John L. Holland. Đổi ảnh khác bất cứ lúc nào. Để trống thì hiện "Báo cáo mẫu" (phần dưới).'],
+                ['key' => 'banner_image_mobile', 'label' => 'Ảnh riêng cho điện thoại', 'type' => 'image', 'hint' => 'Không bắt buộc. Để trống = dùng ảnh trên.'],
+                ['key' => 'banner_image_width', 'label' => 'Độ rộng khung', 'type' => 'number', 'min' => 30, 'max' => 100, 'unit' => '%', 'hint' => 'So với nửa bên phải của banner. 100% = rộng hết cỡ.'],
+                ['key' => 'banner_image_ratio', 'label' => 'Tỉ lệ khung', 'type' => 'choice', 'options' => [
+                    'auto' => 'Theo ảnh gốc (không cắt)', '1/1' => 'Vuông 1:1', '4/5' => 'Đứng 4:5 (hợp ảnh chân dung)', '3/4' => 'Đứng 3:4', '4/3' => 'Ngang 4:3', '16/9' => 'Ngang 16:9',
+                ]],
+                ['key' => 'banner_image_fit', 'label' => 'Ảnh khác tỉ lệ khung thì', 'type' => 'choice', 'options' => [
+                    'cover' => 'Lấp đầy khung (cắt bớt mép ảnh)', 'contain' => 'Hiện trọn ảnh (có thể dư khoảng trống)',
+                ]],
+                ['key' => 'banner_image_focus', 'label' => 'Khi cắt, giữ phần nào của ảnh', 'type' => 'choice', 'options' => [
+                    'top' => 'Phía trên (hợp ảnh chân dung)', 'center' => 'Chính giữa', 'bottom' => 'Phía dưới',
+                ]],
+                ['key' => 'banner_image_align', 'label' => 'Vị trí khung', 'type' => 'choice', 'options' => [
+                    'center' => 'Giữa', 'left' => 'Sát trái', 'right' => 'Sát phải',
+                ]],
+                ['key' => 'banner_image_radius', 'label' => 'Bo góc khung', 'type' => 'number', 'min' => 0, 'max' => 60, 'unit' => 'px', 'hint' => '0 = góc vuông.'],
+                ['key' => 'banner_image_frame', 'label' => 'Viền vàng và bóng đổ quanh khung', 'type' => 'toggle'],
+                ['key' => 'banner_image_caption', 'label' => 'Chú thích (chữ viết tay)', 'type' => 'text', 'max' => 60, 'hint' => 'Ví dụ: John L. Holland. Font chữ viết tay đổi ở "Logo, màu, hotline, chân trang". Để trống để ẩn.'],
+                ['key' => 'banner_image_caption_sub', 'label' => 'Dòng nhỏ dưới chú thích', 'type' => 'text', 'max' => 120, 'hint' => 'Ví dụ: 1919 – 2008, cha đẻ lý thuyết mật mã Holland.'],
+                ['key' => 'banner_image_credit', 'label' => 'Nguồn ảnh', 'type' => 'text', 'max' => 120, 'hint' => 'Ghi nguồn khi ảnh lấy từ nơi khác (ví dụ: Ảnh: Wikimedia Commons). Để trống để ẩn.'],
+            ],
+            'Báo cáo mẫu (chỉ hiện khi khung ảnh để trống)' => [
                 ['key' => 'intro_sample_label', 'label' => 'Dòng chữ trên khung', 'type' => 'text'],
                 ['key' => 'intro_sample_code', 'label' => 'Mã Holland làm ví dụ', 'type' => 'text', 'hint' => '2 chữ, ví dụ IS. Tên nhóm và ngành tự lấy từ danh mục.'],
                 ['key' => 'intro_sample_text', 'label' => 'Câu giải thích mẫu', 'type' => 'textarea'],
@@ -84,6 +108,9 @@ return [
                 ['key' => 'result_more_3', 'label' => 'Ý 3', 'type' => 'text'],
                 ['key' => 'result_more_4', 'label' => 'Ý 4', 'type' => 'text'],
                 ['key' => 'result_button_text', 'label' => 'Chữ nút xem báo cáo đầy đủ', 'type' => 'text', 'required' => true],
+                ['key' => 'office_form_note', 'label' => 'Ghi chú cho nhân viên khi làm bài tại văn phòng', 'type' => 'textarea', 'max' => 300,
+                    'hint' => 'Chỉ nhân viên đang đăng nhập thấy, ở đầu form thông tin của lượt làm bài tại văn phòng.'],
+                ['key' => 'result_note', 'label' => 'Câu "chỉ mang tính tham khảo" dưới kết quả', 'type' => 'textarea', 'max' => 300, 'hint' => 'Để trống để ẩn.'],
             ],
             'Form thông tin' => [
                 ['key' => 'report_form_title', 'label' => 'Tiêu đề form', 'type' => 'text', 'required' => true],
@@ -115,38 +142,158 @@ return [
                 ['key' => 'otp_email_expiry', 'label' => 'Câu báo thời hạn của mã', 'type' => 'text', 'hint' => 'Giữ {phut}: số phút mã còn hiệu lực.'],
                 ['key' => 'otp_email_ignore', 'label' => 'Câu cuối email', 'type' => 'text'],
             ],
-            'Báo cáo đầy đủ' => [
-                ['key' => 'report_kicker', 'label' => 'Dòng chữ nhỏ trên tiêu đề', 'type' => 'text'],
-                ['key' => 'report_opening', 'label' => 'Câu mở đầu', 'type' => 'text', 'hint' => 'Giữ {nhom1}, {nhom2}: tự thay bằng tên 2 nhóm nổi bật.'],
-                ['key' => 'report_sec1', 'label' => 'Tiêu đề phần 1 (nhóm sở thích)', 'type' => 'text'],
-                ['key' => 'report_sec2', 'label' => 'Tiêu đề phần 2 (mức độ 6 nhóm)', 'type' => 'text'],
-                ['key' => 'report_sec3', 'label' => 'Tiêu đề phần 3 (ngành học)', 'type' => 'text'],
-                ['key' => 'report_sec4', 'label' => 'Tiêu đề phần 4 (bước tiếp theo)', 'type' => 'text'],
-                ['key' => 'report_first_heading', 'label' => 'Nhãn nhóm thứ nhất', 'type' => 'text'],
-                ['key' => 'report_second_heading', 'label' => 'Nhãn nhóm thứ hai', 'type' => 'text'],
-                ['key' => 'report_third_heading', 'label' => 'Nhãn chữ thứ ba', 'type' => 'text'],
-                ['key' => 'report_combine_heading', 'label' => 'Tiêu đề ô "khi hai nhóm kết hợp"', 'type' => 'text'],
-                ['key' => 'report_why_label', 'label' => 'Tiêu đề cột lý do', 'type' => 'text'],
-                ['key' => 'report_jobs_label', 'label' => 'Tiêu đề cột nghề', 'type' => 'text'],
-                ['key' => 'report_why_pair', 'label' => 'Lý do cho ngành nền của cặp', 'type' => 'text', 'hint' => 'Giữ {cap}: tự thay bằng tên cặp, ví dụ Nghiên cứu – Xã hội.'],
-                ['key' => 'report_why_catalog', 'label' => 'Lý do cho ngành khác', 'type' => 'text'],
-                ['key' => 'report_next_title', 'label' => 'Tiêu đề phần bước tiếp theo', 'type' => 'text'],
-                ['key' => 'report_next_text', 'label' => 'Đoạn dẫn phần bước tiếp theo', 'type' => 'textarea'],
-                ['key' => 'report_next_topics_heading', 'label' => 'Câu dẫn các chủ đề trao đổi', 'type' => 'text'],
-                ['key' => 'report_next_topic_1', 'label' => 'Chủ đề 1', 'type' => 'text', 'hint' => 'Để trống để ẩn.'],
-                ['key' => 'report_next_topic_2', 'label' => 'Chủ đề 2', 'type' => 'text'],
-                ['key' => 'report_next_topic_3', 'label' => 'Chủ đề 3', 'type' => 'text'],
-                ['key' => 'report_zalo_button', 'label' => 'Chữ nút Zalo', 'type' => 'text', 'hint' => 'Nút chỉ hiện khi đã nhập số Zalo ở "Logo, màu, hotline, chân trang".'],
-                ['key' => 'report_retake', 'label' => 'Chữ nút làm lại', 'type' => 'text'],
-                ['key' => 'report_once_note', 'label' => 'Ghi chú báo cáo chỉ xem trên thẻ này', 'type' => 'text'],
-                ['key' => 'report_note', 'label' => 'Lưu ý cuối báo cáo', 'type' => 'textarea'],
-                ['key' => 'report_tip', 'label' => 'Lời khuyên cuối báo cáo', 'type' => 'textarea'],
-                ['key' => 'report_loading', 'label' => 'Chữ khi đang mở lại báo cáo', 'type' => 'text'],
-            ],
             'Báo cáo đã đóng' => [
                 ['key' => 'report_closed_title', 'label' => 'Tiêu đề', 'type' => 'text', 'required' => true],
                 ['key' => 'report_closed_text', 'label' => 'Lời giải thích', 'type' => 'textarea'],
                 ['key' => 'report_closed_button', 'label' => 'Chữ nút làm bài lại', 'type' => 'text', 'required' => true],
+            ],
+        ],
+    ],
+
+    'report_layout' => [
+        'title' => 'Báo cáo khách',
+        'menu' => 'report-layout',
+        'group' => 'report',
+        'preview' => 'report',
+        'sections' => [
+            'Các phần của báo cáo (kéo ⋮⋮ để đổi thứ tự)' => [
+                ['key' => 'report_sections', 'label' => 'Thứ tự, tên, bật / tắt từng phần', 'type' => 'sections',
+                    'options' => array_map(fn (array $s) => $s[0], ReportLayout::SECTIONS),
+                    'hint' => 'Số 01, 02… tự đánh lại theo các phần đang hiện. Để trống tiêu đề thì dùng tiêu đề mặc định. Áp dụng cho báo cáo trên web, bản PDF và email.'],
+            ],
+            'Trang bìa (không ghi họ tên)' => [
+                ['key' => 'report_cover_title', 'label' => 'Tiêu đề bìa', 'type' => 'text', 'max' => 80],
+                ['key' => 'report_cover_subtitle', 'label' => 'Dòng dưới tiêu đề', 'type' => 'text', 'max' => 100],
+                ['key' => 'report_cover_code_label', 'label' => 'Chữ trước mã Holland', 'type' => 'text', 'max' => 40],
+            ],
+            'Giới thiệu Holland (trước kết quả)' => [
+                ['key' => 'report_intro_kicker', 'label' => 'Dòng chữ nhỏ trên tiêu đề', 'type' => 'text', 'max' => 60],
+                ['key' => 'report_intro_body', 'label' => 'Nội dung giới thiệu', 'type' => 'rich', 'max' => 6000, 'hint' => 'Mặc định là đoạn của Thầy. Sơ đồ 6 nhóm tự chèn sau đoạn thứ 2.'],
+                ['key' => 'report_intro_diagram', 'label' => 'Hiện sơ đồ 6 nhóm RIASEC', 'type' => 'toggle', 'default' => '1'],
+                ['key' => 'report_intro_diagram_caption', 'label' => 'Chú thích dưới sơ đồ', 'type' => 'text', 'max' => 100],
+                ['key' => 'report_intro_portrait', 'label' => 'Ảnh chân dung John L. Holland', 'type' => 'image', 'hint' => 'Không bắt buộc. Dùng ảnh có giấy phép (ví dụ Wikimedia Commons) hoặc tranh vẽ. Để trống thì không hiện.'],
+                ['key' => 'report_intro_portrait_caption', 'label' => 'Chú thích dưới ảnh', 'type' => 'text', 'max' => 80],
+                ['key' => 'report_intro_slogan', 'label' => 'Câu khẩu hiệu (các bước cách nhau dấu →)', 'type' => 'text', 'max' => 160],
+            ],
+            'Tên 6 nhóm trong báo cáo' => [
+                ['key' => 'report_group_R_name', 'label' => 'R – tên', 'type' => 'text', 'max' => 40, 'hint' => 'Chỉ dùng trong báo cáo (web, PDF, email); các trang khác giữ tên ngắn. Để trống = tên mặc định của Thầy.'],
+                ['key' => 'report_group_R_desc', 'label' => 'R – mô tả 1 dòng trên sơ đồ', 'type' => 'text', 'max' => 50],
+                ['key' => 'report_group_I_name', 'label' => 'I – tên', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_group_I_desc', 'label' => 'I – mô tả 1 dòng trên sơ đồ', 'type' => 'text', 'max' => 50],
+                ['key' => 'report_group_A_name', 'label' => 'A – tên', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_group_A_desc', 'label' => 'A – mô tả 1 dòng trên sơ đồ', 'type' => 'text', 'max' => 50],
+                ['key' => 'report_group_S_name', 'label' => 'S – tên', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_group_S_desc', 'label' => 'S – mô tả 1 dòng trên sơ đồ', 'type' => 'text', 'max' => 50],
+                ['key' => 'report_group_E_name', 'label' => 'E – tên', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_group_E_desc', 'label' => 'E – mô tả 1 dòng trên sơ đồ', 'type' => 'text', 'max' => 50],
+                ['key' => 'report_group_C_name', 'label' => 'C – tên', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_group_C_desc', 'label' => 'C – mô tả 1 dòng trên sơ đồ', 'type' => 'text', 'max' => 50],
+            ],
+            'Tiêu đề kết quả và phần Nhóm sở thích' => [
+                ['key' => 'report_kicker', 'label' => 'Dòng chữ nhỏ trên tiêu đề kết quả', 'type' => 'text', 'max' => 60],
+                ['key' => 'report_opening', 'label' => 'Câu mở đầu', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {nhom1}, {nhom2}: tự thay bằng tên 2 nhóm nổi bật.'],
+                ['key' => 'report_first_heading', 'label' => 'Nhãn nhóm thứ nhất', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_second_heading', 'label' => 'Nhãn nhóm thứ hai', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_third_heading', 'label' => 'Nhãn chữ thứ ba', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_combine_heading', 'label' => 'Tiêu đề ô "Khi hai nhóm kết hợp"', 'type' => 'text', 'max' => 60],
+                ['key' => 'report_hex_caption', 'label' => 'Chú thích dưới hình lục giác', 'type' => 'text', 'max' => 120],
+            ],
+            'Ngành học tại Đức' => [
+                ['key' => 'report_why_label', 'label' => 'Nhãn phần lý do', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_jobs_label', 'label' => 'Nhãn phần nghề', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_why_pair', 'label' => 'Lý do cho ngành nền của cặp', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {cap}: tự thay bằng tên cặp, ví dụ Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người.'],
+                ['key' => 'report_why_catalog', 'label' => 'Lý do cho ngành khác', 'type' => 'text', 'max' => 200],
+                ['key' => 'report_duplicate_notice', 'label' => 'Thông báo khi email đã có báo cáo trước', 'type' => 'textarea', 'max' => 300,
+                    'hint' => 'Hiện đầu báo cáo (trên web) khi email này đã làm bài trước. Giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước). Để trống để ẩn.'],
+                ['key' => 'report_majors_note', 'label' => 'Câu "chỉ mang tính tham khảo" đầu phần ngành', 'type' => 'textarea', 'max' => 400, 'hint' => 'Hiện trên web, PDF và email. Để trống để ẩn.'],
+                ['key' => 'report_schools_label', 'label' => 'Nhãn phần trường', 'type' => 'text', 'max' => 40, 'hint' => 'Ví dụ: Vài trường tham khảo.'],
+                ['key' => 'report_schools_per_major', 'label' => 'Số trường tham khảo mỗi ngành', 'type' => 'number', 'min' => 0, 'max' => 5, 'hint' => 'Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường & vùng" > "Ngành của trường". 0 = không hiện trường.'],
+            ],
+            'Đọc thêm (bài viết trên web)' => [
+                ['key' => 'report_reads_intro', 'label' => 'Câu dẫn', 'type' => 'text', 'max' => 160],
+                ['key' => 'report_reads_more', 'label' => 'Chữ dưới mỗi bài', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_links', 'label' => 'Bài viết', 'type' => 'reads', 'max' => 6, 'hint' => 'Tối đa 6 bài; bài hiện theo thứ tự danh sách. Không bài nào hợp với mã của khách thì phần "Đọc thêm" tự ẩn.'],
+            ],
+            'Bước tiếp theo' => [
+                ['key' => 'report_next_title', 'label' => 'Tiêu đề', 'type' => 'text', 'max' => 120],
+                ['key' => 'report_next_text', 'label' => 'Đoạn dẫn', 'type' => 'textarea', 'max' => 400],
+                ['key' => 'report_next_topics_heading', 'label' => 'Câu dẫn các chủ đề trao đổi', 'type' => 'text', 'max' => 100],
+                ['key' => 'report_next_topic_1', 'label' => 'Chủ đề 1', 'type' => 'text', 'max' => 100, 'hint' => 'Để trống để ẩn.'],
+                ['key' => 'report_next_topic_2', 'label' => 'Chủ đề 2', 'type' => 'text', 'max' => 100],
+                ['key' => 'report_next_topic_3', 'label' => 'Chủ đề 3', 'type' => 'text', 'max' => 100],
+                ['key' => 'report_zalo_button', 'label' => 'Chữ nút Zalo', 'type' => 'text', 'max' => 40, 'hint' => 'Nút chỉ hiện khi đã nhập số Zalo ở "Logo, màu, hotline, chân trang".'],
+                ['key' => 'report_print_contact_title', 'label' => 'Tiêu đề khung liên hệ trên bản PDF', 'type' => 'text', 'max' => 60],
+            ],
+            'Lưu báo cáo (Tải PDF, Gửi email)' => [
+                ['key' => 'report_save_text', 'label' => 'Câu dẫn', 'type' => 'text', 'max' => 160],
+                ['key' => 'report_pdf_button', 'label' => 'Chữ nút tải PDF', 'type' => 'text', 'max' => 30],
+                ['key' => 'report_pdf_hint', 'label' => 'Hướng dẫn lưu PDF', 'type' => 'text', 'max' => 160],
+                ['key' => 'report_email_button', 'label' => 'Chữ nút gửi email', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_email_sent', 'label' => 'Báo đã gửi', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {email}: tự thay bằng email đã che bớt.'],
+                ['key' => 'report_email_limit', 'label' => 'Báo đã gửi quá số lần', 'type' => 'text', 'max' => 200],
+                ['key' => 'report_email_max', 'label' => 'Mỗi lượt làm bài gửi tối đa', 'type' => 'number', 'unit' => 'lần', 'min' => 1, 'max' => 10, 'required' => true],
+            ],
+            'Email gửi báo cáo' => [
+                ['key' => 'report_email_subject', 'label' => 'Tiêu đề email', 'type' => 'text', 'max' => 150, 'required' => true, 'hint' => 'Giữ {ma}, {nhom}: tự thay bằng mã và tên nhóm của khách.'],
+                ['key' => 'report_email_intro', 'label' => 'Câu mở đầu', 'type' => 'textarea', 'max' => 400],
+                ['key' => 'report_email_outro', 'label' => 'Câu cuối email', 'type' => 'textarea', 'max' => 300],
+            ],
+            'Lưu ý cuối báo cáo, làm lại' => [
+                ['key' => 'report_note', 'label' => 'Lưu ý cuối báo cáo', 'type' => 'textarea', 'max' => 400],
+                ['key' => 'report_tip', 'label' => 'Lời khuyên cuối báo cáo', 'type' => 'textarea', 'max' => 400],
+                ['key' => 'report_retake', 'label' => 'Chữ nút làm lại', 'type' => 'text', 'max' => 60],
+                ['key' => 'report_once_note', 'label' => 'Ghi chú báo cáo chỉ xem trên thẻ này', 'type' => 'text', 'max' => 160],
+                ['key' => 'report_loading', 'label' => 'Chữ khi đang mở lại báo cáo', 'type' => 'text', 'max' => 60],
+            ],
+        ],
+    ],
+
+    'counselor_layout' => [
+        'title' => 'Báo cáo tư vấn',
+        'menu' => 'counselor-layout',
+        'group' => 'report',
+        'sections' => [
+            'Chuẩn bị buổi tư vấn' => [
+                ['key' => 'counsel_opening_script', 'label' => 'Gợi ý câu mở đầu cuộc gọi', 'type' => 'textarea', 'max' => 600,
+                    'hint' => 'Giữ {ten} (tên học sinh), {nhom1}, {nhom2} (2 nhóm nổi bật), {nganh} (2 ngành hợp nhất): tự thay theo từng học sinh.'],
+                ['key' => 'counsel_schools_per_major', 'label' => 'Số trường gợi ý mỗi ngành (Phần 3)', 'type' => 'number', 'min' => 0, 'max' => 15, 'default' => '8',
+                    'hint' => 'Lấy từ "Trường & vùng" > "Ngành của trường", trường đã kiểm tra xếp trước. 0 = không hiện trường.'],
+            ],
+            'R – Thực hành – Kỹ thuật' => [
+                ['key' => 'counsel_theme_R_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][0]],
+                ['key' => 'counsel_theme_R_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][1]],
+                ['key' => 'counsel_theme_R_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][2]],
+                ['key' => 'counsel_theme_R_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][3]],
+            ],
+            'I – Nghiên cứu – Khám phá' => [
+                ['key' => 'counsel_theme_I_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][0]],
+                ['key' => 'counsel_theme_I_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][1]],
+                ['key' => 'counsel_theme_I_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][2]],
+                ['key' => 'counsel_theme_I_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['I'][3]],
+            ],
+            'A – Nghệ thuật – Sáng tạo' => [
+                ['key' => 'counsel_theme_A_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][0]],
+                ['key' => 'counsel_theme_A_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][1]],
+                ['key' => 'counsel_theme_A_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][2]],
+                ['key' => 'counsel_theme_A_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['A'][3]],
+            ],
+            'S – Xã hội – Hỗ trợ con người' => [
+                ['key' => 'counsel_theme_S_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][0]],
+                ['key' => 'counsel_theme_S_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][1]],
+                ['key' => 'counsel_theme_S_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][2]],
+                ['key' => 'counsel_theme_S_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['S'][3]],
+            ],
+            'E – Quản lý – Kinh doanh' => [
+                ['key' => 'counsel_theme_E_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][0]],
+                ['key' => 'counsel_theme_E_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][1]],
+                ['key' => 'counsel_theme_E_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][2]],
+                ['key' => 'counsel_theme_E_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['E'][3]],
+            ],
+            'C – Tổ chức – Quy trình' => [
+                ['key' => 'counsel_theme_C_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][0]],
+                ['key' => 'counsel_theme_C_activities', 'label' => 'Hoạt động', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][1]],
+                ['key' => 'counsel_theme_C_skills', 'label' => 'Kỹ năng tiềm năng', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][2]],
+                ['key' => 'counsel_theme_C_values', 'label' => 'Giá trị', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['C'][3]],
             ],
         ],
     ],
@@ -207,6 +354,7 @@ return [
                 ['key' => 'text_color', 'label' => 'Màu chữ', 'type' => 'color'],
                 ['key' => 'font_body', 'label' => 'Font chữ nội dung', 'type' => 'font'],
                 ['key' => 'font_heading', 'label' => 'Font chữ tiêu đề', 'type' => 'font'],
+                ['key' => 'font_accent', 'label' => 'Font chữ viết tay', 'type' => 'font', 'hint' => 'Dùng cho phần chữ nghiêng nổi bật của tiêu đề và chú thích ảnh ở trang mở đầu. Nên chọn Dancing Script, Great Vibes hoặc Pacifico (có đủ dấu tiếng Việt).'],
             ],
             'Về web chính' => [
                 ['key' => 'main_site_url', 'label' => 'Địa chỉ web chính', 'type' => 'url', 'hint' => 'Bấm logo thì về địa chỉ này; chân trang có link quay về.'],

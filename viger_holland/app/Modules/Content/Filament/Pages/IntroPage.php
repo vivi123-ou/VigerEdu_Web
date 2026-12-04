@@ -167,6 +167,15 @@ class IntroPage extends ContentSettingsPage
         return $blocks;
     }
 
+    /**
+     * Ô "Độ rộng ảnh": % so với chỗ dành cho ảnh, kéo nhỏ lại khi ảnh quá to.
+     */
+    private static function widthField(): TextInput
+    {
+        return TextInput::make('image_width')->label('Độ rộng ảnh')->type('number')->suffix('%')->default(100)
+            ->extraInputAttributes(['min' => 20, 'max' => 100])->helperText('100% = rộng hết chỗ dành cho ảnh.');
+    }
+
     #[Unexposed]
     protected function block(string $type): Block
     {
@@ -184,6 +193,30 @@ class IntroPage extends ContentSettingsPage
             'groups' => [
                 Textarea::make('intro')->label('Đoạn giới thiệu')->rows(4)
                     ->helperText('Tên và mô tả từng nhóm: bấm "Sửa trực tiếp trên trang" ở đầu trang này.'),
+                ContentFields::rich('body')->label('Nội dung cạnh hình (không bắt buộc)'),
+                ContentFields::image('image')->label('Hình lục giác / hình minh họa')->helperText('Để trống thì không hiện hình.'),
+                Grid::make(2)->components([
+                    self::widthField(),
+                    TextInput::make('image_caption')->label('Chú thích dưới hình'),
+                    Toggle::make('show_majors')->label('Hiện ngành tại Đức dưới mỗi nhóm')->inline(false)
+                        ->helperText('Lấy từ danh mục Ngành học (ngành có mã Holland bắt đầu bằng chữ của nhóm).'),
+                    TextInput::make('majors_count')->label('Số ngành mỗi nhóm')->type('number')->default(3)->extraInputAttributes(['min' => 1, 'max' => 6]),
+                    TextInput::make('majors_label')->label('Chữ trước danh sách ngành')->placeholder('Ngành tại Đức nên tìm hiểu'),
+                ]),
+            ],
+            'quiz' => [
+                Textarea::make('intro')->label('Đoạn giới thiệu')->rows(3)->helperText('Gõ {so_cau} để tự hiện số câu của đề.'),
+                TextInput::make('question')->label('Câu hỏi mẫu')->helperText('5 mức sao lấy đúng tên đang dùng trong bài (trang "Cách bốc đề & chấm điểm").'),
+                Repeater::make('items')->label('Các ý ngắn bên cạnh')->addActionLabel('Thêm ý')->maxItems(6)->columns(2)->components([
+                    TextInput::make('title')->label('Ý chính')->placeholder('Khoảng 8 phút'),
+                    TextInput::make('text')->label('Giải thích ngắn'),
+                ]),
+                Textarea::make('note')->label('Dòng lưu ý dưới khối')->rows(3),
+            ],
+            'cta' => [
+                Textarea::make('intro')->label('Câu ngắn dưới tiêu đề')->rows(2),
+                TextInput::make('button_text')->label('Chữ trên nút')->placeholder('Bắt đầu làm bài'),
+                TextInput::make('note')->label('Dòng chữ nhỏ dưới nút'),
             ],
             'text_image' => [
                 ContentFields::rich('body')->label('Nội dung'),
@@ -191,6 +224,8 @@ class IntroPage extends ContentSettingsPage
                 Grid::make(2)->components([
                     Select::make('image_side')->label('Vị trí ảnh')->native(false)->default('right')->selectablePlaceholder(false)
                         ->options(['right' => 'Bên phải chữ', 'left' => 'Bên trái chữ']),
+                    self::widthField(),
+                    TextInput::make('image_caption')->label('Chú thích dưới ảnh'),
                     TextInput::make('image_alt')->label('Mô tả ảnh (cho người khiếm thị và Google)'),
                     TextInput::make('button_text')->label('Chữ trên nút (không bắt buộc)'),
                     TextInput::make('button_url')->label('Địa chỉ nút')->placeholder('https://'),
@@ -221,7 +256,7 @@ class IntroPage extends ContentSettingsPage
                 }
                 $title = trim((string) ($state['title'] ?? '')) ?: '(chưa có tiêu đề)';
 
-                return $title.' · '.$label.(($state['enabled'] ?? false) ? '' : ' · đang ẩn');
+                return $title.' ('.$label.')'.(($state['enabled'] ?? false) ? '' : ', đang ẩn');
             })
             ->components([
                 Hidden::make('block_id'),

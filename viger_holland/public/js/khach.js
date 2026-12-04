@@ -198,3 +198,90 @@
         navigator.sendBeacon(url, data);
     });
 })();
+
+/*
+ * Báo cáo chỉ xem trong thẻ đã nhập đúng mã (Vân chốt 18/11): lần đầu máy chủ gắn "chìa khóa xem" vào data-key → cất vào
+ * sessionStorage của thẻ (đóng thẻ là trình duyệt tự xóa). Tải lại trang: gửi chìa lên data-view-url để lấy lại thân báo cáo;
+ * không có chìa / chìa hết hiệu lực → hiện "Báo cáo đã đóng".
+ * Nút "Tải PDF" mở hộp in của trình duyệt (bản in dùng @media print trong bao-cao.css); "Gửi báo cáo vào email" gửi chìa
+ * lên data-email-url, máy chủ gửi tới đúng email đã xác nhận (Thầy yêu cầu 03/12/2026).
+ */
+(function () {
+    'use strict';
+
+    var page = document.querySelector('[data-report-page]');
+    if (!page) {
+        return;
+    }
+    var STORE = 'holland_report_key';
+    var token = document.querySelector('meta[name="csrf-token"]');
+    var holder = page.querySelector('[data-report-holder]');
+    var closed = page.querySelector('[data-report-closed]');
+
+    var read = function () {
+        try { return sessionStorage.getItem(STORE); } catch (e) { return null; }
+    };
+    var showClosed = function () {
+        if (holder) { holder.innerHTML = ''; }
+        if (closed) { closed.hidden = false; }
+    };
+    var post = function (url, key) {
+        var body = new FormData();
+        body.append('key', key);
+        body.append('_token', token ? token.content : '');
+        return fetch(url, { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    };
+
+    var fresh = page.getAttribute('data-key');
+    if (fresh) {
+        try { sessionStorage.setItem(STORE, fresh); } catch (e) { /* trình duyệt chặn lưu: báo cáo vẫn xem được tới khi tải lại */ }
+    } else {
+        var key = read();
+        if (!key) {
+            showClosed();
+        } else {
+            post(page.getAttribute('data-view-url'), key)
+                .then(function (response) { return response.ok ? response.text() : Promise.reject(); })
+                .then(function (html) { holder.innerHTML = html; })
+                .catch(function () {
+                    try { sessionStorage.removeItem(STORE); } catch (e) { /* bỏ qua */ }
+                    showClosed();
+                });
+        }
+    }
+
+    page.addEventListener('click', function (event) {
+        if (event.target.closest('[data-report-print]')) {
+            window.print();
+            return;
+        }
+        var button = event.target.closest('[data-report-email]');
+        if (!button) {
+            return;
+        }
+        var box = button.closest('[data-report-save]');
+        var message = box ? box.querySelector('[data-report-email-msg]') : null;
+        var key = read() || page.getAttribute('data-key');
+        button.disabled = true;
+        post(box.getAttribute('data-email-url'), key || '')
+            .then(function (response) {
+                return response.json().catch(function () { return {}; }).then(function (json) { return { ok: response.ok, json: json }; });
+            })
+            .then(function (result) {
+                if (message) {
+                    message.hidden = false;
+                    message.classList.toggle('is-error', !result.ok);
+                    message.textContent = result.json.message || (result.ok ? 'Đã gửi.' : 'Chưa gửi được, vui lòng thử lại sau.');
+                }
+                button.disabled = result.ok;
+            })
+            .catch(function () {
+                button.disabled = false;
+                if (message) {
+                    message.hidden = false;
+                    message.classList.add('is-error');
+                    message.textContent = 'Chưa gửi được, vui lòng kiểm tra mạng và thử lại.';
+                }
+            });
+    });
+})();

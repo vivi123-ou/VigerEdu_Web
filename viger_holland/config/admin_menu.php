@@ -7,13 +7,16 @@ use App\Modules\Access\Filament\Resources\Users\UserResource;
 use App\Modules\Api\Filament\Pages\ApiClients;
 use App\Modules\Assessment\Filament\Pages\HollandCodes;
 use App\Modules\Assessment\Filament\Pages\MajorsCatalog;
+use App\Modules\Assessment\Filament\Pages\OfficeTest;
 use App\Modules\Assessment\Filament\Pages\TestSettings;
 use App\Modules\Assessment\Filament\Pages\TestStats;
 use App\Modules\Assessment\Filament\Resources\Questions\QuestionResource;
 use App\Modules\Content\Filament\Pages\Appearance;
+use App\Modules\Content\Filament\Pages\CounselorLayoutPage;
 use App\Modules\Content\Filament\Pages\EmbedBox;
 use App\Modules\Content\Filament\Pages\IntroPage;
 use App\Modules\Content\Filament\Pages\MediaLibrary;
+use App\Modules\Content\Filament\Pages\ReportLayoutPage;
 use App\Modules\Content\Filament\Pages\ReportTexts;
 use App\Modules\Content\Filament\Pages\SeoSettings;
 use App\Modules\CrmSync\Filament\Pages\CrmConnection;
@@ -92,6 +95,22 @@ return [
                     ['Nhắn Zalo', 'bấm nút "Zalo" ở cuối dòng.'],
                     ['Tìm một khách', 'gõ tên hoặc số điện thoại vào ô tìm kiếm.'],
                 ],
+            ],
+        ],
+        'office-test' => [
+            'group' => 'Khách hàng', 'label' => 'Làm bài tại văn phòng', 'icon' => 'heroicon-o-building-office-2',
+            'permission' => 'tests.office', 'shortcut' => true,
+            'page' => OfficeTest::class,
+            'summary' => 'Mở bài trắc nghiệm cho khách đến trực tiếp: không giới hạn số lần, không cần mã email.',
+            'help' => [
+                'intro' => 'Dùng khi khách đến văn phòng và làm bài trên máy của trung tâm. Kết quả vẫn lưu và gửi sang CRM, kèm nhãn "Test".',
+                'steps' => [
+                    ['Cho khách làm bài', 'bấm "Mở bài làm cho khách". Bài mở ở thẻ mới; đưa máy cho khách làm.'],
+                    ['Khách làm xong', 'khách điền thông tin rồi bấm "Xem báo cáo": báo cáo hiện ngay, không cần mã gửi về email.'],
+                    ['Khách tiếp theo', 'đóng thẻ báo cáo, quay lại trang này và bấm "Mở bài làm cho khách" lần nữa.'],
+                    ['Sau buổi tư vấn', 'trong CRM, khách có nhãn "Test": quản trị viên CRM chọn "Giữ làm khách thật" hoặc "Xóa khách test".'],
+                ],
+                'note' => 'Khách tự làm ở nhà vẫn đi đường bình thường (mã gửi về email).',
             ],
         ],
         'customers' => [
@@ -207,6 +226,20 @@ return [
                 'note' => 'Trường có ngành gợi ý cũng hiện trong báo cáo nội bộ (chỉ quản trị viên và tư vấn viên thấy, khách không thấy).',
             ],
         ],
+        'counselor-layout' => [
+            'group' => 'Bài trắc nghiệm', 'label' => 'Báo cáo tư vấn', 'icon' => 'heroicon-o-presentation-chart-bar',
+            'permission' => 'catalog.manage',
+            'page' => CounselorLayoutPage::class,
+            'summary' => 'Chữ trong báo cáo dành cho tư vấn viên: mô tả 6 nhóm (sở thích, hoạt động, kỹ năng, giá trị), câu mở đầu cuộc gọi.',
+            'help' => [
+                'intro' => 'Báo cáo tư vấn (theo khuôn mẫu Strong Interest Inventory) mở từ hồ sơ khách trong CRM hoặc nút "Mở báo cáo tư vấn" ở báo cáo nội bộ.',
+                'steps' => [
+                    ['Sửa mô tả một nhóm', 'mở phần của nhóm đó, sửa 4 ô Sở thích / Hoạt động / Kỹ năng / Giá trị, bấm "Lưu".'],
+                    ['Sửa câu mở đầu cuộc gọi', 'phần "Chuẩn bị buổi tư vấn"; giữ nguyên chữ trong ngoặc nhọn như {ten}, {nhom1}.'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                ],
+            ],
+        ],
         'form-fields' => [
             'group' => 'Bài trắc nghiệm', 'label' => 'Form khách điền thông tin', 'icon' => 'heroicon-o-clipboard-document-list',
             'permission' => 'form_fields.manage',
@@ -241,15 +274,33 @@ return [
                 ],
             ],
         ],
+        'report-layout' => [
+            'group' => 'Trang khách xem', 'label' => 'Báo cáo khách', 'icon' => 'heroicon-o-document-chart-bar',
+            'permission' => 'content.manage', 'shortcut' => true,
+            'page' => ReportLayoutPage::class,
+            'summary' => 'Sửa tiêu đề, mô tả từng phần của báo cáo kết quả (web, PDF, email), đổi thứ tự, ẩn / hiện từng phần.',
+            'help' => [
+                'intro' => 'Mọi chữ của báo cáo kết quả, xếp đúng thứ tự khách đọc. Báo cáo trên web, bản PDF và email gửi khách dùng chung các chữ này.',
+                'steps' => [
+                    ['Đổi thứ tự, ẩn một phần', 'phần "Các phần của báo cáo": kéo ⋮⋮ để đổi thứ tự, tắt "Hiện cho khách" để ẩn, rồi bấm "Lưu". Số 01, 02… tự đánh lại.'],
+                    ['Đổi tiêu đề một phần', 'gõ vào ô "Tiêu đề khách thấy" của phần đó. Để trống = tiêu đề mặc định.'],
+                    ['Sửa đoạn giới thiệu Holland', 'phần "Giới thiệu Holland": sửa nội dung (đậm, nghiêng, link); sơ đồ 6 nhóm tự chèn sau đoạn thứ 2.'],
+                    ['Gắn link bài viết', 'phần "Đọc thêm": bấm "Thêm bài viết", dán link; muốn bài chỉ hiện cho mã nào thì gõ chữ ở "Chỉ hiện cho mã có chữ" (ví dụ IS).'],
+                    ['Xem trước', 'bấm "Xem trước": mở báo cáo của bài làm gần nhất với chữ đang gõ (chưa lưu). Bấm Ctrl + P ở trang đó để xem bản PDF.'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                ],
+                'note' => 'Mỗi ô có giới hạn số chữ để báo cáo không bị vỡ khi in. Lời giải thích 6 nhóm, 15 cặp sửa ở "Giải thích các mã Holland".',
+            ],
+        ],
         'report-pages' => [
-            'group' => 'Trang khách xem', 'label' => 'Chữ trên báo cáo & email', 'icon' => 'heroicon-o-envelope',
+            'group' => 'Trang khách xem', 'label' => 'Chữ trang làm bài & email mã', 'icon' => 'heroicon-o-envelope',
             'permission' => 'content.manage',
             'page' => ReportTexts::class,
-            'summary' => 'Chữ trên trang làm bài, kết quả, form thông tin, mã xác nhận, báo cáo và email.',
+            'summary' => 'Chữ trên trang làm bài, kết quả sơ lược, form thông tin, mã xác nhận và email gửi mã.',
             'help' => [
-                'intro' => 'Mọi câu chữ khách đọc từ lúc làm bài đến lúc xem báo cáo đầy đủ, và email gửi mã xác nhận.',
+                'intro' => 'Câu chữ khách đọc từ lúc làm bài đến lúc nhập mã xác nhận. Chữ của báo cáo đầy đủ sửa ở "Báo cáo khách".',
                 'steps' => [
-                    ['Sửa một câu', 'tìm câu ở đúng phần (Trang làm bài, Kết quả sơ lược, Báo cáo đầy đủ…), sửa rồi bấm "Lưu".'],
+                    ['Sửa một câu', 'tìm câu ở đúng phần (Trang làm bài, Kết quả sơ lược, Form thông tin, Mã xác nhận…), sửa rồi bấm "Lưu".'],
                     ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
                     ['Chữ trong ngoặc nhọn như {email}, {phut}', 'giữ nguyên, phần mềm tự thay bằng email, số phút thật.'],
                 ],

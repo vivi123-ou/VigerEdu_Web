@@ -1,10 +1,12 @@
 # HỢP ĐỒNG KẾT NỐI GIỮA CÁC ỨNG DỤNG – VIGER EDU (bản 3.1, 18/11/2026)
 
+> **Bản 3.3 (04/12/2026, Thầy yêu cầu):** gói `lead/2` có thêm `is_test` (true/false). `true` = khách làm bài Holland **tại văn phòng** bằng tài khoản nhân viên (không qua mã email, nên `contact.email_verified = false`). CRM gắn nhãn **"Test"**, không tự chia cho tư vấn viên; quản trị viên CRM chọn **"Giữ làm khách thật"** (bỏ nhãn, chia như khách mới) hoặc **xoá**. Hồ sơ khách thật đã có mà làm thêm bài tại văn phòng thì giữ nguyên là khách thật, chỉ ghi lịch sử. CRM hiện nút "Mở báo cáo tư vấn Holland" cho `quiz.view_url`.
+>
 > **Bản 3.1 (18/11/2026)** sửa theo quyết định của Vân và đúng như Holland đang gửi:
 > - `consent`: bỏ `guardian_required`, `guardian_confirmed` (không còn ô phụ huynh đồng ý); thêm `text` (đúng câu đồng ý khách thấy).
 > - `contact.birth_date` (YYYY-MM-DD) gửi kèm `contact.birth_year`.
 > - `guardian.phone` = số điện thoại phụ huynh (Holland bắt buộc ô này).
-> - `external_ref` = mã báo cáo 8 ký tự; `quiz.view_url` = link báo cáo nội bộ Holland (phải đăng nhập).
+> - `external_ref` = mã báo cáo 8 ký tự; `quiz.view_url` = link **Báo cáo tư vấn** của Holland (bản 3.2, 03/12/2026): có chữ ký, mở không cần đăng nhập Holland, chỉ đọc, không có họ tên / liên lạc; quản trị viên Holland thu hồi được mọi link (link cũ trả 404). CRM hiện nút "Xem bài làm trên Holland" mở link này.
 > - `holland-result/3`: ghi đúng giá trị thật của `relation`, `reliability`, `flags`, mã ngành; thêm `majors[].shown_to_customer`.
 > - Mục 2.6: cách Holland gửi (hàng đợi, gửi lại cùng `event_id`).
 >
@@ -63,7 +65,7 @@
   "quiz": {
     "attempt_id": "b61b8a81-…", "completed_at": "2026-11-18T09:33:00+07:00", "form_version": "cfg-12",
     "answers": [ { "code": "I012", "group": "I", "value": 4, "ms": 5200 } ],
-    "view_url": "https://holland.viger.edu.vn/admin/bao-cao-noi-bo?ma=b61b8a81-…"
+    "view_url": "https://holland.viger.edu.vn/bao-cao-tu-van/b61b8a81-…?v=1&signature=…"
   },
   "events": [ { "type": "quiz_finished", "at": "2026-11-18T09:33:00+07:00", "meta": { "duration_s": 460 } } ],
   "utm": { "source": "viger.edu.vn" }
@@ -77,6 +79,7 @@ Quy tắc:
 - **Bắt buộc:**
   - `consent.agreed = true` (Holland chỉ gửi `true` khi khách thật sự thấy câu đồng ý dưới nút "Xem báo cáo"; admin Holland xóa câu này thì gói có `agreed: false` và CRM trả `422`);
   - có ít nhất `contact.phone` hoặc `contact.email`.
+- `is_test` (bản 3.3): không có hoặc `false` = khách tự làm; `true` = làm tại văn phòng bằng tài khoản nhân viên (CRM gắn nhãn "Test").
 - `consent.text` là đúng câu khách thấy lúc bấm; `consent.version` đổi khi câu đổi.
 - `contact.birth_date` dạng `YYYY-MM-DD`; luôn có kèm `contact.birth_year`.
 - `guardian.phone`: số điện thoại phụ huynh. Người điền là phụ huynh thì đây là số của chính họ và `contact.phone` không có.
@@ -111,6 +114,7 @@ Loại sự kiện chuẩn:
 | Trang và bài làm | `page_viewed`, `quiz_started`, `quiz_page_completed`, `quiz_finished` |
 | Báo cáo | `report_unlocked`, `report_viewed` |
 | Nút liên hệ | `cta_call_clicked`, `cta_zalo_clicked` |
+| Lưu báo cáo, đọc thêm (bản 3.2, 03/12/2026) | `report_emailed` (khách bấm gửi báo cáo vào email), `report_pdf_clicked` (bấm Tải PDF), `read_more_clicked` (bấm bài viết Đọc thêm) |
 | Form và chatbot | `form_submitted`, `chat_handoff` |
 
 Loại mới thì thêm vào bảng loại sự kiện trên CRM; các loại cũ không đổi.

@@ -45,6 +45,8 @@ class SchoolProgramsTest extends TestCase
         parent::setUp();
 
         $this->seed(DatabaseSeeder::class);
+        // Các test ở đây kiểm tra cách nhập / sửa chung, bắt đầu từ bảng trống (dữ liệu Thầy duyệt có test riêng: SchoolProgramSeedTest).
+        SchoolProgram::query()->delete();
     }
 
     public function test_import_matches_schools_and_majors_by_name_reports_bad_rows_and_never_duplicates(): void

@@ -7,6 +7,7 @@ use App\Services\ImageUploader;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -28,7 +29,7 @@ use RuntimeException;
 final class ContentFields
 {
     /**
-     * @param  array{key: string, label: string, type: string, hint?: string, required?: bool, min?: int, max?: int, unit?: string}  $field
+     * @param  array{key: string, label: string, type: string, hint?: string, required?: bool, min?: int, max?: int, unit?: string, options?: array<string, string>}  $field
      */
     public static function make(array $field): Component
     {
@@ -51,13 +52,51 @@ final class ContentFields
                 TextInput::make('url')->label('Địa chỉ')->placeholder('https://'),
                 Toggle::make('new_tab')->label('Mở ở thẻ mới')->inline(false),
             ]),
+            'toggle' => Toggle::make($key),
+            'choice' => Select::make($key)->native(false)->selectablePlaceholder(false)->options((array) ($field['options'] ?? [])),
+            'sections' => self::sections($key, (array) ($field['options'] ?? [])),
+            'reads' => Repeater::make($key)->columns(2)->addActionLabel('Thêm bài viết')->defaultItems(0)->maxItems($field['max'] ?? 6)
+                ->collapsible()->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
+                ->components([
+                    TextInput::make('title')->label('Tên bài viết')->placeholder('Trắc nghiệm Holland là gì?'),
+                    TextInput::make('url')->label('Link bài viết')->placeholder('https://viger.edu.vn/…'),
+                    TextInput::make('tag')->label('Nhãn nhỏ phía trên')->placeholder('Tìm hiểu'),
+                    TextInput::make('codes')->label('Chỉ hiện cho mã có chữ')->placeholder('Để trống = mọi khách; ví dụ IS')
+                        ->helperText('Ví dụ gõ "IS": khách có chữ I hoặc S trong mã mới thấy bài này.'),
+                    TextInput::make('desc')->label('Mô tả ngắn')->columnSpanFull(),
+                ]),
             default => TextInput::make($key),
         };
+
+        // Ô có giới hạn số chữ: đếm ngay khi gõ (trên trình duyệt, không gửi lên máy chủ).
+        if (isset($field['max']) && in_array($field['type'], ['text', 'textarea'], true)) {
+            $component->extraInputAttributes(['maxlength' => $field['max']])->hint(fn (?string $state) => mb_strlen((string) $state).' / '.$field['max'])
+                ->live(onBlur: true);
+        }
 
         return $component->label($field['label'])
             ->helperText($field['hint'] ?? null)
             ->markAsRequired($field['required'] ?? false)
             ->columnSpanFull();
+    }
+
+    /**
+     * Danh sách các phần của báo cáo: kéo ⋮⋮ để đổi thứ tự, bật/tắt từng phần, đổi tiêu đề khách thấy. Không thêm / xóa phần.
+     *
+     * @param  array<string, string>  $options  khóa phần => tên trên admin
+     */
+    public static function sections(string $key, array $options): Repeater
+    {
+        return Repeater::make($key)
+            ->addable(false)->deletable(false)->reorderableWithDragAndDrop()->collapsible(false)
+            ->columns(3)
+            ->itemLabel(fn (array $state): string => $options[$state['key'] ?? ''] ?? '')
+            ->components([
+                Hidden::make('key'),
+                TextInput::make('title')->label('Tiêu đề khách thấy')->maxLength(80)->columnSpan(2)
+                    ->placeholder('Để trống = tiêu đề mặc định'),
+                Toggle::make('enabled')->label('Hiện cho khách')->inline(false),
+            ]);
     }
 
     public static function rich(string $key): RichEditor

@@ -95,7 +95,9 @@ class CustomersList extends Page implements HasTable
                     ->color(fn (?string $state) => match ($state) {
                         'Tin cậy' => 'success', 'Cần xem lại' => 'warning', default => 'danger'
                     }),
-                TextColumn::make('source')->label('Nguồn')->state(fn (TestSession $s) => $s->utm['utm_source'] ?? 'Trực tiếp'),
+                TextColumn::make('source')->label('Nguồn')
+                    ->state(fn (TestSession $s) => $s->is_test ? 'Tại văn phòng (Test)' : ($s->utm['utm_source'] ?? 'Trực tiếp'))
+                    ->badge(fn (TestSession $s) => (bool) $s->is_test)->color(fn (TestSession $s) => $s->is_test ? 'warning' : null),
             ])
             ->filters([
                 Filter::make('ngay')->label('Khoảng ngày')
@@ -111,6 +113,13 @@ class CustomersList extends Page implements HasTable
                 SelectFilter::make('nguon')->label('Nguồn')
                     ->options(fn () => TestSession::query()->whereNotNull('verified_at')->pluck('utm')->map(fn ($u) => $u['utm_source'] ?? null)->filter()->unique()->sort()->mapWithKeys(fn ($s) => [$s => $s])->all())
                     ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null) ? $query->where('utm->utm_source', $data['value']) : $query),
+                SelectFilter::make('test')->label('Làm tại văn phòng (Test)')
+                    ->options(['1' => 'Chỉ lượt làm tại văn phòng', '0' => 'Ẩn lượt làm tại văn phòng'])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        '1' => $query->where('is_test', true),
+                        '0' => $query->where(fn (Builder $q) => $q->where('is_test', false)->orWhereNull('is_test')),
+                        default => $query,
+                    }),
                 SelectFilter::make('reliability')->label('Bài làm')->options(['Tin cậy' => 'Tin cậy', 'Cần xem lại' => 'Cần xem lại', 'Chưa đủ tin cậy' => 'Chưa đủ tin cậy']),
             ])
             ->recordActions([

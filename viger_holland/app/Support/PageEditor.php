@@ -20,7 +20,7 @@ final class PageEditor
     private static bool $active = false;
 
     /** Đường dẫn được sửa trong khối (items.N.* cho danh sách). */
-    private const BLOCK_PATHS = '/^(title|intro|note|body|image|items\.\d+\.(title|text|question|answer|quote|name|role))$/';
+    private const BLOCK_PATHS = '/^(title|intro|note|body|image|image_caption|question|button_text|majors_label|items\.\d+\.(title|text|question|answer|quote|name|role))$/';
 
     private const BLOCK_RICH = '/^(body|items\.\d+\.answer)$/';
 

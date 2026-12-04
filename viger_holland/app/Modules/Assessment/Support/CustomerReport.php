@@ -10,6 +10,9 @@ use App\Modules\Assessment\Models\RiasecType;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Models\ThirdLetter;
 use App\Modules\Assessment\Services\ScoringEngine;
+use App\Modules\Schools\Models\School;
+use App\Modules\Schools\Models\SchoolProgram;
+use Illuminate\Support\Carbon;
 
 /**
  * Làm gì:   Dữ liệu cho báo cáo đầy đủ của khách (bản External) từ kết quả đã lưu của lượt làm bài:
@@ -17,7 +20,8 @@ use App\Modules\Assessment\Services\ScoringEngine;
  *           hình lục giác, mức độ quan tâm 6 nhóm (nhãn chữ, không hiện điểm số), ngành gợi ý kèm lý do và nghề tham khảo.
  *           Không có họ tên, không có % , không có mã 3 chữ khi khách chưa đủ điều kiện.
  * Ai gọi:   ReportController::show().
- * Dữ liệu:  test_sessions.result, riasec_types, riasec_pairs, third_letters, code_overrides, majors, occupations; cài đặt report_*.
+ * Dữ liệu:  test_sessions.result, riasec_types, riasec_pairs, third_letters, code_overrides, majors, occupations,
+ *           school_programs (vài trường tham khảo, chỉ trường đã kiểm tra); cài đặt report_*.
  */
 final class CustomerReport
 {
@@ -32,7 +36,8 @@ final class CustomerReport
         $groups = $result['groups'];
         $order = $result['order'];
         $types = RiasecType::query()->get()->keyBy('code');
-        $name = fn (string $g): string => (string) ($types[$g]->name ?? $g);
+        // Tên dài của Thầy (ví dụ "Nghiên cứu – Khám phá"), chỉ dùng trong báo cáo; admin đổi ở "Báo cáo khách".
+        $name = fn (string $g): string => ReportLayout::groupName($g);
         $pair = RiasecPair::query()->where('pair', RiasecPair::keyFor($letters[0], $letters[1]))->first();
         $distance = ScoringEngine::hexDistance($letters[0], $letters[1]);
 
@@ -43,7 +48,7 @@ final class CustomerReport
         $explain = [];
         foreach (array_slice($letters, 0, 2) as $i => $g) {
             $explain[] = [
-                'heading' => $fill(setting($i === 0 ? 'report_first_heading' : 'report_second_heading', $i === 0 ? 'Nhóm nổi bật nhất' : 'Nhóm thứ hai')).' – '.$name($g).' ('.$g.')',
+                'heading' => $fill(setting($i === 0 ? 'report_first_heading' : 'report_second_heading', $i === 0 ? 'Nhóm nổi bật nhất' : 'Nhóm thứ hai')).': '.$name($g).' ('.$g.')',
                 'text' => $types[$g]->description ?? setting('group_desc_'.$g),
             ];
         }
@@ -53,7 +58,7 @@ final class CustomerReport
             $letter = ThirdLetter::query()->where('code', $letters[2])->first();
             $override = CodeOverride::query()->where('code', $code)->first();
             $third = [
-                'heading' => $fill(setting('report_third_heading', 'Chữ thứ ba')).' – '.$name($letters[2]).' ('.$letters[2].')',
+                'heading' => $fill(setting('report_third_heading', 'Chữ thứ ba')).': '.$name($letters[2]).' ('.$letters[2].')',
                 // Ưu tiên: đoạn riêng của đúng mã 3 chữ (code_overrides) → đoạn "Chữ thứ ba" của nhóm → câu mẫu trong cài đặt.
                 'text' => $override?->interpretation ?: $letter?->description ?: strtr((string) setting('report_third_text', ''), [
                     '{nhom3}' => $name($letters[2]),
@@ -68,35 +73,63 @@ final class CustomerReport
         $scale = [];
         foreach ($order as $i => $g) {
             $scale[] = [
-                'code' => $g, 'name' => $name($g), 'band' => $groups[$g]['band'],
+                'code' => $g, 'name' => $name($g), 'band' => $groups[$g]['band'], 'color' => ReportLayout::GROUPS[$g][2] ?? '#334155',
                 'width' => (int) round(max(0, min(5, $groups[$g]['mean'])) / 5 * 100), 'top' => $i < 2,
             ];
         }
 
         return [
             'code' => $code,
+            'letters' => array_slice($letters, 0, 2),
+            'completed_at' => $session->completed_at,
             'names' => array_map($name, array_slice($letters, 0, 2)),
             'opening' => $fill(setting('report_opening')),
             'explain' => $explain,
             'third' => $third,
             'combine' => $combine,
-            'hexagon' => Hexagon::make($groups, array_slice($letters, 0, 2), $name),
+            'hexagon' => Hexagon::make($groups, array_slice($letters, 0, 2), fn (string $g): string => ''),
             'scale' => $scale,
             'ticks' => array_column(TestConfig::get('bands') ?? [], 'label'),
-            'majors' => self::majors($result['customer']['majors'] ?? [], implode(' – ', array_map($name, array_slice($letters, 0, 2))), $fill),
+            'majors' => self::majors($result['customer']['majors'] ?? [], implode(' và ', array_map($name, array_slice($letters, 0, 2))), $fill),
+            'previous' => self::previous($session),
+        ];
+    }
+
+    /**
+     * Email này đã có báo cáo từ lần làm trước (Thầy yêu cầu 04/12/2026): ngày lần gần nhất và số lần trước đó.
+     * Chỉ tính sau khi khách đã mở báo cáo (đã nhập đúng mã, hoặc làm tại văn phòng), nên không lộ cho người gõ thử email.
+     *
+     * @return array{date: string, count: int}|null
+     */
+    private static function previous(TestSession $session): ?array
+    {
+        if ($session->respondent_id === null) {
+            return null;
+        }
+
+        $earlier = TestSession::query()->where('respondent_id', $session->respondent_id)->whereKeyNot($session->id)
+            ->whereNotNull('verified_at')->where('verified_at', '<=', $session->verified_at ?? now());
+        $last = (clone $earlier)->latest('verified_at')->value('verified_at');
+
+        return $last === null ? null : [
+            'date' => Carbon::parse($last)->timezone(config('app.timezone'))->format('d/m/Y'),
+            'count' => $earlier->count(),
         ];
     }
 
     /**
      * @param  list<array<string, mixed>>  $rows  ngành khách được thấy (đã lọc lúc chấm)
-     * @return list<array{name_vi: string, name_de: ?string, routes: ?string, label: string, level: int, why: string, occupations: list<string>}>
+     * @return list<array{name_vi: string, name_de: ?string, routes: ?string, label: string, level: int, why: string, occupations: list<string>, schools: list<string>}>
      */
     private static function majors(array $rows, string $pairName, callable $fill): array
     {
-        $models = Major::query()->whereIn('code', array_column($rows, 'id'))->with('occupations')->get()->keyBy('code');
+        $schoolsPerMajor = max(0, min(5, (int) setting('report_schools_per_major', '3')));
+        $models = Major::query()->whereIn('code', array_column($rows, 'id'))
+            ->with(['occupations', 'programs' => fn ($query) => $query->where('is_verified', true)->orderBy('id')->with('school')])
+            ->get()->keyBy('code');
         $perMajor = max(0, (int) setting('report_occupations_per_major', '3'));
 
-        return array_map(function (array $row) use ($models, $pairName, $fill, $perMajor): array {
+        return array_map(function (array $row) use ($models, $pairName, $fill, $perMajor, $schoolsPerMajor): array {
             $isPair = ($row['source'] ?? null) === 'pair';
             $major = $models[$row['id']] ?? null;
 
@@ -114,8 +147,24 @@ final class CustomerReport
                     ? $major->occupations->where('is_active', true)->take($perMajor)
                         ->map(fn (Occupation $o) => self::occupationName($o))->filter()->values()->all()
                     : [],
+                // Vài trường tham khảo (chỉ trường đã kiểm tra link ở "Ngành của trường"), Thầy yêu cầu 03/12/2026.
+                'schools' => $major && $schoolsPerMajor > 0
+                    ? $major->programs->filter(fn (SchoolProgram $p) => $p->school !== null && ! $p->school->is_hidden)
+                        ->unique('school_id')->take($schoolsPerMajor)
+                        ->map(fn (SchoolProgram $p) => self::schoolName($p->school))->values()->all()
+                    : [],
             ];
         }, $rows);
+    }
+
+    /**
+     * Tên trường cho khách: tên quen gọi (ví dụ RWTH Aachen) kèm thành phố khi tên chưa có thành phố.
+     */
+    public static function schoolName(School $school): string
+    {
+        $name = (string) ($school->display_name ?: $school->short_name ?: $school->name);
+
+        return filled($school->city) && ! str_contains($name, (string) $school->city) ? $name.' ('.$school->city.')' : $name;
     }
 
     /**

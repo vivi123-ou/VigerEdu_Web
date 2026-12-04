@@ -20,6 +20,7 @@ class Tracker
         'quiz_started', 'quiz_page_completed', 'quiz_finished',
         'form_submitted', 'report_unlocked', 'report_viewed',
         'cta_call_clicked', 'cta_zalo_clicked',
+        'report_emailed', 'report_pdf_clicked', 'read_more_clicked',
     ];
 
     public function __construct(private readonly CrmSync $sync) {}

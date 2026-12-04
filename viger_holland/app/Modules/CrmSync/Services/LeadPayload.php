@@ -4,9 +4,9 @@ namespace App\Modules\CrmSync\Services;
 
 use App\Modules\Assessment\Models\SessionQuestion;
 use App\Modules\Assessment\Models\TestSession;
-use App\Modules\Respondent\Filament\Pages\InternalReportPage;
 use App\Modules\Respondent\Models\Consent;
 use App\Modules\Respondent\Models\FieldValue;
+use App\Modules\Respondent\Support\CounselorLink;
 use App\Modules\Respondent\Support\InternalReport;
 use App\Modules\Tracking\Models\TrackingEvent;
 use Illuminate\Support\Arr;
@@ -43,6 +43,8 @@ class LeadPayload
             'schema_version' => 'lead/2',
             'event_id' => $eventId,
             'channel' => 'holland',
+            // Làm bài tại văn phòng bằng tài khoản nhân viên (hợp đồng 3.3): CRM gắn nhãn "Test" để quản trị viên xóa hoặc giữ làm khách thật.
+            'is_test' => (bool) $session->is_test,
             'external_ref' => InternalReport::code($session),
             'customer_code' => $respondent?->crm_customer_code,
             'consent' => $consent
@@ -61,7 +63,8 @@ class LeadPayload
                 'completed_at' => $session->answered_at?->toIso8601String(),
                 'form_version' => $session->test_config_version_id ? 'cfg-'.$session->test_config_version_id : null,
                 'answers' => $this->answers($session),
-                'view_url' => InternalReportPage::getUrl(['ma' => $session->uuid], panel: 'admin'),
+                // Báo cáo tư vấn 3 tầng, link có chữ ký: tư vấn viên bấm trong CRM là mở, không cần đăng nhập Holland (Vân chọn 03/12).
+                'view_url' => CounselorLink::url($session),
             ],
             'events' => $events->map(fn (TrackingEvent $e) => array_filter([
                 'type' => $e->type, 'at' => $e->occurred_at->toIso8601String(), 'meta' => $e->meta ?: null,

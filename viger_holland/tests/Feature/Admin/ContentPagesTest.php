@@ -144,12 +144,12 @@ class ContentPagesTest extends TestCase
 
     public function test_intro_blocks_add_reorder_delete_preview_and_revert(): void
     {
-        // Trang bắt đầu đã chốt không có các khối cũ: mặc định tắt, admin bật lại được.
-        $this->get(route('home'))->assertDontSee('Câu hỏi thường gặp')->assertDontSee('Làm bài trắc nghiệm có mất phí không?');
+        // Trang mở đầu dạng bài giới thiệu (03/12/2026): 6 khối mẫu đang bật.
+        $this->get(route('home'))->assertSee('Câu hỏi thường gặp')->assertSee('Làm bài trắc nghiệm có mất phí không?');
         $original = array_column(IntroBlocks::all(), 'id');
 
         $blocks = Livewire::test(IntroPage::class)->get('blocksData')['blocks'];
-        $this->assertCount(3, $blocks);
+        $this->assertCount(6, $blocks);
 
         // Thêm khối cảm nhận (đang bật) ở đầu danh sách; dòng trống tự bỏ.
         $blocks = ['moi' => ['type' => 'testimonials', 'data' => [
@@ -191,7 +191,7 @@ class ContentPagesTest extends TestCase
             ->set('blocksData.blocks', $block(['button_text' => 'Tìm hiểu', 'button_url' => 'ab c']))
             ->call('saveBlocks')
             ->assertHasErrors(['blocksData.blocks']);
-        $this->assertCount(3, IntroBlocks::all(), 'Lỗi thì không lưu');
+        $this->assertCount(6, IntroBlocks::all(), 'Lỗi thì không lưu');
 
         Livewire::test(IntroPage::class)
             ->set('blocksData.blocks', $block(['body' => '<p>Nhiều trường <strong>công lập</strong></p><script>x</script>', 'button_text' => 'Tìm hiểu', 'button_url' => 'viger.edu.vn/du-hoc-duc']))

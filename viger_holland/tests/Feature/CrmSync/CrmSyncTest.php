@@ -121,7 +121,7 @@ class CrmSyncTest extends TestCase
             $this->assertSame('ISA', $p['holland_result']['code_full']);
             $this->assertSame('IS', $p['holland_result']['code_public']);
             $this->assertCount(36, $p['quiz']['answers']);
-            $this->assertStringContainsString('/admin/bao-cao-noi-bo?ma='.$session->uuid, $p['quiz']['view_url']);
+            $this->assertStringContainsString('/bao-cao-tu-van/'.$session->uuid.'?v=1&signature=', $p['quiz']['view_url']); // báo cáo tư vấn, link có chữ ký (03/12)
             $this->assertSame(['form_submitted', 'report_unlocked'], array_column($p['events'], 'type'));
             $this->assertArrayNotHasKey('__tracking_ids', $p);
             $this->assertArrayNotHasKey('extra_fields', $p, 'Không có ô mở rộng nào được điền');

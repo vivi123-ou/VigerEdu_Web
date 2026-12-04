@@ -58,10 +58,39 @@ final class ContentPages
                 'email' => [$presence, 'email', 'max:255'],
                 'image' => [$presence, 'string', 'max:255', 'regex:#^((img|storage)/[A-Za-z0-9_\-./]+|https://\S+)$#'],
                 'links' => ['nullable', 'array', 'max:20'],
-                'rich', 'domains' => [$presence, 'string', 'max:20000'],
-                'textarea' => [$presence, 'string', 'max:2000'],
-                default => [$presence, 'string', 'max:255'],
+                'reads' => ['nullable', 'array', 'max:'.($field['max'] ?? 6)],
+                'sections' => ['nullable', 'array'],
+                'toggle' => ['nullable', 'boolean'],
+                'choice' => [$presence, Rule::in(array_keys((array) ($field['options'] ?? [])))],
+                'rich' => [$presence, 'string', 'max:'.($field['max'] ?? 20000)],
+                'domains' => [$presence, 'string', 'max:20000'],
+                'textarea' => [$presence, 'string', 'max:'.($field['max'] ?? 2000)],
+                default => [$presence, 'string', 'max:'.($field['max'] ?? 255)],
             };
+
+            // Giới hạn số chữ riêng (để chữ dài không làm vỡ trang PDF): báo đúng số chữ tối đa.
+            if (isset($field['max']) && in_array($field['type'], ['text', 'textarea', 'rich'], true)) {
+                $messages["{$key}.max"] = 'Ô :attribute tối đa :max ký tự.';
+            }
+
+            if ($field['type'] === 'reads') {
+                $rules["{$key}.*.tag"] = ['nullable', 'string', 'max:40'];
+                $rules["{$key}.*.title"] = ['nullable', 'string', 'max:120'];
+                $rules["{$key}.*.desc"] = ['nullable', 'string', 'max:200'];
+                $rules["{$key}.*.codes"] = ['nullable', 'string', 'max:12', 'regex:/^[RIASECriasec\s,]*$/'];
+                $rules["{$key}.*.url"] = ['nullable', 'required_with:'.$key.'.*.title', 'url:http,https', 'max:255'];
+                $messages["{$key}.*.url.url"] = 'Link bài viết chưa đúng. Ví dụ: viger.edu.vn/tin-tuc/holland-la-gi';
+                $messages["{$key}.*.url.required_with"] = 'Bài viết có tên thì cần link.';
+                $messages["{$key}.*.codes.regex"] = 'Ô "Chỉ hiện cho mã có chữ" chỉ nhận các chữ R, I, A, S, E, C.';
+                $messages["{$key}.max"] = 'Tối đa :max bài viết.';
+            }
+
+            if ($field['type'] === 'sections') {
+                $rules["{$key}.*.key"] = ['required', Rule::in(array_keys((array) ($field['options'] ?? [])))];
+                $rules["{$key}.*.title"] = ['nullable', 'string', 'max:80'];
+                $rules["{$key}.*.enabled"] = ['nullable', 'boolean'];
+                $messages["{$key}.*.title.max"] = 'Tiêu đề phần tối đa 80 ký tự.';
+            }
 
             if ($field['type'] === 'number') {
                 $messages["{$key}.max"] = 'Ô :attribute lớn nhất là :max.';
@@ -93,6 +122,9 @@ final class ContentPages
             if ($field['type'] === 'url' && array_key_exists($key, $input)) {
                 $input[$key] = LinkNormalizer::normalize($input[$key]);
             }
+            if ($field['type'] === 'reads' && is_array($input[$key] ?? null)) {
+                $input[$key] = array_map(fn ($row) => is_array($row) ? [...$row, 'url' => LinkNormalizer::normalize($row['url'] ?? '')] : $row, $input[$key]);
+            }
             if ($field['type'] === 'links' && is_array($input[$key] ?? null)) {
                 $input[$key] = array_map(fn ($row) => is_array($row) ? [...$row, 'url' => LinkNormalizer::normalize($row['url'] ?? '')] : $row, $input[$key]);
             }
@@ -115,9 +147,26 @@ final class ContentPages
      */
     public static function currentValues(array $page): array
     {
-        return collect(self::fields($page))
-            ->mapWithKeys(fn (array $field) => [$field['key'] => Setting::query()->where('key', $field['key'])->value('value')])
-            ->all();
+        $keys = array_column(self::fields($page), 'key');
+        $saved = Setting::query()->whereIn('key', $keys)->pluck('value', 'key');
+
+        return collect($keys)->mapWithKeys(fn (string $key) => [$key => $saved[$key] ?? null])->all();
+    }
+
+    /**
+     * Danh sách các phần (ô kiểu "sections") để hiện trên form: thứ tự đã lưu, phần mới thêm trong code nối vào cuối, mặc định đang hiện.
+     *
+     * @param  array<string, mixed>  $field
+     * @return list<array{key: string, title: string, enabled: bool}>
+     */
+    public static function sectionRows(array $field, ?string $json): array
+    {
+        $saved = collect(json_decode((string) $json, true) ?: [])->filter(fn ($row) => is_array($row) && isset($field['options'][$row['key'] ?? '']))->keyBy('key');
+        $keys = [...$saved->keys()->all(), ...array_diff(array_keys((array) $field['options']), $saved->keys()->all())];
+
+        return array_map(fn (string $key) => [
+            'key' => $key, 'title' => (string) ($saved[$key]['title'] ?? ''), 'enabled' => (bool) ($saved[$key]['enabled'] ?? true),
+        ], $keys);
     }
 
     /**
@@ -164,6 +213,18 @@ final class ContentPages
                 ->filter(fn (array $row) => $row['label'] !== '' && $row['url'] !== '')
                 ->values()->all(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'domains' => implode("\n", self::domains((string) $value)),
+            'toggle' => filter_var($value, FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
+            'reads' => json_encode(collect((array) $value)
+                ->map(fn ($row) => [
+                    'tag' => trim((string) ($row['tag'] ?? '')), 'title' => trim((string) ($row['title'] ?? '')),
+                    'desc' => trim((string) ($row['desc'] ?? '')), 'url' => trim((string) ($row['url'] ?? '')),
+                    'codes' => implode('', array_unique(str_split(preg_replace('/[^RIASEC]/', '', strtoupper((string) ($row['codes'] ?? '')))) ?: [])),
+                ])
+                ->filter(fn (array $row) => $row['title'] !== '' && $row['url'] !== '')
+                ->values()->all(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'sections' => json_encode(collect((array) $value)
+                ->map(fn ($row) => ['key' => (string) $row['key'], 'title' => trim((string) ($row['title'] ?? '')), 'enabled' => (bool) ($row['enabled'] ?? false)])
+                ->unique('key')->values()->all(), JSON_UNESCAPED_UNICODE),
             'color' => strtolower((string) $value),
             default => trim((string) $value),
         };

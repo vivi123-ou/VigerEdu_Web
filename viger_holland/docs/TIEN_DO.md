@@ -33,6 +33,55 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 | H6. Admin (Filament): danh mục, trường & vùng, form, danh sách khách, số liệu, lịch sử, trang nội dung | ✅ Xong (18/11) |
 | H7. API chatbot, sao lưu, tài liệu, nghiệm thu | ✅ Xong (18/11), chờ nghiệm thu |
 
+### Làm bài tại văn phòng và email trùng (04/12/2026, Thầy yêu cầu)
+
+- **Khách tự làm không giới hạn số lần** (chỉ có giới hạn chống gửi dồn theo IP / email như trước).
+- **Email đã có báo cáo:** sau khi nhập đúng mã, đầu báo cáo (web) hiện "Email này đã có báo cáo từ lần làm ngày …" (`report_duplicate_notice`, giữ {ngay}, {so_lan}). Không báo lúc gõ email để không lộ ai đã làm bài.
+- **Làm bài tại văn phòng** (menu "Khách hàng", quyền mới `tests.office`: quản trị viên, nhân viên; máy chủ đang chạy được gán tự động khi chạy RoleSeeder): nút "Mở bài làm cho khách" mở bài ở thẻ mới, nhân viên đăng nhập thì không bị giới hạn số lần, không Turnstile, **không cần mã email** (báo cáo mở ngay, email ghi là chưa xác nhận). Lượt làm bài có `is_test`, `office_user_id`, nguồn `office`; danh sách khách có nhãn và bộ lọc "Tại văn phòng (Test)"; trang có bảng các lượt mở hôm nay.
+- **CRM** (`viger_web` + `viger_crm`): cột `leads.is_test`; nhận `is_test` từ Holland (hợp đồng 3.3); khách test có nhãn "Test", không tự chia; bộ lọc "Khách test"; hồ sơ khách có nút "Giữ làm khách thật" (bỏ nhãn, chia như khách mới) và "Xoá" (quyền xoá khách). Khách thật làm thêm tại văn phòng vẫn là khách thật.
+- Migration chỉ thêm cột cho phép rỗng (Holland: `test_sessions.is_test`, `office_user_id`; CRM: `leads.is_test`).
+
+### Link trường, câu tham khảo, kết nối CRM (04/12/2026)
+
+- **Thay 33/36 link hỏng** bằng trang chính thức của trường (Leipzig dùng trang DAAD): 194/197 dòng "Đã kiểm tra". Còn 3 dòng chưa kiểm tra, có ghi chú: Magdeburg-Stendal (web trường không mở được khi kiểm tra tự động), HAW Hamburg Produktionstechnik (đang dừng tuyển, auslaufend), Hochschule Aalen Business Analytics (trang ngành đã bị gỡ). Kết quả ở `docs/truong_nganh/link_can_thay.csv`.
+- **Câu "chỉ mang tính chất tham khảo"** (sửa ở admin): đầu phần ngành trong báo cáo web, PDF và email (`report_majors_note`); dưới trang kết quả sơ lược (`result_note`); lưu ý cuối báo cáo luôn có trong email.
+- **Vài trường tham khảo** dưới mỗi ngành trong báo cáo khách (web, PDF, email): chỉ trường đã kiểm tra, số trường chỉnh ở admin (`report_schools_per_major`, mặc định 3, 0 = ẩn). Báo cáo tư vấn: mục "Trường có ngành gợi ý (tham khảo)", tối đa `counsel_schools_per_major` (mặc định 8) mỗi ngành, trường chưa kiểm tra ghi "(chưa kiểm tra)".
+- **CRM:** GitHub không có gì mới (CRM của Tuấn nằm trong `viger_web` + giao diện `viger_crm`). Đã chạy thử thật trên máy: CRM (PHP 8.4 tạm) cổng 8001, Holland gửi khách → CRM tạo `VIGER-LEAD-00001`, nhận mã, 6 điểm, link báo cáo tư vấn, lịch sử. Đổi chữ nút trong CRM thành "Mở báo cáo tư vấn Holland". **Lưu ý:** CRM bắt buộc có câu đồng ý; Holland để trống ô "câu đồng ý" thì mọi khách bị CRM từ chối (đúng hợp đồng mục 2.1).
+- 206 test Holland đạt.
+
+### Trường ↔ ngành, đủ 46 ngành (03/12/2026, Thầy duyệt file)
+
+- File `docs/truong_nganh/mau_truong_nganh_MAJ001-MAJ046.csv` (199 dòng, đủ 46 ngành, đã gồm đợt 1) chép vào `database/seeders/data/schools/programs/truong_nganh_MAJ001-MAJ046.csv`; `SchoolProgramSeeder` tự nạp vào "Trường & vùng" > "Ngành của trường". **Mỗi file nạp một lần** (`settings.school_programs_seeded`): admin sửa, đổi ngành, bỏ dòng thì chạy lại seeder không bị đè.
+- 2 dòng trùng (TU Dresden MAJ015, TU Darmstadt MAJ016: cùng trường, cùng ngành, chương trình khác) gộp vào ghi chú dòng đầu kèm link → còn 197 dòng.
+- Thử mở link: 161 dòng "Đã kiểm tra" (gồm link trường chặn máy tự động, mã 403); 36 dòng link không mở được để "chưa kiểm tra", ghi chú cần thay link; danh sách ở `docs/truong_nganh/link_can_thay.csv` (cột link_moi để điền).
+- Bản học kép lưu bậc "Bachelor (dual)", không đè bản học thường (sửa luôn cho nút "Nhập từ Excel").
+- **Chưa làm:** "Vài trường tham khảo" trên báo cáo khách, nhiều trường hơn trên báo cáo tư vấn viên (chờ Vân duyệt). 203 test đạt.
+
+### Trang mở đầu thành bài giới thiệu Holland (03/12/2026, Vân yêu cầu)
+
+- **Màu trắng, đen, đỏ, vàng như viger.edu.vn** (đỏ `#c1121f`, vàng `#ffb703`, chữ `#141414`); CSS riêng `public/css/trang-chu.css`, chỉ nạp ở trang chủ.
+- **Khung ảnh bên phải tiêu đề:** mặc định ảnh John L. Holland (`public/img/holland/`), chú thích chữ viết tay. Admin "Trang mở đầu" chỉnh được ảnh, ảnh riêng cho điện thoại, độ rộng (%), tỉ lệ khung, cắt hay hiện trọn ảnh, giữ phần nào khi cắt, vị trí, bo góc, viền vàng, chú thích, nguồn ảnh. Để trống ảnh thì quay về "Báo cáo mẫu".
+- **Font chữ viết tay** (Dancing Script, Great Vibes, Pacifico; có dấu tiếng Việt) chọn ở "Logo, màu, hotline, chân trang"; dùng cho chữ "du học Đức?" và chú thích ảnh.
+- **6 khối mới, đang bật:** Trắc nghiệm Holland là gì (đoạn 1 của Thầy), 6 nhóm sở thích (đoạn 2 của Thầy, hình lục giác Vân gửi, 6 thẻ có màu nhóm và 3 ngành tại Đức lấy từ danh mục, theo công tắc "chỉ ngành đã kiểm tra"), Bài trắc nghiệm của VIGER EDU (đoạn 3 của Thầy, câu hỏi mẫu với 5 nhãn sao thật, đoạn 4 của Thầy làm lưu ý), Cách làm bài, Câu hỏi thường gặp, nút làm bài cuối trang. Ảnh trong khối có ô độ rộng (%) và chú thích. Nội dung viết lại bằng lời mình theo bố cục bài của huongnghiepaau.edu.vn, không chép nguyên (bản quyền, trùng nội dung, bài đó nói mã 3 chữ và 15 phút).
+- **Nâng cấp máy chủ đang chạy:** `php artisan db:seed --class=SettingSeeder` chạy một lần (`landing_page_version`): thay 3 khối mẫu cũ đang tắt bằng 6 khối mới, đặt ảnh Holland nếu khung trống, đổi màu chữ và dòng chữ nhỏ chỉ khi admin chưa sửa; khối admin tự thêm được giữ.
+- Kiểu ô mới `choice` (chọn một) cho trang nội dung. **200 test đạt** (8 test mới ở `LandingPageTest`).
+- **Cần Vân:** ảnh John L. Holland và hình lục giác lấy từ mạng; nên ghi nguồn ở ô "Nguồn ảnh" hoặc thay ảnh có giấy phép trước khi chạy thật.
+
+### Báo cáo khách mới (03/12/2026, Thầy yêu cầu, Vân chọn thiết kế "Hồ sơ học thuật châu Âu" từ bản Gemini)
+
+- Kéo bản mới từ GitHub (CRM, chatbot, web chính của Hoàng). Nhánh `holland/bao-cao-moi`.
+- Báo cáo khách dựng lại: đầu báo cáo "Hiểu về kết quả trắc nghiệm Holland Code" (nguyên văn Thầy) + **sơ đồ 6 nhóm RIASEC** (SVG, chèn sau đoạn 2) + ô ảnh chân dung (tùy chọn) + khẩu hiệu 4 bước → tiêu đề kết quả (tên 2 nhóm, ngày làm bài; không họ tên, không mã báo cáo) → 01–05 → Lưu báo cáo → Lưu ý.
+- **Tải PDF**: in của trình duyệt (`public/css/bao-cao.css` @media print): đầu trang logo + liên hệ, giới thiệu một trang riêng, không cắt đôi khối, số trang tự động, nút bấm thay bằng khung liên hệ. Không thêm thư viện.
+- **Gửi báo cáo vào email** (`ReportMail`, hàng đợi): nội dung trong email, không link, chỉ tới email đã xác nhận, cần chìa khóa xem của thẻ, tối đa 3 lần / lượt.
+- **Đọc thêm**: link bài viết do admin gắn, lọc theo mã khách, tối đa 6.
+- Admin **Báo cáo khách** (`ReportLayoutPage`, `ReportLayout`): thứ tự / bật tắt / tiêu đề từng phần (số 01, 02… tự đánh), giới thiệu, tên dài 6 nhóm chỉ trong báo cáo, mọi chữ của báo cáo, email; giới hạn số chữ; xem trước với bài làm gần nhất. Trang cũ đổi tên "Chữ trang làm bài & email mã". Đọc cài đặt 1 truy vấn / trang.
+- Sự kiện mới gửi CRM: `report_emailed`, `report_pdf_clicked`, `read_more_clicked` (hợp đồng bản 3.2, cả 2 bản).
+- **Sửa lỗi:** đoạn JS "tải lại trang vẫn còn báo cáo" chưa từng được lưu vào `khach.js` (khách bấm F5 thì kẹt ở "Đang mở báo cáo…") → đã viết lại.
+- **Báo cáo tư vấn 3 tầng** (Vân chọn theo demo): `CounselorReport`, trang `/bao-cao-tu-van/{mã}` mở bằng link có chữ ký (`CounselorLink`, gửi sang CRM ở `quiz.view_url`), không cần đăng nhập, không dữ liệu cá nhân, ghi Lịch sử thao tác; tầng 1 câu tóm tắt + 4 ô đèn; tầng 2 lục giác có điểm, so với khách khác (khi ≥ 20 bài làm, cache 6 giờ), ngành + trường, điểm cần hỏi, không nên gợi ý; tầng 3 phân bố câu trả lời, điểm từng câu, thời gian từng trang, các lần làm, mã phổ biến, 36 câu; thuật ngữ; sao chép tóm tắt. Nút "Mở báo cáo tư vấn" ở báo cáo nội bộ; "Thu hồi mọi link" ở Gửi khách sang CRM. Hợp đồng 3.2 cập nhật `view_url`.
+- **Báo cáo tư vấn làm lại theo khuôn mẫu SII** (file mẫu Vân gửi `JohnSample_SII_Profile_and_Interpretive_Report.pdf`): các trang A4 nối nhau, đầu trang "TÊN | mã | Trang x"; Bìa ("Báo cáo chuẩn bị cho" + hồ sơ học sinh: họ tên, ngày sinh – tuổi, người điền, trường, tỉnh, nguồn; SĐT / email chỉ khi đã đăng nhập Holland, mở từ CRM thì xem ở CRM) → Tóm tắt hồ sơ (nhóm nổi bật, mã, 5 ngành nên tư vấn, kiểm tra trước khi tư vấn, nhóm ít quan tâm, ngành ít hợp, điểm cần hỏi) → Phần 1 bảng 6 nhóm 4 cột (sở thích, hoạt động, kỹ năng, giá trị) + thanh điểm có nhãn mức → Phần 2 ngành 3 vùng Hợp / Có thể / Ít hợp, đánh dấu ngành nền của cặp, trường có ngành → Phần 3 câu mở đầu cuộc gọi, câu nên hỏi (có Ausbildung / Studium), ô ghi chú → Phần 4 tóm tắt câu trả lời theo nhóm, thời gian từng trang, các lần làm, 36 câu, thuật ngữ. Trang admin "Báo cáo tư vấn" sửa mô tả 6 nhóm và câu mở đầu. PDF: hosting PA Vietnam (hosting chia sẻ) nên giữ in bằng trình duyệt, chưa dùng Spatie Laravel PDF (cần Node + Chrome trên máy chủ).
+- Máy chạy thử: bật Mailpit (`D:\laragonin\mailpit`, xem mail ở http://127.0.0.1:8025) và `php artisan queue:work` để thử mã email và email báo cáo.
+- Còn chờ: làm đẹp trang bắt đầu (chờ bản Gemini); danh sách lỗi Vân gửi.
+
 ### Ý Thầy 18/11: nhật ký, trường ↔ ngành, chống tấn công (Vân chốt: trường có ngành chỉ quản trị viên + tư vấn viên thấy; nơi lưu sao lưu ngoài máy chủ tính sau)
 
 - **Rà lỗi trên trình duyệt thật** (Edge, 3 vai trò, mọi trang): không lỗi máy chủ / JS; sửa nút "Chép" ở Ô giới thiệu. Trang không có quyền báo 404 đúng.
