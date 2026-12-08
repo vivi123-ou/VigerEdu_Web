@@ -120,7 +120,7 @@ final class CustomerReport
 
     /**
      * @param  list<array<string, mixed>>  $rows  ngành khách được thấy (đã lọc lúc chấm)
-     * @return list<array{name_vi: string, name_de: ?string, routes: ?string, label: string, level: int, why: string, occupations: list<string>, schools: list<string>}>
+     * @return list<array{name_vi: string, name_de: ?string, routes: ?string, label: string, level: int, why: string, occupations: list<string>, jobs: list<array{name: string, tasks: ?string}>, schools: list<string>}>
      */
     private static function majors(array $rows, string $pairName, callable $fill): array
     {
@@ -133,6 +133,11 @@ final class CustomerReport
         return array_map(function (array $row) use ($models, $pairName, $fill, $perMajor, $schoolsPerMajor): array {
             $isPair = ($row['source'] ?? null) === 'pair';
             $major = $models[$row['id']] ?? null;
+            $jobs = $major
+                ? $major->occupations->where('is_active', true)->take($perMajor)
+                    ->map(fn (Occupation $o) => ['name' => self::occupationName($o), 'tasks' => filled($o->tasks) ? trim((string) $o->tasks) : null])
+                    ->filter(fn (array $job) => $job['name'] !== '')->values()->all()
+                : [];
 
             return [
                 'name_vi' => (string) $row['name_vi'],
@@ -144,10 +149,9 @@ final class CustomerReport
                 'why' => $isPair
                     ? strtr((string) setting('report_why_pair', 'Ngành nền của cặp {cap}.'), ['{cap}' => $pairName])
                     : $fill(setting('report_why_catalog', 'Mã Holland của ngành gần với sở thích của bạn.')),
-                'occupations' => $major
-                    ? $major->occupations->where('is_active', true)->take($perMajor)
-                        ->map(fn (Occupation $o) => self::occupationName($o))->filter()->values()->all()
-                    : [],
+                'occupations' => array_column($jobs, 'name'),
+                // Nghề kèm công việc điển hình (Thầy yêu cầu 08/12/2026); admin sửa ở "Ngành học & nghề gợi ý" > Nghề.
+                'jobs' => $jobs,
                 // Vài trường tham khảo (chỉ trường đã kiểm tra link ở "Ngành của trường"), Thầy yêu cầu 03/12/2026.
                 'schools' => $major && $schoolsPerMajor > 0
                     ? $major->programs->filter(fn (SchoolProgram $p) => $p->school !== null && ! $p->school->is_hidden)

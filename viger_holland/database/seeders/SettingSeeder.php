@@ -221,7 +221,7 @@ class SettingSeeder extends Seeder
                 // Email đã có báo cáo trước (Thầy yêu cầu 04/12/2026); giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước).
                 'report_duplicate_notice' => 'Email này đã có báo cáo từ lần làm ngày {ngay}. Báo cáo dưới đây là kết quả lần làm mới nhất; tư vấn viên VIGER EDU vẫn xem được các lần trước để so sánh.',
                 'office_form_note' => 'Làm bài tại văn phòng: bấm "Xem báo cáo" là báo cáo hiện ngay, không cần mã gửi về email. Kết quả gửi sang CRM với nhãn "Test".',
-                // Câu tham khảo của Thầy (08/12/2026): cuối báo cáo web, trang bìa PDF, cuối email.
+                // Chú thích của Thầy (08/12/2026): cuối báo cáo web, email; trang bìa PDF in đoạn đầu.
                 'report_note' => self::REPORT_NOTE,
                 'report_tip' => 'Lời khuyên: tra tên ngành tiếng Đức trên Hochschulkompass để xem các trường đang đào tạo.',
                 'report_closed_title' => 'Báo cáo đã đóng',
@@ -269,8 +269,16 @@ class SettingSeeder extends Seeder
     /** Ảnh John L. Holland có sẵn trong public/img/holland. */
     public const PORTRAIT = 'img/holland/john-holland.jpg';
 
-    /** Câu tham khảo cuối báo cáo, nguyên văn của Thầy (08/12/2026). */
-    public const REPORT_NOTE = 'Kết quả trắc nghiệm Holland mang tính chất tham khảo và định hướng ban đầu dựa trên sở thích cá nhân. Để hiểu rõ hơn về mức độ phù hợp của các ngành học, cũng như lựa chọn chương trình và lộ trình du học Đức phù hợp với năng lực, mục tiêu và điều kiện của bản thân, bạn nên trao đổi trực tiếp với đội ngũ tư vấn viên VIGER EDU.';
+    /** Chú thích cuối báo cáo, nguyên văn của Thầy (08/12/2026): 3 đoạn, cách nhau một dòng trống. */
+    public const REPORT_NOTE = "Kết quả Holland giúp bạn có cái nhìn ban đầu về sở thích và xu hướng nghề nghiệp của bản thân. Tuy nhiên, việc lựa chọn ngành học phù hợp còn cần xem xét nhiều yếu tố như năng lực học tập, trình độ ngoại ngữ, điều kiện tài chính và mục tiêu nghề nghiệp.\n\n"
+        ."Đội ngũ tư vấn VIGER EDU có thể hỗ trợ bạn phân tích chi tiết kết quả, đối chiếu với các ngành đào tạo tại Đức và đề xuất lộ trình học tập phù hợp với định hướng cá nhân.\n\n"
+        .'Đừng ngần ngại liên hệ VIGER EDU để được tư vấn và đồng hành trong việc lựa chọn con đường du học Đức của bạn!';
+
+    /** Các câu mặc định cũ của report_note: máy chủ còn đúng câu này (admin chưa sửa) thì đổi sang REPORT_NOTE. */
+    private const OLD_REPORT_NOTES = [
+        'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.',
+        'Kết quả trắc nghiệm Holland mang tính chất tham khảo và định hướng ban đầu dựa trên sở thích cá nhân. Để hiểu rõ hơn về mức độ phù hợp của các ngành học, cũng như lựa chọn chương trình và lộ trình du học Đức phù hợp với năng lực, mục tiêu và điều kiện của bản thân, bạn nên trao đổi trực tiếp với đội ngũ tư vấn viên VIGER EDU.',
+    ];
 
     public function run(): void
     {
@@ -287,14 +295,12 @@ class SettingSeeder extends Seeder
     }
 
     /**
-     * Máy chủ đã chạy trước 08/12/2026 (Thầy yêu cầu): câu tham khảo mới cuối báo cáo; trường gộp ở phần "Trường đại học gợi ý"
+     * Máy chủ đã chạy trước 08/12/2026 (Thầy yêu cầu): chú thích mới cuối báo cáo; trường gộp ở phần "Trường đại học gợi ý"
      * nên tắt danh sách trường dưới mỗi ngành. Chỉ đổi ô admin chưa sửa (còn đúng giá trị mặc định cũ); chạy lại không sao.
      */
     public static function upgradeReport20261208(): void
     {
-        Setting::query()->where('key', 'report_note')
-            ->where('value', 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.')
-            ->update(['value' => self::REPORT_NOTE]);
+        Setting::query()->where('key', 'report_note')->whereIn('value', self::OLD_REPORT_NOTES)->update(['value' => self::REPORT_NOTE]);
         Setting::query()->where('key', 'report_schools_per_major')->where('value', '3')->update(['value' => '0']);
     }
 

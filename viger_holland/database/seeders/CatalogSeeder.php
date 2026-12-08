@@ -122,6 +122,7 @@ class CatalogSeeder extends Seeder
                 'source' => $row['source'] ?? null, 'validation_status' => $row['status'] ?? null,
             ]);
             $this->fillIfEmpty($occupation, 'name_vi', $row['name_vi'] ?? null);
+            $this->fillIfEmpty($occupation, 'tasks', $row['tasks'] ?? null); // mô tả công việc hiện trong báo cáo khách (08/12/2026)
 
             if ($occupation->wasRecentlyCreated) {
                 $codes = array_filter(array_map('trim', explode(',', (string) ($row['environments'] ?? ''))));

@@ -21,5 +21,8 @@
             <span>Ngày làm bài: {{ $report['completed_at']->timezone(config('app.timezone'))->format('d/m/Y') }}</span>
         @endif
     </div>
-    <p class="rp-cover__note rp-print-only">{{ setting('report_note', 'Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực.') }}</p>
+    {{-- Trang bìa PDF chỉ in đoạn đầu của chú thích; đủ các đoạn ở cuối báo cáo. --}}
+    @if ($coverNote = \App\Modules\Assessment\Support\ReportLayout::noteParagraphs()[0] ?? null)
+        <p class="rp-cover__note rp-print-only">{{ $coverNote }}</p>
+    @endif
 </section>

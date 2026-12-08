@@ -85,6 +85,18 @@ final class ReportLayout
     }
 
     /**
+     * Chú thích cuối báo cáo (report_note) tách thành đoạn theo dòng trống; admin gõ nhiều đoạn (Thầy, 08/12/2026).
+     *
+     * @return list<string>
+     */
+    public static function noteParagraphs(): array
+    {
+        $parts = preg_split('/\R\s*\R/u', trim((string) setting('report_note'))) ?: [];
+
+        return array_values(array_filter(array_map(fn (string $p) => trim((string) preg_replace('/\s+/u', ' ', $p)), $parts), 'strlen'));
+    }
+
+    /**
      * Phần đang hiện, theo thứ tự. Có $report (CustomerReport) thì bỏ luôn phần không có gì để hiện cho khách này
      * (không ngành, không trường, không bài "Đọc thêm" hợp mã) và đánh số lại, để số thứ tự không bị nhảy (03 → 05).
      *

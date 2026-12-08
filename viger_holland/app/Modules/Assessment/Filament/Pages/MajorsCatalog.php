@@ -13,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
@@ -63,6 +64,7 @@ class MajorsCatalog extends TabbedTablePage
                     TextColumn::make('name_vi')->label('Tên tiếng Việt')->searchable()->placeholder('Chưa có'),
                     TextColumn::make('name_de')->label('Tên tiếng Đức')->searchable(),
                     TextColumn::make('name_en')->label('Tên tiếng Anh')->toggleable(isToggledHiddenByDefault: true),
+                    TextColumn::make('tasks')->label('Công việc điển hình')->limit(60)->wrap()->placeholder('Chưa có'),
                     IconColumn::make('is_active')->label('Đang dùng')->boolean(),
                 ])
                 ->filters([TernaryFilter::make('is_active')->label('Đang dùng')])
@@ -152,6 +154,8 @@ class MajorsCatalog extends TabbedTablePage
             TextInput::make('name_vi')->label('Tên tiếng Việt')->required()->maxLength(150),
             TextInput::make('name_de')->label('Tên tiếng Đức')->maxLength(150),
             TextInput::make('name_en')->label('Tên tiếng Anh')->maxLength(150),
+            Textarea::make('tasks')->label('Công việc điển hình')->rows(2)->maxLength(300)
+                ->helperText('Hiện trong báo cáo khách ngay sau tên nghề. Viết ngắn, các ý cách nhau bằng dấu chấm phẩy. Để trống thì chỉ hiện tên nghề.'),
             Toggle::make('is_active')->label('Đang dùng')->default(true),
         ];
     }

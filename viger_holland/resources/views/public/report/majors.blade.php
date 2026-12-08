@@ -1,4 +1,4 @@
-{{-- 03 Ngành học tại Đức: câu "chỉ mang tính tham khảo", tên Việt / Đức, hệ đào tạo, nhãn chữ (không %), lý do, nghề tham khảo, vài trường tham khảo (đã kiểm tra). --}}
+{{-- 03 Ngành học tại Đức: câu "chỉ mang tính tham khảo", tên Việt / Đức, hệ đào tạo, nhãn chữ (không %), lý do, nghề tham khảo kèm công việc điển hình, vài trường tham khảo (đã kiểm tra). --}}
 @if ($report['majors'])
     <section class="rp-sec">
         @include('public.report.head')
@@ -18,8 +18,15 @@
                         <span class="rp-pill rp-pill--{{ $major['level'] }}">{{ $major['label'] }}</span>
                     </div>
                     <p class="rp-major__why"><span>{{ setting('report_why_label', 'Vì sao được đề xuất') }}:</span> {{ $major['why'] }}</p>
-                    @if ($major['occupations'])
-                        <p class="rp-major__jobs"><span>{{ setting('report_jobs_label', 'Nghề tham khảo') }}:</span> {{ implode(', ', $major['occupations']) }}</p>
+                    @if ($major['jobs'] ?? [])
+                        <div class="rp-major__jobs">
+                            <span>{{ setting('report_jobs_label', 'Nghề tham khảo') }}:</span>
+                            <ul class="rp-jobs">
+                                @foreach ($major['jobs'] as $job)
+                                    <li><b>{{ $job['name'] }}</b>@if ($job['tasks'])<span class="rp-jobs__tasks">: {{ $job['tasks'] }}</span>@endif</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     @endif
                     @if ($major['schools'] ?? [])
                         <p class="rp-major__jobs rp-major__schools"><span>{{ setting('report_schools_label', 'Vài trường tham khảo') }}:</span> {{ implode(', ', $major['schools']) }}</p>

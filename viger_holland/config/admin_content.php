@@ -246,7 +246,8 @@ return [
                 ['key' => 'report_email_outro', 'label' => 'Câu cuối email', 'type' => 'textarea', 'max' => 300],
             ],
             'Lưu ý cuối báo cáo, làm lại' => [
-                ['key' => 'report_note', 'label' => 'Lưu ý cuối báo cáo', 'type' => 'textarea', 'max' => 400],
+                ['key' => 'report_note', 'label' => 'Chú thích cuối báo cáo', 'type' => 'textarea', 'max' => 1000,
+                    'hint' => 'Hiện cuối báo cáo trên web, PDF và email; trang bìa PDF chỉ in đoạn đầu. Muốn tách đoạn thì để một dòng trống giữa hai đoạn. Để trống để ẩn.'],
                 ['key' => 'report_tip', 'label' => 'Lời khuyên cuối báo cáo', 'type' => 'textarea', 'max' => 400],
                 ['key' => 'report_retake', 'label' => 'Chữ nút làm lại', 'type' => 'text', 'max' => 60],
                 ['key' => 'report_once_note', 'label' => 'Ghi chú báo cáo chỉ xem trên thẻ này', 'type' => 'text', 'max' => 160],

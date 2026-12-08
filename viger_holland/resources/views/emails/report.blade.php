@@ -72,8 +72,13 @@
                         <span style="font:400 12.5px Arial,sans-serif;color:#64748b">{{ collect([$major['name_de'], $major['routes']])->filter()->implode(', ') }}</span>
                         <span style="font:700 11.5px Arial,sans-serif;color:#c1121f">({{ $major['label'] }})</span></div>
                     <div style="font-size:13px;color:#44546a;line-height:1.55">{{ $major['why'] }}</div>
-                    @if ($major['occupations'])
-                        <div style="font-size:13px;color:#12263f;line-height:1.55">{{ setting('report_jobs_label', 'Nghề tham khảo') }}: {{ implode(', ', $major['occupations']) }}</div>
+                    @if ($major['jobs'] ?? [])
+                        <div style="font-size:13px;color:#12263f;line-height:1.55">{{ setting('report_jobs_label', 'Nghề tham khảo') }}:</div>
+                        <ul style="margin:2px 0 4px;padding-left:18px;font-size:13px;color:#12263f;line-height:1.55">
+                            @foreach ($major['jobs'] as $job)
+                                <li><b>{{ $job['name'] }}</b>@if ($job['tasks'])<span style="color:#44546a">: {{ $job['tasks'] }}</span>@endif</li>
+                            @endforeach
+                        </ul>
                     @endif
                     @if ($major['schools'] ?? [])
                         <div style="font-size:13px;color:#12263f;line-height:1.55">{{ setting('report_schools_label', 'Vài trường tham khảo') }}: {{ implode(', ', $major['schools']) }}</div>
@@ -119,9 +124,9 @@
             </div>
         @endif
 
-        @if (filled(setting('report_note')))
-            <p style="margin:14px 0 0;font-size:12.5px;color:#64748b;font-style:italic">{{ setting('report_note') }}</p>
-        @endif
+        @foreach (\App\Modules\Assessment\Support\ReportLayout::noteParagraphs() as $paragraph)
+            <p style="margin:{{ $loop->first ? '14px' : '6px' }} 0 0;font-size:12.5px;color:#64748b;font-style:italic">{{ $paragraph }}</p>
+        @endforeach
     </td></tr>
     <tr><td style="padding:14px 26px 20px;border-top:1px solid #e3e7ec;font-size:12px;line-height:1.6;color:#7b8a9a">
         {{ $brand }}@if (filled(setting('hotline'))) · Hotline / Zalo {{ setting('hotline') }}@endif @if (filled(setting('email'))) · {{ setting('email') }}@endif

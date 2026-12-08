@@ -5,6 +5,7 @@ namespace Tests\Feature\Respondent;
 use App\Models\Setting;
 use App\Models\User;
 use App\Modules\Assessment\Models\Major;
+use App\Modules\Assessment\Models\Occupation;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Services\AssessmentService;
 use App\Modules\Assessment\Support\CustomerReport;
@@ -200,7 +201,7 @@ class ReportLayoutTest extends TestCase
         $mail = (new ReportMail($session))->render();
         $this->assertStringContainsString(e($note), $mail);
         $this->assertStringContainsString('Vài trường tham khảo', $mail);
-        $this->assertStringContainsString(e((string) setting('report_note')), $mail, 'Lưu ý cuối luôn có trong email');
+        $this->assertStringContainsString(e(ReportLayout::noteParagraphs()[0]), $mail, 'Chú thích cuối luôn có trong email');
 
         // Trường chưa kiểm tra link không hiện cho khách; số trường = 0 thì ẩn hẳn.
         $major = Major::query()->where('name_vi', $withSchools['name_vi'])->firstOrFail();
@@ -263,11 +264,35 @@ class ReportLayoutTest extends TestCase
     public function test_report_ends_with_the_reference_note_of_the_teacher_on_web_and_email(): void
     {
         [$session, $page] = $this->unlockedReport();
-        $note = SettingSeeder::REPORT_NOTE;
+        $paragraphs = ReportLayout::noteParagraphs();
 
-        $this->assertSame($note, setting('report_note'));
-        $page->assertSee($note);
-        $this->assertStringContainsString(e($note), (new ReportMail($session))->render());
+        $this->assertSame(SettingSeeder::REPORT_NOTE, setting('report_note'));
+        $this->assertCount(3, $paragraphs, 'Chú thích của Thầy có 3 đoạn');
+        $this->assertStringStartsWith('Kết quả Holland giúp bạn có cái nhìn ban đầu', $paragraphs[0]);
+        $this->assertStringStartsWith('Đừng ngần ngại liên hệ VIGER EDU', $paragraphs[2]);
+        $page->assertSeeInOrder(array_map(fn (string $p) => '<p>'.e($p).'</p>', $paragraphs), false);
+        $mail = (new ReportMail($session))->render();
+        foreach ($paragraphs as $paragraph) {
+            $this->assertStringContainsString(e($paragraph), $mail);
+        }
+    }
+
+    public function test_jobs_show_typical_work_on_web_and_email_and_admin_can_edit_it(): void
+    {
+        [$session, $page] = $this->unlockedReport();
+        $jobs = collect(CustomerReport::make($session)['majors'])->flatMap(fn (array $m) => $m['jobs']);
+        $job = $jobs->first(fn (array $j) => $j['tasks'] !== null);
+        $this->assertNotNull($job, 'Nghề trong báo cáo có công việc điển hình');
+        $page->assertSee($job['name'])->assertSee($job['tasks']);
+        $this->assertStringContainsString(e($job['tasks']), (new ReportMail($session))->render());
+        $this->assertSame(0, Occupation::query()->whereNull('tasks')->count(), 'Cả 51 nghề đều có công việc điển hình');
+
+        $occupation = Occupation::query()->where('tasks', $job['tasks'])->firstOrFail();
+        $occupation->update(['tasks' => 'Việc admin vừa sửa']);
+        $this->assertTrue(collect(CustomerReport::make($session)['majors'])->flatMap(fn (array $m) => $m['jobs'])->contains('tasks', 'Việc admin vừa sửa'));
+
+        // API cho chatbot giữ nguyên: occupations vẫn là danh sách tên.
+        $this->assertContains($job['name'], collect(CustomerReport::make($session)['majors'])->flatMap(fn (array $m) => $m['occupations'])->all());
     }
 
     public function test_server_installed_earlier_gets_the_new_note_unless_admin_changed_it(): void
@@ -278,6 +303,11 @@ class ReportLayoutTest extends TestCase
         Setting::flushCache();
         $this->assertSame(SettingSeeder::REPORT_NOTE, setting('report_note'));
         $this->assertSame('0', setting('report_schools_per_major'));
+
+        Setting::put('report_note', 'Kết quả trắc nghiệm Holland mang tính chất tham khảo và định hướng ban đầu dựa trên sở thích cá nhân. Để hiểu rõ hơn về mức độ phù hợp của các ngành học, cũng như lựa chọn chương trình và lộ trình du học Đức phù hợp với năng lực, mục tiêu và điều kiện của bản thân, bạn nên trao đổi trực tiếp với đội ngũ tư vấn viên VIGER EDU.', 'texts');
+        $this->seed(SettingSeeder::class);
+        Setting::flushCache();
+        $this->assertSame(SettingSeeder::REPORT_NOTE, setting('report_note'), 'Câu Thầy gửi trước cũng được thay');
 
         Setting::put('report_note', 'Câu admin tự viết.', 'texts');
         Setting::put('report_schools_per_major', '2', 'report');

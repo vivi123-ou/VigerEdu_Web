@@ -1,8 +1,8 @@
 {{-- Lưu ý cuối báo cáo + nút làm lại (web) + ghi chú "chỉ xem trên thẻ này". --}}
 <footer class="rp-notes">
-    @if (filled(setting('report_note')))
-        <p>{{ setting('report_note') }}</p>
-    @endif
+    @foreach (\App\Modules\Assessment\Support\ReportLayout::noteParagraphs() as $paragraph)
+        <p>{{ $paragraph }}</p>
+    @endforeach
     @if (filled(setting('report_tip')))
         <p>{{ setting('report_tip') }}</p>
     @endif
