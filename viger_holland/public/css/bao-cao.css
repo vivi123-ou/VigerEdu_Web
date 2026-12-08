@@ -112,6 +112,17 @@
 .rp-major__jobs{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rp-line);color:var(--rp-navy)}
 .rp-major__why span,.rp-major__jobs span{color:var(--rp-mute);font-weight:600}
 .rp-major__schools{border-top:0;margin-top:4px;padding-top:0}
+/* 04 Trường đại học gợi ý */
+.rp-schools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rp-school{background:#fff;border:1px solid var(--rp-line);border-top:3px solid var(--rp-navy);border-radius:6px;padding:14px 16px;break-inside:avoid}
+.rp-school__top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:6px}
+.rp-school h3{font:700 1.02rem var(--rp-serif);color:var(--rp-navy)}
+.rp-school__city{font-size:.82rem;color:var(--rp-sub)}
+.rp-school__majors{font-size:.88rem;color:var(--rp-navy);line-height:1.55}
+.rp-school__majors span{color:var(--rp-mute);font-weight:600}
+.rp-school__link{display:inline-block;margin-top:8px;font-size:.85rem;font-weight:700;color:var(--rp-red);text-decoration:none}
+.rp-school__link:hover{text-decoration:underline}
+.rp-school__url{font-size:.75rem;color:var(--rp-sub);word-break:break-all;margin-top:6px}
 .rp-dup{margin:0 0 18px;padding:12px 16px;border-left:4px solid #b5892e;background:#f8f3e8;border-radius:6px;font-size:.95rem;line-height:1.6;color:var(--rp-navy)}
 .rp-ref-note{margin:0 0 14px;padding:10px 14px;background:#f8f3e8;border-left:3px solid #b5892e;font-size:.88rem;line-height:1.6;color:var(--rp-sub);font-style:italic}
 
@@ -187,6 +198,8 @@
   .rp-cover__title{font-size:26pt}
   .rp-cover__result b{font-size:46pt}
   .rp-brand{display:flex}
+  .rp-schools{grid-template-columns:repeat(2,1fr)}
+  .rp-school__link{display:none !important}
   .rp-print-only{display:block}
   .rp-next__print{display:flex}
   .rp-intro,.rp-code,.rp-major,.rp-read,.rp-scale__row,.rp-card{background:#fff !important}

@@ -42,7 +42,7 @@ class ReportMail extends Mailable implements ShouldQueue
         return new Content(view: 'emails.report', with: [
             'report' => $report,
             'links' => ReportLayout::links($report['code']),
-            'sections' => collect(ReportLayout::visibleSections())->keyBy('key'),
+            'sections' => collect(ReportLayout::visibleSections($report))->keyBy('key'),
         ]);
     }
 }

@@ -8,12 +8,14 @@ use App\Modules\Assessment\Models\Major;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Services\AssessmentService;
 use App\Modules\Assessment\Support\CustomerReport;
+use App\Modules\Assessment\Support\ReportLayout;
 use App\Modules\Content\Filament\Pages\ReportLayoutPage;
 use App\Modules\Respondent\Mail\OtpCodeMail;
 use App\Modules\Respondent\Mail\ReportMail;
 use App\Modules\Respondent\Support\InternalReport;
 use App\Modules\Schools\Models\SchoolProgram;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -82,7 +84,8 @@ class ReportLayoutTest extends TestCase
 
         $rows[$byKey['intro']]['enabled'] = false;
         $rows[$byKey['scale']]['title'] = 'Bạn quan tâm nhóm nào?';
-        $order = [$byKey['majors'], $byKey['groups'], $byKey['scale'], $byKey['reads'], $byKey['next'], $byKey['save'], $byKey['notes'], $byKey['intro']];
+        $rows[$byKey['schools']]['enabled'] = false;
+        $order = [$byKey['majors'], $byKey['schools'], $byKey['groups'], $byKey['scale'], $byKey['reads'], $byKey['next'], $byKey['save'], $byKey['notes'], $byKey['intro']];
         $reordered = [];
         foreach ($order as $uuid) {
             $reordered[$uuid] = $rows[$uuid];
@@ -111,7 +114,7 @@ class ReportLayoutTest extends TestCase
 
         $this->assertStringContainsString('"codes":"IS"', (string) setting('report_links'));
         $this->unlockedReport()[1]
-            ->assertSeeInOrder(['04', 'Đọc thêm', 'Trắc nghiệm Holland là gì?', 'Ngành Tâm lý học ở Đức'], false)
+            ->assertSeeInOrder(['05', 'Đọc thêm', 'Trắc nghiệm Holland là gì?', 'Ngành Tâm lý học ở Đức'], false)
             ->assertSee('https://viger.edu.vn/tin-tuc/holland', false)
             ->assertDontSee('Ngành Kỹ thuật cơ khí');
     }
@@ -183,6 +186,7 @@ class ReportLayoutTest extends TestCase
      */
     public function test_majors_say_reference_only_and_list_a_few_verified_schools_on_web_and_email(): void
     {
+        Setting::put('report_schools_per_major', '3', 'report'); // mặc định 0 từ 08/12/2026 (trường gộp ở phần riêng)
         [$session, $page] = $this->unlockedReport();
         $majors = CustomerReport::make($session)['majors'];
         $withSchools = collect($majors)->first(fn (array $m) => $m['schools'] !== []);
@@ -205,6 +209,82 @@ class ReportLayoutTest extends TestCase
 
         Setting::put('report_schools_per_major', '0', 'report');
         $this->assertTrue(collect(CustomerReport::make($session)['majors'])->every(fn (array $m) => $m['schools'] === []));
+    }
+
+    public function test_suggested_schools_section_groups_majors_by_school_with_official_links_on_web_and_email(): void
+    {
+        [$session, $page] = $this->unlockedReport();
+        $report = CustomerReport::make($session);
+        $schools = $report['schools'];
+        $majorNames = array_column($report['majors'], 'name_vi');
+
+        $this->assertNotEmpty($schools);
+        $this->assertLessThanOrEqual(6, count($schools));
+        foreach ($schools as $school) {
+            $this->assertNotEmpty($school['majors']);
+            $this->assertEmpty(array_diff($school['majors'], $majorNames), 'Chỉ ngành có trong phần ngành của khách');
+            $this->assertTrue($school['url'] === null || str_starts_with($school['url'], 'http'));
+        }
+        $counts = array_map(fn (array $s) => count($s['majors']), $schools);
+        $sorted = $counts;
+        rsort($sorted);
+        $this->assertSame($sorted, $counts, 'Trường có nhiều ngành phù hợp xếp trước');
+
+        // Phần 04 nằm ngay sau phần ngành; mặc định không lặp danh sách trường dưới mỗi ngành.
+        $page->assertSeeInOrder(['03', 'Ngành học tại Đức phù hợp với bạn', '04', 'Các trường đại học gợi ý phù hợp', $schools[0]['name'], 'Ngành phù hợp', '05', 'Bước tiếp theo'], false)
+            ->assertDontSee('Vài trường tham khảo')
+            ->assertSee((string) setting('report_schools_note'));
+        $mail = (new ReportMail($session))->render();
+        $this->assertStringContainsString('Các trường đại học gợi ý phù hợp', $mail);
+        $this->assertStringContainsString(e($schools[0]['name']), $mail);
+
+        // Trường chưa kiểm tra link hoặc bị ẩn không hiện; số trường = 0 thì ẩn cả phần.
+        SchoolProgram::query()->update(['is_verified' => false]);
+        $this->assertSame([], CustomerReport::make($session)['schools']);
+        SchoolProgram::query()->update(['is_verified' => true]);
+        Setting::put('report_schools_max', '2', 'report');
+        $this->assertCount(2, CustomerReport::make($session)['schools']);
+        Setting::put('report_schools_max', '0', 'report');
+        $this->assertSame([], CustomerReport::make($session)['schools']);
+        $this->post(route('report.view'), ['key' => $this->key($page->getContent())])->assertOk()
+            ->assertDontSee('Các trường đại học gợi ý phù hợp')->assertSeeInOrder(['03', 'Ngành học tại Đức phù hợp với bạn', '04', 'Bước tiếp theo'], false); // không nhảy số
+    }
+
+    public function test_new_section_goes_right_after_its_neighbour_when_admin_saved_the_order_earlier(): void
+    {
+        $old = collect(['intro', 'groups', 'scale', 'majors', 'reads', 'next', 'save', 'notes'])
+            ->map(fn (string $key) => ['key' => $key, 'enabled' => true, 'title' => ''])->all();
+        Setting::put('report_sections', json_encode($old), 'report');
+
+        $this->assertSame(['intro', 'groups', 'scale', 'majors', 'schools', 'reads', 'next', 'save', 'notes'],
+            array_column(ReportLayout::sections(), 'key'));
+    }
+
+    public function test_report_ends_with_the_reference_note_of_the_teacher_on_web_and_email(): void
+    {
+        [$session, $page] = $this->unlockedReport();
+        $note = SettingSeeder::REPORT_NOTE;
+
+        $this->assertSame($note, setting('report_note'));
+        $page->assertSee($note);
+        $this->assertStringContainsString(e($note), (new ReportMail($session))->render());
+    }
+
+    public function test_server_installed_earlier_gets_the_new_note_unless_admin_changed_it(): void
+    {
+        Setting::put('report_note', 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.', 'texts');
+        Setting::put('report_schools_per_major', '3', 'report');
+        $this->seed(SettingSeeder::class);
+        Setting::flushCache();
+        $this->assertSame(SettingSeeder::REPORT_NOTE, setting('report_note'));
+        $this->assertSame('0', setting('report_schools_per_major'));
+
+        Setting::put('report_note', 'Câu admin tự viết.', 'texts');
+        Setting::put('report_schools_per_major', '2', 'report');
+        $this->seed(SettingSeeder::class);
+        Setting::flushCache();
+        $this->assertSame('Câu admin tự viết.', setting('report_note'));
+        $this->assertSame('2', setting('report_schools_per_major'));
     }
 
     public function test_counselor_report_lists_up_to_the_admin_number_of_schools_with_unchecked_marked(): void

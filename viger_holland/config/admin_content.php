@@ -209,6 +209,13 @@ return [
                 ['key' => 'report_schools_label', 'label' => 'Nhãn phần trường', 'type' => 'text', 'max' => 40, 'hint' => 'Ví dụ: Vài trường tham khảo.'],
                 ['key' => 'report_schools_per_major', 'label' => 'Số trường tham khảo mỗi ngành', 'type' => 'number', 'min' => 0, 'max' => 5, 'hint' => 'Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường & vùng" > "Ngành của trường". 0 = không hiện trường.'],
             ],
+            'Trường đại học gợi ý' => [
+                ['key' => 'report_schools_max', 'label' => 'Số trường tối đa', 'type' => 'number', 'min' => 0, 'max' => 20,
+                    'hint' => 'Gộp theo trường các ngành gợi ý ở phần ngành; trường dạy nhiều ngành của khách xếp trước. Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường & vùng" > "Ngành của trường". 0 = ẩn phần này.'],
+                ['key' => 'report_schools_note', 'label' => 'Câu dẫn đầu phần', 'type' => 'textarea', 'max' => 400, 'hint' => 'Hiện trên web, PDF và email. Để trống để ẩn.'],
+                ['key' => 'report_schools_majors_label', 'label' => 'Nhãn các ngành của trường', 'type' => 'text', 'max' => 40],
+                ['key' => 'report_schools_link_label', 'label' => 'Chữ trên link trường', 'type' => 'text', 'max' => 40],
+            ],
             'Đọc thêm (bài viết trên web)' => [
                 ['key' => 'report_reads_intro', 'label' => 'Câu dẫn', 'type' => 'text', 'max' => 160],
                 ['key' => 'report_reads_more', 'label' => 'Chữ dưới mỗi bài', 'type' => 'text', 'max' => 40],

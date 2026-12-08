@@ -82,6 +82,23 @@
             @endforeach
         @endif
 
+        @if ($sections->has('schools') && ($report['schools'] ?? []))
+            <h2 style="{{ $h }}">{{ $sections['schools']['title'] }}</h2>
+            @if (filled(setting('report_schools_note')))
+                <p style="margin:6px 0 10px;padding:10px 12px;background:#f8f3e8;border-left:3px solid #b5892e;font-size:13px;line-height:1.6;color:#44546a">{{ setting('report_schools_note') }}</p>
+            @endif
+            @foreach ($report['schools'] as $school)
+                <div style="border-left:4px solid #12263f;padding:6px 0 6px 12px;margin:10px 0">
+                    <div style="font:700 15px Georgia,serif">{{ $school['name'] }}
+                        @if ($school['city'])<span style="font:400 12.5px Arial,sans-serif;color:#64748b">{{ $school['city'] }}</span>@endif</div>
+                    <div style="font-size:13px;color:#12263f;line-height:1.55">{{ setting('report_schools_majors_label', 'Ngành phù hợp') }}: {{ implode(', ', $school['majors']) }}</div>
+                    @if ($school['url'])
+                        <div style="font-size:13px;line-height:1.55"><a href="{{ $school['url'] }}" style="color:#c1121f;font-weight:600">{{ setting('report_schools_link_label', 'Trang chính thức') }}</a></div>
+                    @endif
+                </div>
+            @endforeach
+        @endif
+
         @if ($sections->has('reads') && $links)
             <h2 style="{{ $h }}">{{ $sections['reads']['title'] }}</h2>
             <ul style="margin:6px 0;padding-left:18px;font-size:14px;line-height:1.7">

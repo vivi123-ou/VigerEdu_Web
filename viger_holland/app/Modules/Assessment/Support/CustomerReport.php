@@ -91,6 +91,7 @@ final class CustomerReport
             'scale' => $scale,
             'ticks' => array_column(TestConfig::get('bands') ?? [], 'label'),
             'majors' => self::majors($result['customer']['majors'] ?? [], implode(' và ', array_map($name, array_slice($letters, 0, 2))), $fill),
+            'schools' => self::schools($result['customer']['majors'] ?? []),
             'previous' => self::previous($session),
         ];
     }
@@ -155,6 +156,70 @@ final class CustomerReport
                     : [],
             ];
         }, $rows);
+    }
+
+    /**
+     * Mục "Các trường đại học gợi ý phù hợp" (Thầy yêu cầu 08/12/2026): gộp theo trường các ngành khách được gợi ý.
+     * Chỉ lấy dòng "Ngành của trường" đã kiểm tra link, trường không bị ẩn. Trường dạy nhiều ngành của khách xếp trước,
+     * bằng nhau thì theo thứ tự ngành trong báo cáo. Tối đa report_schools_max trường (0 = ẩn mục).
+     * Link: trang web chính thức của trường, chưa có thì trang chương trình đã kiểm tra.
+     *
+     * @param  list<array<string, mixed>>  $rows  ngành khách được thấy
+     * @return list<array{name: string, city: ?string, majors: list<string>, url: ?string}>
+     */
+    private static function schools(array $rows): array
+    {
+        $max = max(0, min(20, (int) setting('report_schools_max', '6')));
+        if ($max === 0 || $rows === []) {
+            return [];
+        }
+
+        $order = array_flip(array_column($rows, 'id'));
+        $names = array_column($rows, 'name_vi', 'id');
+        $programs = SchoolProgram::query()->where('is_verified', true)
+            ->whereHas('major', fn ($query) => $query->whereIn('code', array_keys($order)))
+            ->whereHas('school', fn ($query) => $query->where('is_hidden', false))
+            ->with(['school', 'major'])->orderBy('id')->get();
+
+        return $programs->groupBy('school_id')
+            ->map(function ($group): array {
+                /** @var SchoolProgram $first */
+                $first = $group->first();
+                $codes = $group->pluck('major.code')->unique()->values()->all();
+
+                return ['school' => $first->school, 'codes' => $codes, 'program_url' => $group->pluck('url')->map(fn ($url) => self::webLink($url))->filter()->first()];
+            })
+            ->sortBy([
+                fn (array $a, array $b) => count($b['codes']) <=> count($a['codes']),
+                fn (array $a, array $b) => min(array_map(fn ($c) => $order[$c], $a['codes'])) <=> min(array_map(fn ($c) => $order[$c], $b['codes'])),
+            ])
+            ->take($max)
+            ->map(function (array $item) use ($order, $names): array {
+                $codes = $item['codes'];
+                usort($codes, fn ($a, $b) => $order[$a] <=> $order[$b]);
+                $school = $item['school'];
+
+                return [
+                    'name' => (string) ($school->display_name ?: $school->short_name ?: $school->name),
+                    'city' => filled($school->city) ? (string) $school->city : null,
+                    'majors' => array_map(fn ($c) => (string) $names[$c], $codes),
+                    'url' => self::webLink($school->website) ?? $item['program_url'],
+                ];
+            })
+            ->values()->all();
+    }
+
+    /**
+     * Link web bấm được: giữ http(s)://, thêm https:// cho dạng www.truong.de; còn lại (trống, javascript:…) bỏ.
+     */
+    private static function webLink(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if (preg_match('#^https?://[^\s]+$#i', $url) === 1) {
+            return $url;
+        }
+
+        return preg_match('#^[a-z0-9-]+(\.[a-z0-9-]+)+(/[^\s]*)?$#i', $url) === 1 ? 'https://'.$url : null;
     }
 
     /**

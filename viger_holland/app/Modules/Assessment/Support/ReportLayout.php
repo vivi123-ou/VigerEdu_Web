@@ -21,6 +21,7 @@ final class ReportLayout
         'groups' => ['Nhóm sở thích', true, 'Nhóm sở thích của bạn'],
         'scale' => ['Mức độ quan tâm 6 nhóm', true, 'Mức độ quan tâm theo 6 nhóm'],
         'majors' => ['Ngành học tại Đức', true, 'Ngành học tại Đức phù hợp với bạn'],
+        'schools' => ['Trường đại học gợi ý', true, 'Các trường đại học gợi ý phù hợp'],
         'reads' => ['Đọc thêm (bài viết trên web)', true, 'Đọc thêm'],
         'next' => ['Bước tiếp theo', true, 'Bước tiếp theo'],
         'save' => ['Lưu báo cáo (Tải PDF, Gửi email)', false, 'Lưu báo cáo của bạn'],
@@ -60,7 +61,16 @@ final class ReportLayout
             ->filter(fn ($row) => is_array($row) && isset(self::SECTIONS[$row['key'] ?? '']))
             ->keyBy('key');
 
-        $keys = [...$saved->keys()->all(), ...array_diff(array_keys(self::SECTIONS), $saved->keys()->all())];
+        // Phần mới thêm sau khi admin đã lưu thứ tự: chèn ngay sau phần đứng trước nó trong SECTIONS (không dồn xuống cuối).
+        $keys = $saved->keys()->all();
+        $previous = null;
+        foreach (array_keys(self::SECTIONS) as $key) {
+            if (! in_array($key, $keys, true)) {
+                $at = $previous === null ? 0 : array_search($previous, $keys, true) + 1;
+                array_splice($keys, $at, 0, [$key]);
+            }
+            $previous = $key;
+        }
         $no = 0;
 
         return array_map(function (string $key) use ($saved, &$no): array {
@@ -75,13 +85,33 @@ final class ReportLayout
     }
 
     /**
-     * Phần đang hiện, theo thứ tự.
+     * Phần đang hiện, theo thứ tự. Có $report (CustomerReport) thì bỏ luôn phần không có gì để hiện cho khách này
+     * (không ngành, không trường, không bài "Đọc thêm" hợp mã) và đánh số lại, để số thứ tự không bị nhảy (03 → 05).
      *
+     * @param  array<string, mixed>|null  $report
      * @return list<array{key: string, label: string, title: string, enabled: bool, numbered: bool, no: ?string}>
      */
-    public static function visibleSections(): array
+    public static function visibleSections(?array $report = null): array
     {
-        return array_values(array_filter(self::sections(), fn (array $s) => $s['enabled']));
+        $sections = array_filter(self::sections(), fn (array $s) => $s['enabled']);
+        if ($report === null) {
+            return array_values($sections);
+        }
+
+        $sections = array_filter($sections, fn (array $s) => match ($s['key']) {
+            'majors' => (bool) ($report['majors'] ?? []),
+            'schools' => (bool) ($report['schools'] ?? []),
+            'reads' => self::links((string) $report['code']) !== [],
+            default => true,
+        });
+        $no = 0;
+        $numbered = [];
+        foreach ($sections as $s) {
+            $s['no'] = $s['numbered'] ? sprintf('%02d', ++$no) : null;
+            $numbered[] = $s;
+        }
+
+        return $numbered;
     }
 
     /**

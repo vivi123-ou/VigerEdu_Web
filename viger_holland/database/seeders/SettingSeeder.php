@@ -210,13 +210,19 @@ class SettingSeeder extends Seeder
                 // Trường tham khảo trong báo cáo khách và câu "chỉ mang tính tham khảo" (Thầy yêu cầu 03/12/2026)
                 'report_majors_note' => 'Các ngành và trường dưới đây chỉ mang tính chất tham khảo. Khi tư vấn, chuyên viên VIGER EDU sẽ phân tích kỹ và chọn lọc trường đa dạng hơn, phù hợp với năng lực và điều kiện của bạn.',
                 'report_schools_label' => 'Vài trường tham khảo',
-                'report_schools_per_major' => '3',
+                'report_schools_per_major' => '0', // 08/12/2026: trường gộp ở phần "Trường đại học gợi ý"; đặt 1–5 để hiện thêm dưới mỗi ngành
+                // Phần "Các trường đại học gợi ý phù hợp" (Thầy yêu cầu 08/12/2026)
+                'report_schools_max' => '6',
+                'report_schools_note' => 'Các trường dưới đây có ít nhất một ngành gợi ý ở trên, chỉ mang tính chất tham khảo. Tư vấn viên VIGER EDU sẽ cùng bạn chọn trường và chương trình phù hợp với năng lực, mục tiêu và điều kiện của bạn.',
+                'report_schools_majors_label' => 'Ngành phù hợp',
+                'report_schools_link_label' => 'Trang chính thức của trường',
                 'result_note' => 'Kết quả sơ lược chỉ mang tính chất tham khảo, dựa trên sở thích bạn chọn trong bài. Báo cáo đầy đủ và buổi tư vấn sẽ giúp bạn hiểu rõ hơn.',
                 'counsel_schools_per_major' => '8',
                 // Email đã có báo cáo trước (Thầy yêu cầu 04/12/2026); giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước).
                 'report_duplicate_notice' => 'Email này đã có báo cáo từ lần làm ngày {ngay}. Báo cáo dưới đây là kết quả lần làm mới nhất; tư vấn viên VIGER EDU vẫn xem được các lần trước để so sánh.',
                 'office_form_note' => 'Làm bài tại văn phòng: bấm "Xem báo cáo" là báo cáo hiện ngay, không cần mã gửi về email. Kết quả gửi sang CRM với nhãn "Test".',
-                'report_note' => 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.',
+                // Câu tham khảo của Thầy (08/12/2026): cuối báo cáo web, trang bìa PDF, cuối email.
+                'report_note' => self::REPORT_NOTE,
                 'report_tip' => 'Lời khuyên: tra tên ngành tiếng Đức trên Hochschulkompass để xem các trường đang đào tạo.',
                 'report_closed_title' => 'Báo cáo đã đóng',
                 'report_closed_text' => 'Để giữ riêng tư cho bạn, báo cáo chỉ xem được trên thẻ (tab) đã mở nó. Thẻ đã đóng thì báo cáo cũng đóng. Muốn xem lại, bạn làm bài lại với câu hỏi mới.',
@@ -263,6 +269,9 @@ class SettingSeeder extends Seeder
     /** Ảnh John L. Holland có sẵn trong public/img/holland. */
     public const PORTRAIT = 'img/holland/john-holland.jpg';
 
+    /** Câu tham khảo cuối báo cáo, nguyên văn của Thầy (08/12/2026). */
+    public const REPORT_NOTE = 'Kết quả trắc nghiệm Holland mang tính chất tham khảo và định hướng ban đầu dựa trên sở thích cá nhân. Để hiểu rõ hơn về mức độ phù hợp của các ngành học, cũng như lựa chọn chương trình và lộ trình du học Đức phù hợp với năng lực, mục tiêu và điều kiện của bản thân, bạn nên trao đổi trực tiếp với đội ngũ tư vấn viên VIGER EDU.';
+
     public function run(): void
     {
         foreach (self::defaults() as $group => $values) {
@@ -272,8 +281,21 @@ class SettingSeeder extends Seeder
         }
 
         self::upgradeLandingPage();
+        self::upgradeReport20261208();
 
         Setting::flushCache();
+    }
+
+    /**
+     * Máy chủ đã chạy trước 08/12/2026 (Thầy yêu cầu): câu tham khảo mới cuối báo cáo; trường gộp ở phần "Trường đại học gợi ý"
+     * nên tắt danh sách trường dưới mỗi ngành. Chỉ đổi ô admin chưa sửa (còn đúng giá trị mặc định cũ); chạy lại không sao.
+     */
+    public static function upgradeReport20261208(): void
+    {
+        Setting::query()->where('key', 'report_note')
+            ->where('value', 'Lưu ý: Kết quả mang tính tham khảo. Holland đo sở thích, không đo năng lực và không bảo đảm khả năng trúng tuyển.')
+            ->update(['value' => self::REPORT_NOTE]);
+        Setting::query()->where('key', 'report_schools_per_major')->where('value', '3')->update(['value' => '0']);
     }
 
     /**

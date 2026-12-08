@@ -33,6 +33,16 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 | H6. Admin (Filament): danh mục, trường & vùng, form, danh sách khách, số liệu, lịch sử, trang nội dung | ✅ Xong (18/11) |
 | H7. API chatbot, sao lưu, tài liệu, nghiệm thu | ✅ Xong (18/11), chờ nghiệm thu |
 
+### Trường đại học gợi ý, câu tham khảo của Thầy (08/12/2026, nhánh `holland/hoan-thien`)
+
+- **Phần mới "Các trường đại học gợi ý phù hợp"** (đứng sau phần ngành, web + PDF + email): gộp theo trường các ngành khách được gợi ý; mỗi trường có tên, thành phố, "Ngành phù hợp", link trang chính thức (website trường, chưa có thì trang chương trình; `www.…` tự thêm `https://`). Chỉ dòng "Đã kiểm tra", trường không ẩn; trường khớp nhiều ngành xếp trước. Admin "Chữ trên báo cáo & email" > "Trường đại học gợi ý": số trường tối đa (`report_schools_max`, mặc định 6, 0 = ẩn), câu dẫn, nhãn. Bật/tắt, đổi tên, thứ tự ở "Báo cáo khách".
+- **Danh sách trường dưới mỗi ngành mặc định tắt** (`report_schools_per_major` = 0, máy chủ đang để 3 thì seeder đổi thành 0; admin đặt 1–5 để bật lại) để không lặp với phần mới.
+- **Câu tham khảo của Thầy** thay "Lưu ý cuối báo cáo" (`report_note`): cuối báo cáo web, trang bìa PDF, cuối email. Seeder chỉ thay khi admin chưa sửa câu cũ.
+- **Sửa lỗi đánh số phần**: phần bật nhưng không có nội dung cho khách (không bài "Đọc thêm" hợp mã, không trường) không còn chiếm số (trước: 03 → 05).
+- Phần thêm sau khi admin đã lưu thứ tự các phần nay chèn đúng sau phần liền trước (trước: dồn xuống cuối).
+- Web chính: nhánh `web/menu-holland` (mục menu "Trắc nghiệm Holland", dùng chung `CRM_HOLLAND_URL` của Tuấn), chưa chạy test vì máy thiếu PHP 8.4, chưa gộp.
+- **Cập nhật máy chủ:** `git pull` → `composer install --no-dev` → `php artisan migrate --force` → `php artisan db:seed --class=SettingSeeder --force` → `php artisan optimize:clear`.
+
 ### Làm bài tại văn phòng và email trùng (04/12/2026, Thầy yêu cầu)
 
 - **Khách tự làm không giới hạn số lần** (chỉ có giới hạn chống gửi dồn theo IP / email như trước).

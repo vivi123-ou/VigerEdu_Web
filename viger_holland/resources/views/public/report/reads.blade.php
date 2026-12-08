@@ -1,4 +1,4 @@
-{{-- 04 Đọc thêm: bài viết trên web chính do admin gắn link, lọc theo mã của khách. Không có link nào hợp thì ẩn cả phần. --}}
+{{-- Đọc thêm: bài viết trên web chính do admin gắn link, lọc theo mã của khách. Không có link nào hợp thì ẩn cả phần. --}}
 @php($links = \App\Modules\Assessment\Support\ReportLayout::links($report['code']))
 @if ($links)
     <section class="rp-sec">
