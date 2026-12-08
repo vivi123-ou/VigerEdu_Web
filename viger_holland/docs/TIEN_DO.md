@@ -43,7 +43,7 @@ Xem `docs/THIET_KE_TONG_THE_V1.md` mục 0:
 - **Sửa lỗi đánh số phần**: phần bật nhưng không có nội dung cho khách (không bài "Đọc thêm" hợp mã, không trường) không còn chiếm số (trước: 03 → 05).
 - Phần thêm sau khi admin đã lưu thứ tự các phần nay chèn đúng sau phần liền trước (trước: dồn xuống cuối).
 - Web chính: nhánh `web/menu-holland` (mục menu "Trắc nghiệm Holland", dùng chung `CRM_HOLLAND_URL` của Tuấn), chưa chạy test vì máy thiếu PHP 8.4, chưa gộp.
-- **Cập nhật máy chủ:** `git pull` → `composer install --no-dev` → `php artisan migrate --force` → `php artisan db:seed --class=SettingSeeder --force` → `php artisan optimize:clear`.
+- **Cập nhật máy chủ:** `git pull` → `composer install --no-dev` → `php artisan migrate --force` → `php artisan db:seed --class=SettingSeeder --force` → `php artisan db:seed --class=CatalogSeeder --force` (mô tả công việc của nghề, chỉ điền ô trống) → `php artisan db:seed --class=SchoolProgramSeeder --force` (nếu báo cáo chưa có trường) → `php artisan optimize:clear`.
 
 ### Làm bài tại văn phòng và email trùng (04/12/2026, Thầy yêu cầu)
 
