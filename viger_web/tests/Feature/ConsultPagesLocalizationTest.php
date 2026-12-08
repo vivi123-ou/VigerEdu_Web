@@ -69,18 +69,22 @@ class ConsultPagesLocalizationTest extends TestCase
     {
         $this->get('/tu-van/quy-trinh-tu-van')
             ->assertOk()
-            ->assertSee('QUY TRÌNH TƯ VẤN DU HỌC')
-            ->assertSee('Tư vấn miễn phí');
+            ->assertSee('QUY TRÌNH TƯ VẤN TOÀN DIỆN DU HỌC ĐỨC CÙNG VIGER EDU')
+            ->assertSee('Tiếp nhận &amp; tư vấn ban đầu', false)
+            ->assertSee('Lộ trình du học Thạc sĩ Đức')
+            ->assertSee('https://holland.viger.edu.vn/', false)
+            ->assertSee('Phát triển học tập &amp; nghề nghiệp dài hạn', false);
 
         $this->withSession(['locale' => 'en'])
-            ->get('/en/consulting/consulting-process')
+            ->get('/consulting/consulting-process')
             ->assertOk()
             ->assertSeeInOrder(['<title>', 'Consulting Process', 'VIGER.EDU.VN</title>'], false)
-            ->assertSee('STUDY ABROAD CONSULTING PROCESS')
-            ->assertSee('Free consultation')
-            ->assertSee('Support After Arrival')
-            ->assertDontSee('QUY TRÌNH TƯ VẤN DU HỌC')
-            ->assertDontSee('Tư vấn miễn phí');
+            ->assertSee('CONSULTING PROCESS: STUDY IN GERMANY WITH VIGER EDU')
+            ->assertSee('Initial consultation &amp; needs assessment', false)
+            ->assertSee('Competency gap analysis')
+            ->assertSee('Academic &amp; career development', false)
+            ->assertDontSee('QUY TRÌNH TƯ VẤN TOÀN DIỆN')
+            ->assertDontSee('Tiếp nhận');
     }
 
     public function test_admin_page_is_reachable(): void

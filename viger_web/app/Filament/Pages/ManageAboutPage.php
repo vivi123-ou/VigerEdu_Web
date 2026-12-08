@@ -37,6 +37,9 @@ class ManageAboutPage extends Page
 
     protected static ?string $navigationLabel = 'Trang Về chúng tôi';
 
+    /** Không hiện ở sidebar: vào từ Trang tĩnh (EditPage::DEDICATED_ADMIN_PAGES). */
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $title = 'Quản trị giao diện trang Về chúng tôi';
 
     protected static string|UnitEnum|null $navigationGroup = 'Nội dung Website';
@@ -243,7 +246,7 @@ class ManageAboutPage extends Page
                         Action::make('view')
                             ->label('Xem trang Về chúng tôi')
                             ->color('gray')
-                            ->url(fn (): string => url($this->isTranslating() ? '/'.$this->editLocale.'/about-us' : '/ve-chung-toi'), shouldOpenInNewTab: true),
+                            ->url(fn (): string => url(\App\Support\LocalizedUrl::path('/ve-chung-toi', $this->editLocale)), shouldOpenInNewTab: true),
                     ])->sticky(),
                 ]),
         ]);

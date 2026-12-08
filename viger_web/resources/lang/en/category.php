@@ -4,6 +4,7 @@ return [
     // Layout chung các trang danh sách bài viết theo chuyên mục
     'posts_label' => 'Topics & Articles',
     'post_date' => ':month_name :day, :year',
+    'featured' => 'Featured',
     'view_details' => 'View details',
     'empty' => 'There are no articles in this category yet.',
     'latest_posts' => 'Latest Posts',

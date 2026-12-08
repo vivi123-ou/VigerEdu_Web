@@ -535,6 +535,7 @@
                   </span>
                 </div>
               </div>
+              @include('partials.share-bar', ['shareUrl' => url()->current(), 'shareTitle' => $post->title])
             </header>
 
             <!-- Ảnh đại diện nổi bật (nếu có) -->
@@ -553,6 +554,8 @@
             <div class="article-content ck-content">
               {!! $post->content !!}
             </div>
+
+            @include('partials.share-bar', ['shareUrl' => url()->current(), 'shareTitle' => $post->title])
 
             <!-- Tác giả & Giới thiệu (quản trị ở admin) -->
             @if ($showAuthorBox)

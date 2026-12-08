@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\OwnerPasswordResetController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Models\Category;
 use App\Models\Page;
+use App\Support\HomeRedirect;
 use App\Support\LocalizedUrl;
 use Illuminate\Support\Facades\Route;
 
@@ -21,7 +23,14 @@ require __DIR__ . '/crm.php';
 | Slug tiếng Anh lấy từ App\Support\LocalizedUrl::SEGMENTS.
 |--------------------------------------------------------------------------
 */
-Route::view('/', 'welcome')->name('home');
+// Trang chủ: nếu admin bật "Chuyển hướng trang chủ" (chiến dịch) thì chuyển tạm thời (302) sang địa chỉ đã đặt.
+Route::get('/', function () {
+    $target = request()->has(HomeRedirect::BYPASS_QUERY) ? null : HomeRedirect::target();
+
+    return $target
+        ? redirect()->away($target, 302)->header('Cache-Control', 'no-store')
+        : view('welcome');
+})->name('home');
 
 foreach (config('app.supported_locales') as $locale) {
     $isPrimary = $locale === LocalizedUrl::primaryLocale();
@@ -104,6 +113,14 @@ foreach (config('app.supported_locales') as $locale) {
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout']);
+
+// Quên mật khẩu: chỉ tài khoản chính, nhận mã qua email hoặc SMS
+Route::prefix('quen-mat-khau')->name('owner-reset.')->group(function () {
+    Route::get('/', [OwnerPasswordResetController::class, 'show'])->name('request');
+    Route::post('/', [OwnerPasswordResetController::class, 'send'])->middleware('throttle:5,10')->name('send');
+    Route::get('/xac-nhan', [OwnerPasswordResetController::class, 'confirmForm'])->name('confirm');
+    Route::post('/xac-nhan', [OwnerPasswordResetController::class, 'reset'])->middleware('throttle:10,10')->name('reset');
+});
 
 /*
 |--------------------------------------------------------------------------

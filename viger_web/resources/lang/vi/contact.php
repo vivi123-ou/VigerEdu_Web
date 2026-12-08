@@ -6,7 +6,6 @@ return [
     'email' => 'Email',
     'address' => 'Địa chỉ',
     'social' => 'Mạng xã hội',
-    'side_image_alt' => 'Tư vấn viên VIGER EDU',
     'name_placeholder' => 'Tên của bạn',
     'email_placeholder' => 'Email',
     'phone_placeholder' => 'Số điện thoại',

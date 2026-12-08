@@ -32,7 +32,18 @@ class CategoryForm
                                     if ($isPrimary) {
                                         $set('slug', Str::slug($state));
                                     }
-                                }),
+                                })
+                                // Tên tiếng Anh tạo đường dẫn tiếng Anh: không được trùng chuyên mục khác cùng nhóm
+                                ->rule(fn (Get $get, ?Category $record) => $locale === 'en'
+                                    ? function (string $attribute, $value, \Closure $fail) use ($get, $record) {
+                                        $conflict = Category::englishSlugConflict($get('menu_group'), $value, $record?->getKey());
+
+                                        if ($conflict) {
+                                            $fail('Tên tiếng Anh này tạo đường dẫn "'.Str::slug($value).'" trùng với chuyên mục "'
+                                                .$conflict->getTranslation('name', 'vi').'". Hãy đổi tên tiếng Anh, hoặc đổi tên tiếng Anh của chuyên mục kia trước.');
+                                        }
+                                    }
+                                    : null),
                             Textarea::make("description.{$locale}")
                                 ->label('Mô tả chuyên mục'),
                         ]),

@@ -10,98 +10,155 @@ class ConsultProcessPage extends SiteContent
 {
     public const DEFAULTS = [
         // Banner đầu trang
-        'consult_process_hero_pretitle' => 'Đồng hành cùng bạn',
-        'consult_process_hero_title' => 'QUY TRÌNH TƯ VẤN DU HỌC',
-        'consult_process_hero_description' => 'Minh bạch, chuyên nghiệp và tận tâm. Tại VIGER EDU, chúng tôi thiết kế một lộ trình rõ ràng giúp bạn dễ dàng theo dõi từng bước trên hành trình du học Đức của mình.',
+        'consult_process_hero_pretitle' => 'Hướng nghiệp trước – Du học sau',
+        'consult_process_hero_title' => 'QUY TRÌNH TƯ VẤN TOÀN DIỆN DU HỌC ĐỨC CÙNG VIGER EDU',
+        'consult_process_hero_description' => 'Từ định hướng đến nhập học và phát triển nghề nghiệp tại Đức.',
         'consult_process_hero_image' => null, // null => ảnh mặc định bên dưới
-
-        // Các bước quy trình
-        'consult_process_steps_pretitle' => '✨ Quy trình du học',
-        'consult_process_steps_title' => '05 bước đến giảng đường nước Đức',
-        'consult_process_steps' => [
-            ['title' => 'Tư vấn miễn phí', 'description' => 'Đánh giá hồ sơ và định hướng lộ trình phù hợp'],
-            ['title' => 'Luyện tiếng Đức', 'description' => 'Đạt trình độ ngôn ngữ theo yêu cầu của trường'],
-            ['title' => 'Chuẩn bị hồ sơ', 'description' => 'Hoàn thiện đầy đủ giấy tờ và nộp đơn'],
-            ['title' => 'Xin visa', 'description' => 'Hỗ trợ toàn bộ thủ tục visa sinh viên'],
-            ['title' => 'Nhập học & ổn định', 'description' => 'Đồng hành từ ngày đầu đến Đức'],
+        'consult_process_hero_links' => [
+            ['label' => 'Đánh giá Holland miễn phí', 'url' => 'https://holland.viger.edu.vn/'],
+            ['label' => 'Khóa luyện TestAS', 'url' => '/tu-van/luyen-testas'],
+            ['label' => 'Đăng ký tư vấn', 'url' => '/lien-he'],
         ],
 
-        // Dịch vụ tư vấn
-        'consult_process_services_pretitle' => '✨ Dịch vụ tư vấn',
-        'consult_process_services_title' => 'Toàn diện cho du học sinh',
-        'consult_process_services_description' => 'Cung cấp hệ sinh thái dịch vụ trọn gói từ những bước chuẩn bị đầu tiên tại Việt Nam cho tới khi bạn hoàn toàn hòa nhập tại Đức.',
+        // Quy trình: bước 01, hai lộ trình (bước 02–06), các bước chung 07–09
+        'consult_process_steps_pretitle' => '✨ Quy trình tư vấn',
+        'consult_process_steps_title' => '09 bước từ định hướng đến phát triển nghề nghiệp tại Đức',
+        'consult_process_intake' => [
+            [
+                'title' => 'Tiếp nhận & tư vấn ban đầu',
+                'items' => [
+                    'Lắng nghe mục tiêu, nguyện vọng và bối cảnh cá nhân',
+                    'Tư vấn tổng quan về hệ thống giáo dục và cơ hội tại Đức',
+                    'Đề xuất lộ trình phù hợp: Đại học (Bachelor) hoặc Thạc sĩ (Master)',
+                ],
+                'link_label' => 'Đăng ký tư vấn ngay',
+                'link_url' => '/lien-he',
+            ],
+        ],
+        'consult_process_pathways' => [
+            [
+                'title' => 'Lộ trình du học Đại học Đức',
+                'subtitle' => 'Bachelor Pathway',
+                'audience' => 'Dành cho học sinh lớp 11, 12 hoặc sinh viên năm 1, 2 Đại học',
+                'slogan' => 'Discover. Prepare. Grow.',
+                'steps' => [
+                    ['title' => 'Khám phá bản thân & hướng nghiệp', 'items' => ['Làm trắc nghiệm Holland Code miễn phí', 'Phân tích kết quả RIASEC, kết hợp SCCT & Work Values', 'Định hướng nhóm ngành và lộ trình học phù hợp'], 'link_label' => 'Đánh giá Holland miễn phí tại: holland.viger.edu.vn', 'link_url' => 'https://holland.viger.edu.vn/'],
+                    ['title' => 'Đánh giá năng lực toàn diện', 'items' => ['Đánh giá học lực, tư duy học thuật và khả năng tự học', 'Kiểm tra trình độ ngoại ngữ (Anh/Đức)', 'Xác định mức độ sẵn sàng cho du học']],
+                    ['title' => 'Chuẩn bị năng lực học thuật', 'items' => ['Lộ trình ngoại ngữ (IELTS/ tiếng Đức) phù hợp mục tiêu', 'Huấn luyện TestAS chuyên sâu tại VIGER EDU', 'Rèn luyện tư duy, giải đề và thi thử đánh giá kết quả'], 'link_label' => 'Tìm hiểu khóa luyện TestAS: viger.edu.vn/tu-van/luyen-testas', 'link_url' => '/tu-van/luyen-testas'],
+                    ['title' => 'Hoàn thiện hồ sơ & APS', 'items' => ['Hướng dẫn chuẩn bị hồ sơ APS (diện Đại học)', 'Ôn tập và luyện phỏng vấn APS', 'Theo dõi kết quả và tư vấn bước tiếp theo']],
+                    ['title' => 'Chọn trường & ứng tuyển', 'items' => ['Tư vấn ngành, trường, khu vực học tập phù hợp', 'Hoàn thiện hồ sơ và nộp ứng tuyển (uni-assist/ trường)', 'Theo dõi phản hồi và hỗ trợ đến khi có thư mời nhập học']],
+                ],
+            ],
+            [
+                'title' => 'Lộ trình du học Thạc sĩ Đức',
+                'subtitle' => "Master's Pathway",
+                'audience' => 'Dành cho người đã tốt nghiệp Đại học (tại Việt Nam hoặc quốc tế)',
+                'slogan' => 'Specialise. Advance. Transform.',
+                'steps' => [
+                    ['title' => 'Phân tích hồ sơ & mục tiêu nghề nghiệp', 'items' => ['Rà soát bằng cấp, bảng điểm, học phần (ECTS)', 'Đánh giá kinh nghiệm, dự án, thực tập, kỹ năng', 'Làm rõ mục tiêu nghề nghiệp và hướng chuyên môn']],
+                    ['title' => 'Đánh giá khoảng trống năng lực', 'items' => ['Phân tích khoảng trống về kiến thức, kỹ năng, ngoại ngữ', 'Xác định yêu cầu tuyển sinh của ngành/chương trình', 'Xây dựng kế hoạch bổ sung và nâng cao năng lực']],
+                    ['title' => 'Lựa chọn hướng chuyên môn', 'items' => ['Chuyên sâu (Deepen) – Mở rộng (Extend) – Chuyển hướng (Transition)', 'Đối chiếu nền tảng học thuật với yêu cầu chương trình Master', 'Tư vấn ngành gắn với xu hướng nghề nghiệp tại Đức & EU']],
+                    ['title' => 'APS sau Đại học & hồ sơ ứng tuyển', 'items' => ['Hướng dẫn hồ sơ APS (diện Thạc sĩ) và phỏng vấn (nếu áp dụng)', 'Chuẩn bị CV, Motivation Letter, thư giới thiệu', 'Đối chiếu học phần, chuẩn bị hồ sơ ứng tuyển']],
+                    ['title' => 'Chọn chương trình Master & ứng tuyển', 'items' => ['Xây dựng danh sách chương trình phù hợp', 'Liên hệ, trao đổi với trường và bộ phận tuyển sinh', 'Theo dõi tiến trình và nhận thư mời nhập học']],
+                ],
+            ],
+        ],
+        'consult_process_steps' => [
+            ['title' => 'Xin visa & chuẩn bị sang Đức', 'items' => ['Hướng dẫn hồ sơ xin visa du học', 'Tư vấn tài chính, bảo hiểm, nhà ở', 'Chuẩn bị hành trang học tập và sinh hoạt']],
+            ['title' => 'Hòa nhập & thích ứng tại Đức', 'items' => ['Hỗ trợ 90 ngày đầu tại Đức', 'Phương pháp học tập hiệu quả', 'Hòa nhập văn hóa và cuộc sống']],
+            ['title' => 'Phát triển học tập & nghề nghiệp dài hạn', 'items' => ['Định hướng nghiên cứu, thực tập và luận văn', 'Kết nối doanh nghiệp, cơ hội việc làm', 'Tư vấn lộ trình ở lại làm việc sau tốt nghiệp']],
+        ],
+
+        // Giá trị khi đồng hành
+        'consult_process_services_pretitle' => '✨ Giá trị khi đồng hành cùng VIGER EDU',
+        'consult_process_services_title' => 'Hướng nghiệp trước – Du học sau',
+        'consult_process_services_description' => 'Định hướng nghề nghiệp khoa học, lộ trình cá nhân hóa rõ ràng, đội ngũ chuyên gia am hiểu giáo dục Đức và sự đồng hành toàn diện, dài hạn.',
         'consult_process_services' => [
-            [
-                'title' => 'Định hướng Ngành/Trường',
-                'body' => 'Phân tích học bạ, đánh giá năng lực tài chính và định hướng lộ trình vào các trường Đại học hàng đầu.',
-                'icon' => 'book',
-            ],
-            [
-                'title' => 'Hoàn thiện Hồ sơ',
-                'body' => 'Dịch thuật, công chứng, viết Motivation Letter, xin chứng nhận APS và hỗ trợ nộp qua Uni-Assist.',
-                'icon' => 'document',
-            ],
-            [
-                'title' => 'Thủ tục Visa & Tài chính',
-                'body' => 'Hỗ trợ mở tài khoản phong tỏa (Sperrkonto), luyện phỏng vấn Visa trực tiếp với tỷ lệ đỗ cao.',
-                'icon' => 'globe',
-            ],
-            [
-                'title' => 'Hỗ trợ sau khi bay',
-                'body' => 'Tìm kiếm nhà ở, đón tại sân bay, hướng dẫn đăng ký hộ khẩu (Anmeldung) và nhập học tại trường.',
-                'icon' => 'users',
-            ],
+            ['title' => 'Lộ trình cá nhân', 'body' => 'Lộ trình cá nhân hóa rõ ràng, phù hợp mục tiêu của từng bạn.', 'icon' => 'target'],
+            ['title' => 'Chuyên gia', 'body' => 'Đội ngũ chuyên gia am hiểu hệ thống giáo dục Đức.', 'icon' => 'users'],
+            ['title' => 'Hỗ trợ thủ tục', 'body' => 'Hỗ trợ thủ tục toàn diện, minh bạch.', 'icon' => 'layers'],
+            ['title' => 'Đồng hành dài hạn', 'body' => 'Đồng hành từ chuẩn bị đến sau nhập học.', 'icon' => 'infinity'],
         ],
     ];
 
-    public const JSON_KEYS = ['consult_process_steps', 'consult_process_services'];
+    public const JSON_KEYS = ['consult_process_hero_links', 'consult_process_intake', 'consult_process_pathways', 'consult_process_steps', 'consult_process_services'];
 
-    /** Trường cần dịch trong mỗi mục của các danh sách (icon dùng chung). */
+    /** Trường cần dịch trong mỗi mục của các danh sách (icon, đường dẫn dùng chung). */
     public const TRANSLATABLE_ITEM_FIELDS = [
-        'consult_process_steps' => ['title', 'description'],
+        'consult_process_hero_links' => ['label'],
+        'consult_process_intake' => ['title', 'items', 'link_label'],
+        'consult_process_pathways' => ['title', 'subtitle', 'audience', 'slogan', 'steps'],
+        'consult_process_steps' => ['title', 'items'],
         'consult_process_services' => ['title', 'body'],
     ];
 
     /** Bản tiếng Anh mặc định. */
     public const TRANSLATIONS = [
         'en' => [
-            // Banner đầu trang
-            'consult_process_hero_pretitle' => 'By your side',
-            'consult_process_hero_title' => 'STUDY ABROAD CONSULTING PROCESS',
-            'consult_process_hero_description' => 'Transparent, professional and dedicated. At VIGER EDU, we design a clear pathway so you can easily follow every step of your journey to study in Germany.',
-
-            // Các bước quy trình
-            'consult_process_steps_pretitle' => '✨ Study abroad process',
-            'consult_process_steps_title' => '5 steps to a German university',
-            'consult_process_steps' => [
-                ['title' => 'Free consultation', 'description' => 'Profile assessment and a personalized study plan'],
-                ['title' => 'German language training', 'description' => 'Reach the language level your university requires'],
-                ['title' => 'Application preparation', 'description' => 'Complete all documents and submit your application'],
-                ['title' => 'Student visa', 'description' => 'Full support with the student visa process'],
-                ['title' => 'Enrollment & settling in', 'description' => 'By your side from your first day in Germany'],
+            'consult_process_hero_pretitle' => 'Career guidance first – Study abroad next',
+            'consult_process_hero_title' => 'CONSULTING PROCESS: STUDY IN GERMANY WITH VIGER EDU',
+            'consult_process_hero_description' => 'From career orientation to university admission and long-term development.',
+            'consult_process_hero_links' => [
+                ['label' => 'Free Holland Code assessment'],
+                ['label' => 'TestAS training programme'],
+                ['label' => 'Book a consultation'],
             ],
 
-            // Dịch vụ tư vấn
-            'consult_process_services_pretitle' => '✨ Consulting services',
-            'consult_process_services_title' => 'Comprehensive support for students',
-            'consult_process_services_description' => 'A complete ecosystem of services, from your very first preparations in Vietnam until you are fully settled in Germany.',
+            'consult_process_steps_pretitle' => '✨ Consulting process',
+            'consult_process_steps_title' => '9 steps from career orientation to a career in Germany',
+            'consult_process_intake' => [
+                [
+                    'title' => 'Initial consultation & needs assessment',
+                    'items' => [
+                        'Understand your goals, interests and background',
+                        "Overview of Germany's education system and opportunities",
+                        'Recommend a suitable pathway: Bachelor or Master',
+                    ],
+                    'link_label' => 'Book a consultation now',
+                ],
+            ],
+            'consult_process_pathways' => [
+                [
+                    'title' => 'Bachelor Pathway',
+                    'subtitle' => 'Study in Germany – Bachelor',
+                    'audience' => 'For high school students (Grades 11–12) or university students (Year 1–2)',
+                    'slogan' => 'Discover. Prepare. Grow.',
+                    'steps' => [
+                        ['title' => 'Self-discovery & career orientation', 'items' => ['Take the Holland Code (RIASEC) test – Free', 'Analyse results with SCCT & Work Values', 'Identify suitable fields and study directions'], 'link_label' => 'Free Holland Code Test: holland.viger.edu.vn', 'link_url' => 'https://holland.viger.edu.vn/'],
+                        ['title' => 'Comprehensive capability assessment', 'items' => ['Evaluate academic performance and learning ability', 'Check language proficiency (English/German)', 'Determine your readiness for study in Germany']],
+                        ['title' => 'Academic preparation & TestAS', 'items' => ['Language roadmap (IELTS / German)', "Join VIGER EDU's TestAS training programme", 'Develop academic thinking and problem-solving skills'], 'link_label' => 'TestAS Training Programme: viger.edu.vn/tu-van/luyen-testas', 'link_url' => '/tu-van/luyen-testas'],
+                        ['title' => 'Application preparation & APS', 'items' => ['Guidance on APS application (Bachelor)', 'Prepare and practise for the APS interview (if applicable)', 'Track your application and next steps']],
+                        ['title' => 'University selection & application', 'items' => ['Match suitable universities and study programmes', 'Complete and submit applications (uni-assist / directly)', 'Follow up on results and admission letters']],
+                    ],
+                ],
+                [
+                    'title' => "Master's Pathway",
+                    'subtitle' => "Study in Germany – Master's",
+                    'audience' => 'For university graduates (from Vietnam or internationally)',
+                    'slogan' => 'Specialise. Advance. Transform.',
+                    'steps' => [
+                        ['title' => 'Profile analysis & career goals', 'items' => ['Review your degree, transcript and academic background', 'Assess work experience, projects and competencies', 'Clarify your career goals and specialisation needs']],
+                        ['title' => 'Competency gap analysis', 'items' => ['Identify gaps in knowledge, skills and language', 'Review admission requirements of target programmes', 'Build a plan to bridge the gaps']],
+                        ['title' => 'Choose your specialisation strategy', 'items' => ['Deepen: specialise in your current field', 'Extend: combine with new technologies or skills', 'Transition: move to a new but related field', "Select suitable Master's programmes in Germany & the EU"]],
+                        ['title' => 'APS (for Master, if applicable) & application', 'items' => ["Guidance on APS for Master's (when required)", 'Prepare CV, Motivation Letter and academic documents', 'Translate and verify certificates, then submit applications']],
+                        ['title' => 'Programme selection & application', 'items' => ["Shortlist Master's programmes that fit your profile", 'Communicate with universities and admissions offices', 'Follow up on application status and admission offers']],
+                    ],
+                ],
+            ],
+            'consult_process_steps' => [
+                ['title' => 'Visa & pre-departure preparation', 'items' => ['Guidance on student visa application', 'Financial planning, health insurance and housing', 'Prepare for study, daily life and integration']],
+                ['title' => 'Settlement & adaptation in Germany', 'items' => ['Support during the first 90 days in Germany', 'Effective study methods and time management', 'Cultural adaptation and everyday life in Germany']],
+                ['title' => 'Academic & career development', 'items' => ['Research, internships and thesis guidance', 'Connect with companies and job opportunities', 'Plan your career pathway in Germany and the EU']],
+            ],
+
+            'consult_process_services_pretitle' => '✨ The value you receive with VIGER EDU',
+            'consult_process_services_title' => 'Career guidance first – Study abroad next',
+            'consult_process_services_description' => 'Career orientation, a personalised study pathway, German education experts and comprehensive long-term support.',
             'consult_process_services' => [
-                [
-                    'title' => 'Choosing a Field & University',
-                    'body' => 'Review of your academic records, assessment of your finances and a pathway into Germany\'s top universities.',
-                ],
-                [
-                    'title' => 'Application Preparation',
-                    'body' => 'Translation, notarization, Motivation Letter writing, APS certification and support with applying via Uni-Assist.',
-                ],
-                [
-                    'title' => 'Visa & Financial Procedures',
-                    'body' => 'Help opening a blocked account (Sperrkonto) and one-on-one visa interview practice with a high success rate.',
-                ],
-                [
-                    'title' => 'Support After Arrival',
-                    'body' => 'Finding accommodation, airport pickup, guidance on residence registration (Anmeldung) and university enrollment.',
-                ],
+                ['title' => 'A personalised study plan', 'body' => 'A clear pathway built around your own goals.'],
+                ['title' => 'Experienced experts', 'body' => 'Guidance from experts who know the German education system.'],
+                ['title' => 'Step-by-step support', 'body' => 'Support at every step, from application to arrival.'],
+                ['title' => 'Long-term support', 'body' => 'Long-term academic and career support.'],
             ],
         ],
     ];
@@ -120,6 +177,9 @@ class ConsultProcessPage extends SiteContent
         'home' => ['Nhà ở', 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
         'plane' => ['Máy bay / Bay', 'M12 19l9 2-9-18-9 18 9-2zm0 0v-8'],
         'language' => ['Ngôn ngữ', 'M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129'],
+        'target' => ['Mục tiêu', 'M12 21a9 9 0 100-18 9 9 0 000 18zm0-4a5 5 0 100-10 5 5 0 000 10zm0-4a1 1 0 100-2 1 1 0 000 2z'],
+        'layers' => ['Các lớp / Thủ tục', 'M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5M3 16l9 5 9-5'],
+        'infinity' => ['Vô cực / Dài hạn', 'M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z'],
         'check' => ['Dấu tích / Hoàn thành', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
     ];
 

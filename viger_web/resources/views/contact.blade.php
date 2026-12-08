@@ -81,21 +81,78 @@
     </div>
   </section>
 
-  <!-- CONTACT SECTION -->
-  <section style="padding: 6rem 0; background-color: var(--bg-main)">
-    <div class="page-container">
-      <div class="hero-grid">
-        <!-- Cột trái: Tiêu đề và 4 thẻ thông tin -->
-        <div class="animate-hidden">
+  <!-- LIÊN HỆ: trái = khung nhập thông tin (hiện trước trên điện thoại), phải = thông tin liên lạc -->
+  <section id="dang-ky" style="padding: 5rem 0; background-color: var(--bg-main)">
+    <div class="page-container contact-layout">
+      <!-- Cột trái: khung nhập thông tin -->
+      <div class="cta-section contact-form-panel animate-hidden">
+      <div class="cta-content">
+        <div class="section-pretitle" style="justify-content: center; margin-bottom: 1rem">
+          <span style="color: var(--accent-alt); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;"
+            >{{ $c['contact_form_pretitle'] }}</span
+          >
+        </div>
+        <h2 class="cta-title">{!! ContactPage::highlight($c['contact_form_title']) !!}</h2>
+        <p class="cta-desc">
+          {{ $c['contact_form_description'] }}
+        </p>
+      </div>
+
+      <div style="background: rgba(255, 255, 255, 0.05); padding: 2.5rem; border-radius: var(--radius-2xl); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);">
+
+        {{-- Thông báo gửi thành công --}}
+        @if (session('status'))
+          <div style="margin-bottom: 1.5rem; padding: 14px 20px; border-radius: var(--radius-xl); background: rgba(72, 187, 120, 0.2); border: 1px solid rgba(72, 187, 120, 0.5); color: #fff; text-align: center;">
+            {{ session('status') }}
+          </div>
+        @endif
+
+        <form action="{{ localized_url('/lien-he') }}" method="POST">
+          @csrf
+
+          <div style="margin-bottom: 1.5rem">
+            <input type="text" name="name" value="{{ old('name') }}" placeholder="{{ __('contact.name_placeholder') }}" required style="{{ $inputStyle }}" />
+            @error('name')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
+          </div>
+
+          <div style="margin-bottom: 1.5rem">
+            <input type="email" name="email" value="{{ old('email') }}" placeholder="{{ __('contact.email_placeholder') }}" required style="{{ $inputStyle }}" />
+            @error('email')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
+          </div>
+
+          <div style="margin-bottom: 1.5rem">
+            <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="{{ __('contact.phone_placeholder') }}" required style="{{ $inputStyle }}" />
+            @error('phone')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
+          </div>
+
+          <div style="margin-bottom: 1.5rem">
+            <textarea name="message" rows="4" placeholder="{{ __('contact.message_placeholder') }}" style="{{ $inputStyle }}">{{ old('message') }}</textarea>
+            @error('message')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
+          </div>
+
+          <div style="text-align: center; margin-top: 2rem">
+            <button type="submit" class="btn-red" style="width: 100%; padding: 14px 40px; font-size: 1.05rem">
+              {{ $c['contact_form_button'] }}
+            </button>
+            <p style="margin-top: 12px; font-size: 0.85rem; line-height: 1.5; color: var(--accent-alt)">
+              {{ \App\Http\Controllers\ContactController::consentText() }}
+            </p>
+          </div>
+        </form>
+      </div>
+      </div>
+
+      <!-- Cột phải: thông tin liên lạc -->
+      <div class="contact-info-panel animate-hidden delay-100">
           <h2
             class="about-heading"
-            style="font-size: clamp(2.5rem, 4vw, 3rem); line-height: 1.25; margin-bottom: 3rem; color: var(--text-primary);"
+            style="font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.25; margin-bottom: 2rem; color: var(--text-primary);"
           >
             {{ $c['contact_heading'] }}<br />
             <span style="color: var(--accent-main)">{{ $c['contact_heading_highlight'] }}</span>
           </h2>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
             @foreach ($contactCards as $card)
               <div
                 class="timeline-step"
@@ -158,79 +215,20 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- Cột phải: Hình ảnh nhân vật chỉ tay -->
-        <div class="hero-image animate-hidden delay-100" style="text-align: center">
-          <img
-            src="{{ ContactPage::imageUrl($c['contact_side_image'], ContactPage::DEFAULT_SIDE_IMAGE) }}"
-            alt="{{ __('contact.side_image_alt') }}"
-            style="border: 4px solid var(--accent-main); border-radius: var(--radius-2xl); padding: 0; display: block; margin: 0 auto; box-shadow: 0 20px 40px -12px rgba(193, 18, 31, 0.35)"
-          />
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT FORM SECTION -->
-  <section id="dang-ky" class="cta-section animate-hidden" style="margin: 4rem 1.5rem">
-    <div class="page-container">
-      <div class="cta-content">
-        <div class="section-pretitle" style="justify-content: center; margin-bottom: 1rem">
-          <span style="color: var(--accent-alt); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;"
-            >{{ $c['contact_form_pretitle'] }}</span
-          >
-        </div>
-        <h2 class="cta-title">{!! ContactPage::highlight($c['contact_form_title']) !!}</h2>
-        <p class="cta-desc">
-          {{ $c['contact_form_description'] }}
-        </p>
-      </div>
-
-      <div style="max-width: 600px; margin: 0 auto; background: rgba(255, 255, 255, 0.05); padding: 2.5rem; border-radius: var(--radius-2xl); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);">
-
-        {{-- Thông báo gửi thành công --}}
-        @if (session('status'))
-          <div style="margin-bottom: 1.5rem; padding: 14px 20px; border-radius: var(--radius-xl); background: rgba(72, 187, 120, 0.2); border: 1px solid rgba(72, 187, 120, 0.5); color: #fff; text-align: center;">
-            {{ session('status') }}
-          </div>
-        @endif
-
-        <form action="{{ localized_url('/lien-he') }}" method="POST">
-          @csrf
-
-          <div style="margin-bottom: 1.5rem">
-            <input type="text" name="name" value="{{ old('name') }}" placeholder="{{ __('contact.name_placeholder') }}" required style="{{ $inputStyle }}" />
-            @error('name')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
-          </div>
-
-          <div style="margin-bottom: 1.5rem">
-            <input type="email" name="email" value="{{ old('email') }}" placeholder="{{ __('contact.email_placeholder') }}" required style="{{ $inputStyle }}" />
-            @error('email')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
-          </div>
-
-          <div style="margin-bottom: 1.5rem">
-            <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="{{ __('contact.phone_placeholder') }}" required style="{{ $inputStyle }}" />
-            @error('phone')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
-          </div>
-
-          <div style="margin-bottom: 1.5rem">
-            <textarea name="message" rows="4" placeholder="{{ __('contact.message_placeholder') }}" style="{{ $inputStyle }}">{{ old('message') }}</textarea>
-            @error('message')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
-          </div>
-
-          <div style="text-align: center; margin-top: 2rem">
-            <button type="submit" class="btn-red" style="width: 100%; padding: 14px 40px; font-size: 1.05rem">
-              {{ $c['contact_form_button'] }}
-            </button>
-            <p style="margin-top: 12px; font-size: 0.85rem; line-height: 1.5; color: var(--accent-alt)">
-              {{ \App\Http\Controllers\ContactController::consentText() }}
-            </p>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
+  @push('styles')
+    <style>
+      .contact-layout { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: start; }
+      @media (min-width: 1024px) { .contact-layout { grid-template-columns: 1fr 1fr; } }
+      .contact-form-panel { margin: 0; padding: 3rem 1.5rem; }
+      @media (min-width: 768px) { .contact-form-panel { padding: 3rem 2.5rem; } }
+      .contact-form-panel .cta-title { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+      .contact-form-panel .cta-desc { margin-bottom: 2rem; }
+    </style>
+  @endpush
 
   <!-- MAP SECTION -->
   @php $mapSrc = ContactPage::mapSrc($c['contact_map_url']); @endphp

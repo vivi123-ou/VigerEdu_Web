@@ -33,6 +33,7 @@ class BlogController extends Controller
         // Chế độ tiếng Anh: lấy cả bài của chuyên mục tiếng Anh riêng (vd. Tổng quan => German education overview)
         $posts = $this->visiblePosts()
             ->whereIn('category_id', $category?->languageFamilyIds() ?? [])
+            ->with('category.englishVersion')
             ->latest()
             ->paginate(6);
 
@@ -57,6 +58,7 @@ class BlogController extends Controller
 
         $posts = $this->visiblePosts()
             ->whereIn('category_id', $category->languageFamilyIds())
+            ->with('category.englishVersion')
             ->latest()
             ->paginate(6);
 

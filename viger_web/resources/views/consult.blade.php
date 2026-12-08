@@ -1,22 +1,14 @@
 @extends('layouts.app')
 
-@section('title', __('consult.page_title'))
+@use('App\Support\ConsultLandingPage')
 
 @php
-  // Icon của 4 bước (thuộc tính d của <path>), chữ lấy từ lang/{locale}/consult.php theo cùng vị trí.
-  $stepIcons = [
-    'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
-    'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
-    'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
-    'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-  ];
-  $steps = collect(__('consult.steps'))
-    ->map(fn (array $step, int $index) => $step + ['icon' => $stepIcons[$index] ?? ''])
-    ->all();
-
-  // Điều kiện du học hệ Đại học
-  $requirements = __('consult.requirements');
+  $c = ConsultLandingPage::all();
+  $heroImg = ConsultLandingPage::imageUrl($c['consult_landing_hero_image'], ConsultLandingPage::DEFAULT_HERO_IMAGE);
+  $reqImg = ConsultLandingPage::imageUrl($c['consult_landing_requirements_image'], ConsultLandingPage::DEFAULT_REQUIREMENTS_IMAGE);
 @endphp
+
+@section('title', $c['consult_landing_page_title'])
 
 {{-- CSS riêng của trang (cần @stack('styles') trong layout) --}}
 @push('styles')
@@ -270,7 +262,7 @@
         padding: 10rem 0 6rem;
         background-image:
           linear-gradient(135deg, rgba(20, 20, 20, 0.9) 0%, rgba(66, 180, 146, 0.8) 100%),
-          url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=80');
+          url('{{ $heroImg }}');
         background-size: cover;
         background-position: center;
         border-bottom: 4px solid var(--accent-alt);
@@ -280,14 +272,14 @@
         <div class="text-center animate-hidden">
           <div class="section-pretitle" style="justify-content: center; margin-bottom: 1rem">
             <span style="color: var(--accent-alt); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;"
-              >{{ __('consult.hero_pretitle') }}</span
+              >{{ $c['consult_landing_hero_pretitle'] }}</span
             >
           </div>
           <h1 class="hero-heading" style="color: white; margin-bottom: 1rem">
-            {{ __('consult.hero_title') }}
+            {{ $c['consult_landing_hero_title'] }}
           </h1>
           <p class="cta-desc" style="max-width: 750px; margin: 1.5rem auto 2.5rem; font-weight: 300;">
-            {{ __('consult.hero_description') }}
+            {{ $c['consult_landing_hero_description'] }}
           </p>
         </div>
       </div>
@@ -297,14 +289,14 @@
     <section class="consult-section">
       <div class="consult-container">
         <div class="section-heading-center animate-hidden">
-          <h2>{{ __('consult.steps_heading') }}</h2>
+          <h2>{{ $c['consult_landing_steps_heading'] }}</h2>
           <p>
-            {{ __('consult.steps_description') }}
+            {{ $c['consult_landing_steps_description'] }}
           </p>
         </div>
 
         <div class="steps-grid">
-          @foreach ($steps as $step)
+          @foreach ($c['consult_landing_steps'] as $step)
             <div class="step-card animate-hidden delay-{{ $loop->iteration * 100 }}">
               <div class="step-number">{{ $loop->iteration }}</div>
               <div class="step-icon">
@@ -318,7 +310,7 @@
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    d="{{ $step['icon'] }}"
+                    d="{{ ConsultLandingPage::iconPath($step['icon'] ?? null) }}"
                   />
                 </svg>
               </div>
@@ -335,16 +327,16 @@
       <div class="consult-container req-grid">
         <div class="req-img animate-hidden delay-100">
           <img
-            src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80"
-            alt="{{ __('consult.requirements_image_alt') }}"
+            src="{{ $reqImg }}"
+            alt="{{ $c['consult_landing_requirements_image_alt'] }}"
           />
         </div>
         <div class="req-content animate-hidden delay-300">
           <h2 style="font-size: 2rem; color: var(--text-primary); font-weight: 800; margin-bottom: 2rem;">
-            {{ __('consult.requirements_heading') }}
+            {{ $c['consult_landing_requirements_heading'] }}
           </h2>
           <ul class="req-list">
-            @foreach ($requirements as $req)
+            @foreach ($c['consult_landing_requirements'] as $req)
               <li class="req-item">
                 <div class="req-icon">
                   <svg

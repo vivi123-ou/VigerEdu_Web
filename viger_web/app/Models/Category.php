@@ -200,8 +200,33 @@ class Category extends Model
     {
         $categories = static::with('englishVersion')->where('menu_group', $group)->get();
 
-        return $categories->firstWhere('slug', $urlSlug)
-            ?? $categories->first(fn (Category $category) => $category->urlSlug('en') === $urlSlug);
+        if ($exact = $categories->firstWhere('slug', $urlSlug)) {
+            return $exact;
+        }
+
+        // Trùng slug tiếng Anh (vd. chuyên mục cũ đã ẩn và chuyên mục mới cùng tên "Master studies"):
+        // ưu tiên chuyên mục đang hiện trên menu.
+        return $categories
+            ->filter(fn (Category $category) => $category->urlSlug('en') === $urlSlug)
+            ->sortByDesc(fn (Category $category) => (int) $category->is_in_menu)
+            ->first();
+    }
+
+    /** Chuyên mục khác cùng nhóm menu có cùng đường dẫn tiếng Anh với tên tiếng Anh $englishName (nếu có). */
+    public static function englishSlugConflict(?string $group, ?string $englishName, ?int $ignoreId = null): ?Category
+    {
+        $englishSlug = Str::slug((string) $englishName);
+
+        if ($englishSlug === '' || ! isset(self::GROUP_PREFIXES[(string) $group])) {
+            return null;
+        }
+
+        return static::with('englishVersion')
+            ->where('menu_group', $group)
+            ->whereNull('translation_of_id')
+            ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
+            ->get()
+            ->first(fn (Category $category) => $category->urlSlug('en') === $englishSlug || $category->slug === $englishSlug);
     }
 
     public function scopeInMenu(Builder $query, ?string $group = null): Builder

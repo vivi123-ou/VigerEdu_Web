@@ -485,6 +485,8 @@
           <button type="submit" class="btn-login" id="btn-login">Đăng nhập</button>
         </form>
 
+        <p style="text-align:center;margin-top:1rem;font-size:.875rem"><a href="{{ route('owner-reset.request') }}">Quên mật khẩu?</a></p>
+
         <a href="{{ url('/') }}" class="back-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="19" y1="12" x2="5" y2="12" />

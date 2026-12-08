@@ -38,7 +38,7 @@ class ManageContactPage extends Page
     protected static ?int $navigationSort = 50;
 
     /** Ảnh upload: lưu giá trị thô (không điền ảnh mặc định vào FileUpload). */
-    private const IMAGE_KEYS = ['contact_hero_image', 'contact_side_image'];
+    private const IMAGE_KEYS = ['contact_hero_image'];
 
     /** Group của từng key trong bảng settings (key dùng chung giữ nguyên group cũ). */
     private const GROUPS = [
@@ -58,7 +58,6 @@ class ManageContactPage extends Page
         'contact_phone' => 'Số điện thoại liên hệ',
         'contact_email' => 'Email liên hệ',
         'contact_address' => 'Địa chỉ liên hệ',
-        'contact_side_image' => 'Liên hệ: Ảnh minh họa',
         'social_facebook' => 'Link Facebook',
         'social_tiktok' => 'Link TikTok',
         'social_youtube' => 'Link YouTube',
@@ -160,13 +159,6 @@ class ManageContactPage extends Page
                             ->rows(2)
                             ->helperText('Xuống dòng sẽ được giữ nguyên khi hiển thị.')
                             ->columnSpanFull(),
-                        $this->shared(FileUpload::make('contact_side_image')
-                            ->label('Ảnh minh họa bên phải')
-                            ->helperText('Bỏ trống để dùng ảnh mặc định.')
-                            ->image()
-                            ->disk('public')
-                            ->directory('contact')
-                            ->columnSpanFull()),
                     ])->columns(2),
 
                 Section::make('Mạng xã hội')

@@ -56,6 +56,11 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
+            // Link quên mật khẩu (tài khoản chính) + thông báo sau khi đặt lại mật khẩu
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): string => view('filament.auth.forgot-password-link')->render(),
+            )
             // CKEditor 5 cho field App\Filament\Forms\Components\CKEditor
             ->renderHook(
                 PanelsRenderHook::HEAD_END,

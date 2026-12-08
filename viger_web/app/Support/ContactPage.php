@@ -23,7 +23,6 @@ class ContactPage extends SiteContent
         'contact_phone' => '(084) 819949968',
         'contact_email' => 'info@spn.com.vn', // dùng chung với Footer
         'contact_address' => "6 Phùng Khắc Khoan,\nPhường Sài Gòn, TP.HCM",
-        'contact_side_image' => null,
 
         // Mạng xã hội (dùng chung với Footer)
         'social_facebook' => 'https://www.facebook.com/duhocVIGER',
@@ -60,8 +59,6 @@ class ContactPage extends SiteContent
     ];
 
     public const DEFAULT_HERO_IMAGE = 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1600&q=80';
-
-    public const DEFAULT_SIDE_IMAGE = 'img/contact man.png';
 
     /** Chấp nhận cả link embed lẫn nguyên đoạn <iframe ...> dán từ Google Maps; chỉ cho phép https. */
     public static function mapSrc(?string $value): ?string

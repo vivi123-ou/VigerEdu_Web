@@ -7,12 +7,37 @@
 @php
   $content = ConsultProcessPage::all();
   $heroImg = ConsultProcessPage::imageUrl($content['consult_process_hero_image'], ConsultProcessPage::DEFAULT_HERO_IMAGE);
+  $intake = $content['consult_process_intake'][0] ?? null;
+  $pathways = $content['consult_process_pathways'] ?? [];
   $steps = $content['consult_process_steps'] ?? [];
+  $heroLinks = $content['consult_process_hero_links'] ?? [];
+  $pathwayMax = collect($pathways)->map(fn ($p) => count($p['steps'] ?? []))->max() ?? 0;
+  $stepNo = fn (int $n) => sprintf('%02d', $n);
+  $linkUrl = fn (?string $url) => str_starts_with((string) $url, '/') ? localized_url($url) : $url;
   $services = $content['consult_process_services'] ?? [];
 @endphp
 
 @push('styles')
   <style>
+    /* Quy trình 09 bước */
+    .step-list { list-style: none; padding: 0; margin: 0; }
+    .step-list li { position: relative; padding-left: 1.4rem; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.35rem; }
+    .step-list li::before { content: '✓'; position: absolute; left: 0; color: var(--accent-alt); font-weight: 700; }
+    .step-link { display: inline-block; margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: var(--accent-main); }
+    .step-link:hover { text-decoration: underline; }
+    .timeline-step .circle-step { flex-shrink: 0; }
+    .step-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .step-head .circle-step, .step-head .step-title { margin: 0; }
+    .pathway-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; margin-top: 2rem; }
+    @media (min-width: 1024px) { .pathway-grid { grid-template-columns: repeat(2, 1fr); } }
+    .pathway-col { display: flex; flex-direction: column; gap: 1.25rem; }
+    .pathway-head { background: var(--text-primary); color: #fff; border-radius: var(--radius-xl); padding: 1.5rem; text-align: center; }
+    .pathway-head h3 { color: #fff; font-size: 1.25rem; margin: 0 0 0.25rem; text-transform: uppercase; }
+    .pathway-head .pathway-sub { color: var(--accent-alt); font-weight: 600; font-size: 0.9rem; margin: 0 0 0.75rem; }
+    .pathway-head p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+    .pathway-head .pathway-slogan { display: inline-block; margin-top: 0.75rem; background: var(--accent-alt); color: var(--text-primary); padding: 0.3rem 1rem; border-radius: var(--radius-full); font-weight: 700; font-size: 0.85rem; opacity: 1; }
+    .timeline-grid.final-steps { margin-top: 2rem; }
+    .hero-links { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
     /* Layout Elements */
     .consult-section {
       padding: 6rem 1.5rem;
@@ -126,6 +151,13 @@
           <p class="cta-desc" style="max-width: 750px; margin: 1.5rem auto 2.5rem; font-weight: 300;">
             {{ $content['consult_process_hero_description'] }}
           </p>
+          @if (count($heroLinks))
+            <div class="hero-links">
+              @foreach ($heroLinks as $link)
+                <a class="cta-pill" href="{{ $linkUrl($link['url'] ?? '') }}" @if (! str_starts_with((string) ($link['url'] ?? ''), '/')) target="_blank" rel="noopener" @endif>{{ $link['label'] ?? '' }}</a>
+              @endforeach
+            </div>
+          @endif
         </div>
       </div>
     </section>
@@ -141,14 +173,54 @@
           <h2 class="section-title">{{ $content['consult_process_steps_title'] }}</h2>
         </div>
 
-        <!-- Trục thời gian 5 bước -->
         <div class="timeline-wrap">
-          <div class="timeline-grid">
+          <!-- Bước 01 -->
+          @if ($intake)
+            <div class="timeline-step animate-hidden">
+              <div class="step-head">
+                <div class="circle-step">01</div>
+                <h3 class="step-title">{{ $intake['title'] ?? '' }}</h3>
+              </div>
+              @include('consult.partials.process-step-body', ['step' => $intake])
+            </div>
+          @endif
+
+          <!-- Hai lộ trình: bước 02–06 -->
+          <div class="pathway-grid">
+            @foreach ($pathways as $pathway)
+              <div class="pathway-col">
+                <div class="pathway-head animate-hidden">
+                  <h3>{{ $pathway['title'] ?? '' }}</h3>
+                  @if (filled($pathway['subtitle'] ?? null))
+                    <p class="pathway-sub">{{ $pathway['subtitle'] }}</p>
+                  @endif
+                  <p>{{ $pathway['audience'] ?? '' }}</p>
+                  @if (filled($pathway['slogan'] ?? null))
+                    <p class="pathway-slogan">{{ $pathway['slogan'] }}</p>
+                  @endif
+                </div>
+                @foreach ($pathway['steps'] ?? [] as $step)
+                  <div class="timeline-step animate-hidden">
+                    <div class="step-head">
+                      <div class="circle-step">{{ $stepNo($loop->iteration + 1) }}</div>
+                      <h4 class="step-title">{{ $step['title'] ?? '' }}</h4>
+                    </div>
+                    @include('consult.partials.process-step-body', ['step' => $step])
+                  </div>
+                @endforeach
+              </div>
+            @endforeach
+          </div>
+
+          <!-- Bước chung 07–09 -->
+          <div class="timeline-grid final-steps">
             @foreach ($steps as $step)
               <div class="timeline-step animate-hidden delay-{{ $loop->iteration * 100 }}">
-                <div class="circle-step">{{ sprintf('%02d', $loop->iteration) }}</div>
-                <h4 class="step-title">{{ $step['title'] ?? '' }}</h4>
-                <p class="step-desc">{{ $step['description'] ?? '' }}</p>
+                <div class="step-head">
+                  <div class="circle-step">{{ $stepNo($loop->iteration + 1 + $pathwayMax) }}</div>
+                  <h4 class="step-title">{{ $step['title'] ?? '' }}</h4>
+                </div>
+                @include('consult.partials.process-step-body', ['step' => $step])
               </div>
             @endforeach
           </div>

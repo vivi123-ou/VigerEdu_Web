@@ -4,6 +4,7 @@ return [
     // Layout chung các trang danh sách bài viết theo chuyên mục
     'posts_label' => 'Chuyên đề & Bài viết',
     'post_date' => ':day tháng :month, :year',
+    'featured' => 'Bài nổi bật',
     'view_details' => 'Xem chi tiết',
     'empty' => 'Chưa có bài viết nào trong chuyên mục này.',
     'latest_posts' => 'Bài Đăng Mới Nhất',

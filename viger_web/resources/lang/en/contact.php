@@ -6,7 +6,6 @@ return [
     'email' => 'Email',
     'address' => 'Address',
     'social' => 'Social media',
-    'side_image_alt' => 'VIGER EDU consultant',
     'name_placeholder' => 'Your name',
     'email_placeholder' => 'Email',
     'phone_placeholder' => 'Phone number',

@@ -21,13 +21,18 @@ class User extends Authenticatable implements FilamentUser, HasName
         'full_name',
         'username',
         'email',
+        'phone',
         'password',
         'role',
         'active',
         'crm_role',
         'must_change_password',
         'crm_team_id',
+        'is_owner',
     ];
+
+    /** Vai trò CRM gán cho nhân sự chỉ cập nhật tin trên web: không có quyền nào trong CRM. */
+    public const WEB_EDITOR_CRM_ROLE = 'web_editor';
 
     /** Bộ nhớ đệm vai trò CRM trong một request (tránh truy vấn lặp khi kiểm tra quyền nhiều lần) */
     protected ?CrmRole $crmRoleCache = null;
@@ -43,6 +48,7 @@ class User extends Authenticatable implements FilamentUser, HasName
             'password' => 'hashed',
             'active' => 'boolean',
             'must_change_password' => 'boolean',
+            'is_owner' => 'boolean',
         ];
     }
 
@@ -181,6 +187,12 @@ class User extends Authenticatable implements FilamentUser, HasName
             'team' => $lead->assigned_to === null || in_array($lead->assigned_to, $this->teamMemberIds(), true),
             default => $lead->assigned_to === $this->id,
         };
+    }
+
+    /** Tài khoản chính của website: quản lý tài khoản nhân sự, khôi phục mật khẩu qua email / điện thoại. */
+    public function isOwner(): bool
+    {
+        return (bool) $this->is_owner;
     }
 
     public function isAdmin(): bool
