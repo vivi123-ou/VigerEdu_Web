@@ -1,7 +1,7 @@
 {{-- CSS dùng chung cho danh sách bài viết (layouts.category và trang Blog tổng). Dùng: @push('styles') @include(...) @endpush --}}
   <style>
     /* Trang danh sách chuyên mục: nền trắng, đường kẻ mảnh, một màu nhấn (đỏ Viger) dùng có chủ đích */
-    .cat-page { background: var(--bg-white); }
+    .cat-page { background: var(--bg-main); border-top: 1px solid var(--border-light); }
     .cat-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -46,13 +46,18 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 24px;
-      padding-bottom: 40px;
+      padding: 16px;
       margin-bottom: 40px;
-      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-white);
+      border: 1px solid #e6e1d6;
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(18, 38, 63, 0.06), 0 12px 32px -16px rgba(18, 38, 63, 0.18);
       text-decoration: none;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
     }
-    @media (min-width: 768px) { .cat-featured { grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; } }
-    .cat-featured-img { aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; background: var(--bg-main); }
+    .cat-featured:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(18, 38, 63, 0.08), 0 20px 40px -16px rgba(18, 38, 63, 0.26); }
+    @media (min-width: 768px) { .cat-featured { grid-template-columns: 1.5fr 1fr; gap: 32px; align-items: center; padding: 16px 32px 16px 16px; } }
+    .cat-featured-img { aspect-ratio: 1.91 / 1; border-radius: 10px; overflow: hidden; background: var(--bg-main); }
     .cat-featured-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cat-featured-label {
       display: inline-flex;
@@ -94,22 +99,22 @@
     .cat-card {
       display: flex;
       flex-direction: column;
-      background: #f4f6f9;
-      border: 1px solid #dde3ea;
+      background: var(--bg-white);
+      border: 1px solid #e6e1d6;
+      box-shadow: 0 1px 3px rgba(18, 38, 63, 0.06), 0 6px 16px -10px rgba(18, 38, 63, 0.16);
       border-radius: 12px;
       overflow: hidden;
       text-decoration: none;
       height: 100%;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .cat-card:hover {
       transform: translateY(-3px);
-      background: #eef1f5;
-      border-color: #c9d2dd;
-      box-shadow: 0 10px 24px -10px rgba(18, 38, 63, 0.22);
+      border-color: #d8d1c2;
+      box-shadow: 0 4px 10px rgba(18, 38, 63, 0.08), 0 16px 32px -14px rgba(18, 38, 63, 0.28);
     }
     /* Ảnh chiếm khoảng 55% chiều cao thẻ */
-    .cat-card-img { aspect-ratio: 4 / 3; background: #e6eaf0; border-bottom: 1px solid #dde3ea; }
+    .cat-card-img { aspect-ratio: 1.91 / 1; background: #efeae0; border-bottom: 1px solid #eee8dc; }
     .cat-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cat-card-body { padding: 16px 20px 20px; display: flex; flex-direction: column; flex: 1; }
     .cat-card-title {
@@ -177,10 +182,11 @@
       font-weight: 600;
       color: var(--text-primary);
       margin: 0;
-      padding-bottom: 12px;
-      border-bottom: 2px solid var(--text-primary);
+      padding-left: 12px;
+      border-left: 3px solid var(--accent-main);
     }
-    .cat-sidebar-list { display: flex; flex-direction: column; }
+    .cat-sidebar-list { display: flex; flex-direction: column; background: var(--bg-white); border: 1px solid #e6e1d6; border-radius: 12px; padding: 0 16px; margin-top: 16px; }
+    .cat-sidebar-item:last-child { border-bottom: 0; }
     .cat-sidebar-item {
       display: flex;
       gap: 16px;
@@ -190,7 +196,7 @@
       text-decoration: none;
       color: var(--text-primary);
     }
-    .cat-sidebar-thumb { width: 112px; aspect-ratio: 4 / 3; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: var(--bg-main); }
+    .cat-sidebar-thumb { width: 120px; aspect-ratio: 1.91 / 1; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: var(--bg-main); }
     .cat-sidebar-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cat-sidebar-text {
       font-size: 0.9375rem;
