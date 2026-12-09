@@ -5,7 +5,7 @@
   </div>
   <div class="cat-featured-body">
     <span class="cat-featured-label">{{ __('category.featured') }}</span>
-    @include('partials.category.post-meta', ['post' => $post, 'light' => true])
+    @include('partials.category.post-meta', ['post' => $post])
     <h2 class="cat-featured-title">{{ $post->title }}</h2>
     @if (filled($post->excerpt))
       <p class="cat-featured-excerpt">{{ $post->excerpt }}</p>

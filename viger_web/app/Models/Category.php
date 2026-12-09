@@ -146,6 +146,11 @@ class Category extends Model
         'blog' => '/blog',
     ];
 
+    /** Chuyên mục menu chính (slug) => tiền tố URL cho các menu con của nó (xem routes/web.php). */
+    public const PARENT_PREFIXES = [
+        'chuong-trinh-hoc' => '/chuong-trinh-hoc',
+    ];
+
     /** Đường dẫn khi hiển thị trên menu: URL tùy chỉnh, nếu trống thì trang chuyên mục. */
     public function menuUrl(): string
     {
@@ -171,6 +176,12 @@ class Category extends Model
 
         if (isset(self::GROUP_PREFIXES[(string) $this->menu_group])) {
             return localized_url(self::GROUP_PREFIXES[(string) $this->menu_group].'/'.$this->urlSlug());
+        }
+
+        // Menu con của chuyên mục menu chính có trang riêng (vd. Chương trình học) => /chuong-trinh-hoc/{slug}
+        $parentSlug = $this->parent_id ? $this->parent?->slug : null;
+        if ($this->menu_group === 'main' && isset(self::PARENT_PREFIXES[(string) $parentSlug])) {
+            return localized_url(self::PARENT_PREFIXES[$parentSlug].'/'.$this->urlSlug());
         }
 
         return localized_url('/blog?category='.$this->id);

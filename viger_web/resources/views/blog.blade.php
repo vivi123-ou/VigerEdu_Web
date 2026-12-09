@@ -99,260 +99,8 @@
       background: white;
     }
 
-    /* Section wrapper */
-    .blog-section {
-      max-width: 80rem;
-      margin: 0 auto;
-      padding: 3rem 1.5rem;
-    }
-
-    /* Section header decoration */
-    .blog-section-label {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-    }
-    .blog-section-label::before {
-      content: "";
-      display: block;
-      width: 2.5rem;
-      height: 2px;
-      background: var(--accent-alt);
-      flex-shrink: 0;
-    }
-    .blog-section-label span {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .blog-section h2 {
-      font-size: clamp(1.6rem, 3vw, 2.2rem);
-      font-weight: 800;
-      color: var(--text-primary);
-      margin-bottom: 2.5rem;
-    }
-
-    /* Featured post */
-    .featured-card {
-      display: grid;
-      grid-template-columns: 1fr;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border-light);
-      background: white;
-      max-width: 62rem; /* giới hạn độ rộng, không kéo hết 80rem */
-      margin: 0 auto;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    @media (min-width: 1024px) {
-      .featured-card {
-        grid-template-columns: 0.9fr 1.1fr; /* ảnh hẹp hơn, chữ rộng hơn */
-      }
-    }
-    .featured-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-xl);
-    }
-    .featured-card-img {
-      position: relative;
-      min-height: 180px;
-      max-height: 260px;
-      overflow: hidden;
-    }
-    @media (min-width: 1024px) {
-      .featured-card-img {
-        max-height: none;
-      }
-    }
-    .featured-card-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-    .featured-card:hover .featured-card-img img {
-      transform: scale(1.05);
-    }
-    .featured-card-img-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 60%);
-      display: flex;
-      align-items: flex-end;
-      padding: 1rem 1.25rem;
-    }
-    .featured-card-img-overlay h3 {
-      color: white;
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1.35;
-      margin: 0;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .featured-card-body {
-      padding: 1.25rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .featured-card-body p {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      line-height: 1.6;
-      margin-bottom: 0.75rem;
-      display: -webkit-box;
-      -webkit-line-clamp: 4; /* cắt đoạn mô tả dài */
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .featured-card-footer {
-      border-top: 1px solid var(--border-light);
-      padding-top: 0.85rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .featured-card-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .read-more-link {
-      color: var(--accent-main);
-      font-weight: 700;
-      font-size: 0.9rem;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-      transition: color 0.2s ease;
-    }
-    .read-more-link:hover {
-      color: var(--accent-hover);
-    }
-
-    /* Post grid */
-    .post-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-    @media (min-width: 640px) {
-      .post-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    @media (min-width: 1024px) {
-      .post-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-    .post-card {
-      background: white;
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--border-light);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      text-decoration: none;
-      color: inherit;
-    }
-    .post-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-    }
-    .post-card-img {
-      height: 200px;
-      overflow: hidden;
-    }
-    .post-card-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-    .post-card:hover .post-card-img img {
-      transform: scale(1.05);
-    }
-    .post-card-body {
-      padding: 1.5rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .post-card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.4;
-      margin-bottom: 0.75rem;
-      transition: color 0.2s ease;
-    }
-    .post-card:hover .post-card-title {
-      color: var(--accent-main);
-    }
-    .post-card-desc {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      line-height: 1.6;
-      margin-bottom: 1.25rem;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .post-card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .post-tag {
-      background: var(--accent-main);
-      color: white;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.25rem 0.7rem;
-      border-radius: 0.4rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    /* Pagination */
-    .pagination {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 3rem;
-    }
-    .page-link {
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--radius-full);
-      background: var(--text-primary);
-      color: var(--bg-white);
-      font-weight: 700;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: all 0.2s ease;
-    }
-    .page-link:hover,
-    .page-link.active {
-      background: var(--accent-main);
-    }
   </style>
+  @include('partials.category.styles')
 @endpush
 
 @section('content')
@@ -425,114 +173,42 @@
       </div>
     </div>
 
-    <!-- 2. BÀI VIẾT NỔI BẬT -->
-    @if ($featured)
-      <section class="blog-section">
-        <div class="blog-section-label animate-hidden">
-          <span>{{ __('blog.featured_label') }}</span>
-        </div>
-        <h2 class="animate-hidden">{{ __('blog.featured_heading') }}</h2>
-
-        <div class="featured-card animate-hidden delay-100">
-          <div class="featured-card-img">
-            <img
-              src="{{ $featured->featured_image_url ?: 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=1000&q=80' }}"
-              alt="{{ $featured->title }}"
-            />
-            <div class="featured-card-img-overlay">
-              <h3>{{ $featured->title }}</h3>
-            </div>
+    <!-- BÀI NỔI BẬT + DANH SÁCH BÀI VIẾT + CỘT BÀI MỚI NHẤT (bố cục chung với trang chuyên mục) -->
+    {{-- Đang tìm kiếm/lọc: ẩn cột bài mới nhất để kết quả không lẫn bài không khớp --}}
+    @php($filtering = $activeCategory !== null || $q !== '')
+    <div class="cat-page">
+      <div class="cat-layout {{ $filtering ? 'is-single' : '' }}">
+        <div>
+          <div class="cat-heading">
+            <h2>{{ __('blog.latest_heading') }}</h2>
+            @if ($posts->total() > 0)
+              <span>{{ trans_choice('category.post_count', $posts->total(), ['count' => $posts->total()]) }}</span>
+            @endif
           </div>
-          <div class="featured-card-body">
-            <div>
-              @if (!empty($featured->excerpt))
-                <p>{{ $featured->excerpt }}</p>
-              @endif
-            </div>
-            <div class="featured-card-footer">
-              <span class="featured-card-meta">
-                {{ $featured->created_at?->format('d/m/Y') }} · Viger EDU
-              </span>
-              <a href="{{ $featured->pageUrl() }}" class="read-more-link">{{ __('blog.read_more') }}</a>
-            </div>
-          </div>
-        </div>
-      </section>
-    @endif
 
-    <!-- 3. BÀI VIẾT MỚI NHẤT -->
-    <section class="blog-section" style="padding-top: 0">
-      <div class="blog-section-label animate-hidden">
-        <span>{{ __('blog.latest_label') }}</span>
+          @if ($featured)
+            @include('partials.category.featured-post', ['post' => $featured])
+          @endif
+
+          @if ($posts->isNotEmpty())
+            <div class="cat-grid">
+              @foreach ($posts as $post)
+                @include('partials.category.post-card', ['post' => $post])
+              @endforeach
+            </div>
+          @elseif (! $featured)
+            <div class="cat-empty"><p>{{ __('category.empty') }}</p></div>
+          @endif
+
+          {{-- $posts->url() giữ ?category= và ?q= nhờ withQueryString() ở controller --}}
+          @include('partials.category.pagination', ['posts' => $posts])
+        </div>
+
+        @unless ($filtering)
+          @include('partials.category.latest-sidebar', ['latestPosts' => $latestPosts])
+        @endunless
       </div>
-      <h2 class="animate-hidden">{{ __('blog.latest_heading') }}</h2>
-
-      @if ($posts->isNotEmpty())
-        <div class="post-grid">
-          @foreach ($posts as $post)
-            <a href="{{ $post->pageUrl() }}" class="post-card animate-hidden">
-              <div class="post-card-img">
-                <img
-                  src="{{ $post->featured_image_url ?: 'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=600&q=80' }}"
-                  alt="{{ $post->title }}"
-                />
-              </div>
-              <div class="post-card-body">
-                <div>
-                  <div class="post-card-title">{{ $post->title }}</div>
-                  @if (!empty($post->excerpt))
-                    <div class="post-card-desc">{{ $post->excerpt }}</div>
-                  @endif
-                </div>
-                <div class="post-card-footer">
-                  @if ($post->category)
-                    <span class="post-tag">{{ $post->category->name }}</span>
-                  @else
-                    <span></span>
-                  @endif
-                  <span class="read-more-link">{{ __('blog.read_more') }}</span>
-                </div>
-              </div>
-            </a>
-          @endforeach
-        </div>
-      @elseif (! $featured)
-        <p style="text-align: center; color: var(--text-muted); padding: 3rem 0;">
-          {{ __('blog.no_results') }}
-        </p>
-      @endif
-
-      {{-- Phân trang: $posts->url() đã giữ ?category= và ?q= nhờ withQueryString() ở controller --}}
-      @if ($posts->lastPage() > 1)
-        <div class="pagination animate-hidden">
-          @if ($posts->currentPage() > 1)
-            <a
-              href="{{ $posts->previousPageUrl() }}"
-              class="page-link"
-              style="background: transparent; color: var(--text-primary)"
-              >&laquo;</a
-            >
-          @endif
-
-          @foreach (range(1, $posts->lastPage()) as $i)
-            <a
-              href="{{ $posts->url($i) }}"
-              class="page-link {{ $i === $posts->currentPage() ? 'active' : '' }}"
-              >{{ $i }}</a
-            >
-          @endforeach
-
-          @if ($posts->hasMorePages())
-            <a
-              href="{{ $posts->nextPageUrl() }}"
-              class="page-link"
-              style="background: transparent; color: var(--text-primary)"
-              >&raquo;</a
-            >
-          @endif
-        </div>
-      @endif
-    </section>
+    </div>
 
     @include('partials.cta-section')
   </main>

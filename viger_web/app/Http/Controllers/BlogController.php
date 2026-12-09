@@ -47,9 +47,14 @@ class BlogController extends Controller
      * Trang chuyên mục thêm từ admin (chưa có view riêng):
      * /giao-duc-tai-duc/{slug}, /tu-van/{slug}, /blog/{slug}. $group truyền qua ->defaults().
      */
-    public function groupCategory(string $slug, string $group)
+    public function groupCategory(string $slug, string $group, ?string $parent = null)
     {
         $category = Category::findByUrlSlug($group, $slug) ?? abort(404);
+
+        // Route menu con (vd. /chuong-trinh-hoc/{slug}): chỉ nhận chuyên mục con của đúng chuyên mục cha
+        if ($parent !== null && $category->parent?->slug !== $parent) {
+            abort(404);
+        }
 
         // Slug của ngôn ngữ khác (vd. vừa bấm chuyển ngôn ngữ) => chuyển về URL đúng của ngôn ngữ đang chọn
         if ($category->urlSlug() !== $slug) {
@@ -109,16 +114,16 @@ class BlogController extends Controller
         $filtering = $categoryId !== null || $keyword !== '';
 
         // Bài nổi bật: chỉ khi không lọc/tìm kiếm
-        $featured = $filtering ? null : $this->visiblePosts()->latest()->first();
+        $featured = $filtering ? null : $this->visiblePosts()->with('category.englishVersion')->latest()->first();
 
         $posts = $this->visiblePosts()
-            ->with('category')
+            ->with('category.englishVersion')
             ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
             // Tìm trong tiêu đề/tóm tắt của ngôn ngữ đang chọn (cột JSON đa ngôn ngữ)
             ->when($keyword !== '', fn ($q) => $q->whereTranslationLike(['title', 'excerpt'], $keyword, [app()->getLocale()]))
             ->when($featured, fn ($q) => $q->whereKeyNot($featured->id))
             ->latest()
-            ->paginate(9)
+            ->paginate(8)
             ->withQueryString(); // giữ ?category= & ?q= khi chuyển trang
 
         return view('blog', [
@@ -127,6 +132,7 @@ class BlogController extends Controller
             'categories' => Category::all(),
             'activeCategory' => $categoryId,
             'q' => $keyword,
+            'latestPosts' => $this->latestPosts(),
         ]);
     }
 }

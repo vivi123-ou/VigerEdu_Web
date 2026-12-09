@@ -88,6 +88,14 @@ foreach (config('app.supported_locales') as $locale) {
                     ->where('slug', '[a-z0-9-]+');
             }
 
+            // Menu con của chuyên mục menu chính (vd. /chuong-trinh-hoc/dai-hoc-theo-16-bang)
+            foreach (Category::PARENT_PREFIXES as $parentSlug => $prefix) {
+                Route::get($path($prefix) . '/{slug}', [BlogController::class, 'groupCategory'])
+                    ->defaults('group', 'main')
+                    ->defaults('parent', $parentSlug)
+                    ->where('slug', '[a-z0-9-]+');
+            }
+
             /*
             | Blog
             */
