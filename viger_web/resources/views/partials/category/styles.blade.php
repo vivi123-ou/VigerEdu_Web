@@ -99,9 +99,9 @@
     .cat-card {
       display: flex;
       flex-direction: column;
-      background: var(--bg-white);
-      border: 1px solid #e6e1d6;
-      box-shadow: 0 1px 3px rgba(18, 38, 63, 0.06), 0 6px 16px -10px rgba(18, 38, 63, 0.16);
+      background: #eef1f5; /* xám nhạt ngả navy, tách khỏi nền kem của trang */
+      border: 1px solid #dce2ea;
+      box-shadow: 0 1px 3px rgba(18, 38, 63, 0.06), 0 6px 16px -10px rgba(18, 38, 63, 0.18);
       border-radius: 12px;
       overflow: hidden;
       text-decoration: none;
@@ -110,11 +110,11 @@
     }
     .cat-card:hover {
       transform: translateY(-3px);
-      border-color: #d8d1c2;
+      border-color: #c7d0dc;
       box-shadow: 0 4px 10px rgba(18, 38, 63, 0.08), 0 16px 32px -14px rgba(18, 38, 63, 0.28);
     }
-    /* Ảnh chiếm khoảng 55% chiều cao thẻ */
-    .cat-card-img { aspect-ratio: 1.91 / 1; background: #efeae0; border-bottom: 1px solid #eee8dc; }
+    /* Ảnh theo tỷ lệ poster 1.91:1 để không cắt chữ */
+    .cat-card-img { aspect-ratio: 1.91 / 1; background: #e2e7ee; border-bottom: 1px solid #dce2ea; }
     .cat-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cat-card-body { padding: 16px 20px 20px; display: flex; flex-direction: column; flex: 1; }
     .cat-card-title {
