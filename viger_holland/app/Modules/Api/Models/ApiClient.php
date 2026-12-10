@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /**
  * Làm gì:   Một ứng dụng được gọi API của Holland (chatbot của Ý, CRM…). Token chỉ hiện một lần lúc cấp; bảng chỉ giữ
  *           SHA-256 của token và 4 ký tự cuối. Thu hồi = tắt is_active.
- * Ai gọi:   AuthenticateApiClient (kiểm tra token), trang "Kết nối API (chatbot)".
+ * Ai gọi:   AuthenticateApiClient (kiểm tra token), trang "Kết nối API".
  * Dữ liệu:  bảng api_clients.
  */
 #[Fillable(['name', 'token_hash', 'token_last4', 'scopes', 'is_active', 'last_used_at', 'created_by'])]

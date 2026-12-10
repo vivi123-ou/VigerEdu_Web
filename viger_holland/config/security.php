@@ -5,7 +5,7 @@
 | Chống truy cập bất thường (App\Modules\System\Services\IpGuard)
 |--------------------------------------------------------------------------
 |
-| Các con số đổi được ở "Cài đặt hệ thống" (bảng settings); ở đây là giá trị mặc định và danh sách đường dò.
+| Các con số đổi được ở "Cài đặt chung" (bảng settings); ở đây là giá trị mặc định và danh sách đường dò.
 | Tấn công từ hàng loạt IP (DDoS) phải chặn ở tầng trước web (Cloudflare, tường lửa của host): xem docs/SO_TAY_SU_DUNG.md mục 6.
 |
 */

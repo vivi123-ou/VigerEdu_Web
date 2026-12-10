@@ -27,7 +27,7 @@ use Tests\TestCase;
 
 /**
  * Báo cáo khách thiết kế mới (03/12/2026): giới thiệu Holland của Thầy + sơ đồ 6 nhóm trước kết quả, tên dài 6 nhóm chỉ trong
- * báo cáo, Đọc thêm lọc theo mã, Tải PDF (bản in), Gửi email (đúng email đã xác nhận, giới hạn số lần), admin "Báo cáo khách"
+ * báo cáo, Đọc thêm lọc theo mã, Tải PDF (bản in), Gửi email (đúng email đã xác nhận, giới hạn số lần), admin "Mẫu báo cáo khách hàng"
  * đổi thứ tự / ẩn / đổi tiêu đề các phần, giới hạn số chữ, xem trước; mở báo cáo không tốn nhiều truy vấn.
  */
 class ReportLayoutTest extends TestCase

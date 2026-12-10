@@ -1,4 +1,4 @@
-{{-- Chân trang khách gọn (chốt 14/11): logo, hotline, email, địa chỉ, bản quyền, link về web chính. Chữ sửa được ở "Trang mở đầu". --}}
+{{-- Chân trang khách gọn (chốt 14/11): logo, hotline, email, địa chỉ, bản quyền, link về web chính. Chữ sửa được ở "Trang giới thiệu". --}}
 @php
     $editing = \App\Support\PageEditor::active() && \App\Support\PageEditor::canEdit('hotline');
     $hotline = setting('hotline');

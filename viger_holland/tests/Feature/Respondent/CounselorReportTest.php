@@ -14,6 +14,7 @@ use App\Modules\Respondent\Services\ReportAccessService;
 use App\Modules\Respondent\Services\ReportForm;
 use App\Modules\Respondent\Support\CounselorLink;
 use Database\Seeders\DatabaseSeeder;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -81,7 +82,7 @@ class CounselorReportTest extends TestCase
         $old = CounselorLink::url($session);
 
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
-        Livewire::test(CrmConnection::class)->callAction('revokeCounselorLinks')->assertNotified('Đã thu hồi mọi link báo cáo tư vấn');
+        Livewire::test(CrmConnection::class)->callAction(TestAction::make('revokeCounselorLinks')->schemaComponent('vung-nguy-hiem', 'content'))->assertNotified('Đã thu hồi mọi link báo cáo tư vấn');
 
         $this->get($old)->assertNotFound();
         $this->get(CounselorLink::url($session))->assertOk();

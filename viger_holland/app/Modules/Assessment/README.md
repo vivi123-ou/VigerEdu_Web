@@ -13,12 +13,12 @@
 - `Models/`;
 - `Support/TestConfig.php`: đọc, ghi, kiểm tra cài đặt. Mọi con số (6 câu, 4,2, 0,25, trọng số…) lấy qua `TestConfig::get()`, không viết cứng;
 - `Policies/QuestionPolicy.php`: quyền `questions.manage`; không ai xóa hẳn câu hỏi;
-- `Filament/Resources/Questions`: trang **Câu hỏi trắc nghiệm** (`/admin/questions`):
+- `Filament/Resources/Questions`: trang **Ngân hàng câu hỏi** (`/admin/questions`):
   - lọc theo nhóm, chủ đề, mức ưu tiên (Cao / Vừa / Thấp), tình trạng (Đang dùng / Tạm ngưng / Nháp); dùng / tạm ngưng nhiều câu; thùng rác;
   - sửa chữ thì phiên bản câu tăng (1.0 → 1.1);
   - đổi con số ưu tiên (trọng số) phải ghi lý do (bảng `question_weight_audits`);
   - câu mới tự đặt mã (R051…) và ở trạng thái Nháp;
-- `Filament/Pages/TestSettings.php`: trang **Cách bốc đề & chấm điểm** (`/admin/test-settings`, quyền `test_settings.manage`), các ô ít dùng nằm trong phần "Nâng cao" thu gọn. Mỗi lần lưu là một phiên bản; có lịch sử và nút "Quay lại bản này".
+- `Filament/Pages/TestSettings.php`: trang **Cấu hình đề thi** (`/admin/test-settings`, quyền `test_settings.manage`), các ô ít dùng nằm trong phần "Nâng cao" thu gọn. Mỗi lần lưu là một phiên bản; có lịch sử và nút "Khôi phục phiên bản này".
 
 **Bộ máy (H2, `Services/`):**
 - `QuestionPicker`: bốc đề. Mỗi nhóm 6 câu "Đang dùng", ngẫu nhiên theo mức ưu tiên (Efraimidis–Spirakis), ít nhất 4 chủ đề, hạn chế lặp câu lần trước trên cùng máy, câu luôn có trong mọi đề, trộn thứ tự; thiếu câu / thiếu chủ đề thì vẫn ra đề và ghi cảnh báo. Có hạt giống ngẫu nhiên để dựng lại đúng đề.

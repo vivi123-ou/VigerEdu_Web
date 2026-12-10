@@ -14,9 +14,9 @@ use Symfony\Component\HttpFoundation\IpUtils;
  *           - IP đang bị chặn → từ chối ngay (đọc cache, không tốn truy vấn mỗi lần);
  *           - dò đường hacker hay dò (/wp-admin, /.env, phpmyadmin…) → 404 + tính vi phạm;
  *           - quá số yêu cầu / phút cho toàn web → 429 + tính vi phạm;
- *           - đủ số vi phạm trong 10 phút → tự chặn IP một thời gian, ghi "Lịch sử thao tác" và log (không ghi dữ liệu khách).
- *           IP trong danh sách cho phép (văn phòng) không bao giờ bị chặn. Con số lấy ở "Cài đặt hệ thống", mặc định config/security.php.
- * Ai gọi:   App\Http\Middleware\GuardAgainstAbuse (mọi yêu cầu), trang "IP bị chặn".
+ *           - đủ số vi phạm trong 10 phút → tự chặn IP một thời gian, ghi "Nhật ký hoạt động" và log (không ghi dữ liệu khách).
+ *           IP trong danh sách cho phép (văn phòng) không bao giờ bị chặn. Con số lấy ở "Cài đặt chung", mặc định config/security.php.
+ * Ai gọi:   App\Http\Middleware\GuardAgainstAbuse (mọi yêu cầu), trang "Chặn IP".
  * Dữ liệu:  blocked_ips, cache (đếm), settings.
  */
 class IpGuard

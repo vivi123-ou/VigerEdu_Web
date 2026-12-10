@@ -3,7 +3,6 @@
 namespace Tests\Feature\Respondent;
 
 use App\Models\User;
-use App\Modules\Assessment\Filament\Pages\OfficeTest;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\CrmSync\Models\CrmOutbox;
 use App\Modules\Respondent\Mail\OtpCodeMail;
@@ -95,7 +94,9 @@ class OfficeTestAndDuplicateEmailTest extends TestCase
         $staff = User::factory()->create(['role' => User::ROLE_STAFF]);
         $this->actingAs($staff);
 
-        $this->get(OfficeTest::getUrl())->assertOk()->assertSee('Mở bài làm cho khách');
+        $this->get(route('filament.admin.pages.dashboard'))->assertOk()
+            ->assertSee('Mở bài làm cho khách')->assertSee(route('admin.office-test.start'), false)
+            ->assertDontSee('Xem trang làm bài như khách')->assertDontSee('Làm bài tại văn phòng');
         $this->post(route('admin.office-test.start'))->assertRedirect(route('test.show'));
 
         $session = $this->answerAll();
@@ -116,7 +117,6 @@ class OfficeTestAndDuplicateEmailTest extends TestCase
         $this->assertTrue($payload['is_test']);
         $this->assertFalse($payload['contact']['email_verified']);
 
-        $this->get(OfficeTest::getUrl())->assertSee('Đã xem báo cáo');
     }
 
     public function test_office_mode_is_not_rate_limited_for_staff_but_customers_still_are(): void
@@ -138,7 +138,8 @@ class OfficeTestAndDuplicateEmailTest extends TestCase
     {
         $counselor = User::factory()->create(['role' => User::ROLE_COUNSELOR]);
         $this->actingAs($counselor);
-        $this->get(OfficeTest::getUrl())->assertNotFound();
+        $this->get(route('filament.admin.pages.dashboard'))->assertOk()
+            ->assertSee('Xem trang làm bài như khách')->assertDontSee(route('admin.office-test.start'), false);
         $this->post(route('admin.office-test.start'))->assertNotFound();
 
         auth()->logout();

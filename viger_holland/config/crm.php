@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 |
 | Theo docs/HOP_DONG_KET_NOI.md mục 2.1 và docs/TU_DIEN_DU_LIEU_CHUNG.xlsx. Khóa bên trái là crm_key của ô form
-| (sửa ở trang "Form khách điền thông tin"), bên phải là vị trí trong gói. Ô có crm_key không nằm ở đây, hoặc
+| (sửa ở trang "Biểu mẫu thông tin"), bên phải là vị trí trong gói. Ô có crm_key không nằm ở đây, hoặc
 | không có crm_key, đi vào extra_fields.{mã ô}. Chỉ gửi ô có giá trị và được đánh dấu gửi CRM (to_crm).
 |
 */

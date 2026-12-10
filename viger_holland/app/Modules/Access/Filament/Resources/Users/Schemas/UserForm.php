@@ -36,7 +36,7 @@ class UserForm
                     ->options(fn () => UserResource::roleOptions())
                     ->required()
                     ->disabled($isSelf)
-                    ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, 'Vai trò quyết định người này được làm việc gì. Xem và đổi ở trang "Phân quyền".'),
+                    ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, 'Vai trò quyết định người này được làm việc gì. Xem và đổi ở trang "Vai trò & phân quyền".'),
                 Toggle::make('is_active')->label('Đang dùng (bỏ tick = khóa)')->default(true)->inline(false)
                     ->disabled($isSelf)
                     ->helperText('Tắt thì người này không đăng nhập được nữa; đang đăng nhập sẽ bị đăng xuất.'),

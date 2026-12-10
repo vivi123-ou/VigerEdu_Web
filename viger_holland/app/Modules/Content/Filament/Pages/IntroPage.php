@@ -30,7 +30,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Làm gì:   Trang "Trang mở đầu": thẻ "Banner" (tiêu đề, giới thiệu, nút, ảnh, báo cáo mẫu) và thẻ "Các khối nội dung"
+ * Làm gì:   Trang "Trang giới thiệu": thẻ "Banner" (tiêu đề, giới thiệu, nút, ảnh, báo cáo mẫu) và thẻ "Các khối nội dung"
  *           (thêm, sửa, kéo thả thứ tự, bật / tắt, xóa các khối dưới banner). Cả hai có "Xem trước" và lịch sử.
  *           Nút "Sửa trực tiếp trên trang" mở trang khách ở chế độ bấm-vào-chữ-để-sửa (PageEditorController).
  * Ai gọi:   Filament (/admin/trang-mo-dau). Quyền: content.manage.
@@ -105,7 +105,7 @@ class IntroPage extends ContentSettingsPage
         $this->resetTable();
         Notification::make()->success()
             ->title($before === IntroBlocks::all() ? 'Không có thay đổi nào' : 'Đã lưu các khối')
-            ->body($before === IntroBlocks::all() ? null : 'Trang mở đầu hiện ngay nội dung mới.')
+            ->body($before === IntroBlocks::all() ? null : 'Trang giới thiệu hiện ngay nội dung mới.')
             ->send();
     }
 
@@ -206,7 +206,7 @@ class IntroPage extends ContentSettingsPage
             ],
             'quiz' => [
                 Textarea::make('intro')->label('Đoạn giới thiệu')->rows(3)->helperText('Gõ {so_cau} để tự hiện số câu của đề.'),
-                TextInput::make('question')->label('Câu hỏi mẫu')->helperText('5 mức sao lấy đúng tên đang dùng trong bài (trang "Cách bốc đề & chấm điểm").'),
+                TextInput::make('question')->label('Câu hỏi mẫu')->helperText('5 mức sao lấy đúng tên đang dùng trong bài (trang "Cấu hình đề thi").'),
                 Repeater::make('items')->label('Các ý ngắn bên cạnh')->addActionLabel('Thêm ý')->maxItems(6)->columns(2)->components([
                     TextInput::make('title')->label('Ý chính')->placeholder('Khoảng 8 phút'),
                     TextInput::make('text')->label('Giải thích ngắn'),

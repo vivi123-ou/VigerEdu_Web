@@ -14,7 +14,7 @@
         <div class="uf">
             <h1 class="uf__title">{{ setting('report_form_title', 'Cập nhật thông tin để xem báo cáo đầy đủ') }}</h1>
             @if ($office ?? false)
-                {{-- Chỉ nhân viên thấy (đang đăng nhập, mở bài từ "Làm bài tại văn phòng"). --}}
+                {{-- Chỉ nhân viên thấy (đang đăng nhập, mở bài từ nút "Mở bài làm cho khách" ở thanh trên trang quản trị). --}}
                 <p class="office-note" role="note">{{ setting('office_form_note', 'Làm bài tại văn phòng: bấm "Xem báo cáo" là báo cáo hiện ngay, không cần mã gửi về email. Kết quả gửi sang CRM với nhãn "Test".') }}</p>
             @endif
 

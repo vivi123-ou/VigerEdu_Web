@@ -275,7 +275,7 @@
                 @endforeach
             </tbody>
         </table>
-        <p class="small muted">Danh sách lấy từ "Trường &amp; vùng" &gt; "Ngành của trường", chỉ để tham khảo khi tư vấn: cần đối chiếu điều kiện đầu vào, ngôn ngữ và học phí trên trang trường trước khi đề xuất cho học sinh.</p>
+        <p class="small muted">Danh sách lấy từ "Trường đại học" &gt; "Ngành của trường", chỉ để tham khảo khi tư vấn: cần đối chiếu điều kiện đầu vào, ngôn ngữ và học phí trên trang trường trước khi đề xuất cho học sinh.</p>
     @endif
 </section>
 

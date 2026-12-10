@@ -41,7 +41,7 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
-    // CRM (crm.viger.edu.vn): có ở đây thì được ưu tiên hơn ô nhập ở trang admin "Gửi khách sang CRM".
+    // CRM (crm.viger.edu.vn): có ở đây thì được ưu tiên hơn ô nhập ở trang admin "Kết nối CRM".
     'crm' => [
         'url' => env('CRM_URL'),
         'token' => env('CRM_TOKEN'),

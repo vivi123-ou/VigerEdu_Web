@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Làm gì:   "Báo cáo tư vấn" 3 tầng cho tư vấn viên (cả người không chuyên), Vân chọn theo demo 03/12/2026:
+ * Làm gì:   "Mẫu báo cáo tư vấn" 3 tầng cho tư vấn viên (cả người không chuyên), Vân chọn theo demo 03/12/2026:
  *           Tầng 1 "Đọc trong 30 giây": câu tóm tắt tự viết + 4 ô đèn (độ tin cậy, độ rõ nét, độ nhất quán, so với lần trước);
  *           Tầng 2 "Dùng khi tư vấn": lục giác có điểm, bảng 6 nhóm (điểm, mức, so với khách khác), ngành + trường, điểm cần hỏi,
  *           nhóm không nên gợi ý; Tầng 3 "Dữ liệu chi tiết": phân bố câu trả lời, điểm từng câu, thời gian từng trang, các lần làm,
@@ -165,7 +165,7 @@ final class CounselorReport
         ];
     }
 
-    /** Mô tả 6 nhóm theo 4 cột (theo bảng Theme Descriptions của SII); admin sửa ở trang "Báo cáo tư vấn". */
+    /** Mô tả 6 nhóm theo 4 cột (theo bảng Theme Descriptions của SII); admin sửa ở trang "Mẫu báo cáo tư vấn". */
     public const THEMES = [
         'R' => ['Máy móc, công cụ, thể thao, làm việc ngoài trời', 'Vận hành thiết bị, lắp ráp, sửa chữa, xây dựng', 'Khéo tay, hiểu cơ khí, phối hợp tay – mắt', 'Thực tế, bền bỉ, thích kết quả nhìn thấy được'],
         'I' => ['Khoa học, y học, toán, nghiên cứu', 'Thí nghiệm, phân tích, giải bài toán khó, đọc tài liệu', 'Tư duy logic, toán, nghiên cứu, viết báo cáo', 'Tò mò, độc lập, ham học hỏi'],

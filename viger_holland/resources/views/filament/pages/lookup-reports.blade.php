@@ -41,7 +41,7 @@
                             </dl>
                         </div>
                         <x-filament::button tag="a" :href="$this->reportUrl($row['uuid'])" icon="heroicon-o-arrow-right" icon-position="after">
-                            Đọc báo cáo đầy đủ
+                            Xem báo cáo
                         </x-filament::button>
                     </div>
                 @endforeach

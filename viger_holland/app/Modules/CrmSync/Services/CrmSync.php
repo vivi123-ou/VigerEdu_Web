@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  *           - queueEvents(): hành vi mới sau khi CRM đã trả mã khách → gói events/1.
  *           Kết nối đang tắt / chưa đủ địa chỉ, token → gói nằm ở trạng thái "Đang tắt kết nối", không gửi request nào;
  *           bật lại thì resumeDisabled() chuyển sang "Chờ gửi" và gửi.
- * Ai gọi:   ReportAccessService (sau khi nhập đúng mã), Tracker, SendToCrm (sau khi lead thành công), trang "Gửi khách sang CRM".
+ * Ai gọi:   ReportAccessService (sau khi nhập đúng mã), Tracker, SendToCrm (sau khi lead thành công), trang "Kết nối CRM".
  * Dữ liệu:  crm_outbox, tracking_events, respondents.crm_customer_code.
  */
 class CrmSync

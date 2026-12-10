@@ -28,9 +28,9 @@ use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Làm gì:   Trang "Danh sách khách đã làm bài" (chỉ quản trị viên): mọi lượt đã nhập đúng mã email, mới nhất ở trên;
+ * Làm gì:   Trang "Danh sách khách hàng" (chỉ quản trị viên): mọi lượt đã nhập đúng mã email, mới nhất ở trên;
  *           lọc theo ngày, cặp mã, nguồn (UTM), độ tin cậy, trạng thái gửi CRM; tìm đúng SĐT / email / mã báo cáo (so bằng
- *           cột băm vì dữ liệu cá nhân lưu mã hóa); mở báo cáo nội bộ; "Tải ra Excel" theo đúng bộ lọc đang chọn
+ *           cột băm vì dữ liệu cá nhân lưu mã hóa); mở báo cáo nội bộ; "Xuất Excel" theo đúng bộ lọc đang chọn
  *           (quyền data.export, mỗi lần tải ghi lịch sử: ai tải, bao nhiêu dòng).
  * Ai gọi:   Filament (/admin/danh-sach-khach). Quyền: customers.list (+ data.export để tải).
  * Dữ liệu:  test_sessions, respondents, field_values, crm_outbox; admin_activities.
@@ -67,7 +67,7 @@ class CustomersList extends Page implements HasTable
     {
         return [
             static::helpAction(),
-            Action::make('export')->label('Tải ra Excel')->icon(Heroicon::OutlinedArrowDownTray)
+            Action::make('export')->label('Xuất Excel')->icon(Heroicon::OutlinedArrowDownTray)
                 ->visible(fn () => auth()->user() instanceof User && auth()->user()->canExportData())
                 ->requiresConfirmation()->modalHeading('Tải danh sách khách ra Excel?')
                 ->modalDescription('File có họ tên, số điện thoại, email của khách theo bộ lọc đang chọn. Việc tải được ghi vào lịch sử thao tác. Không gửi file qua Zalo, Facebook.')
@@ -123,7 +123,7 @@ class CustomersList extends Page implements HasTable
                 SelectFilter::make('reliability')->label('Bài làm')->options(['Tin cậy' => 'Tin cậy', 'Cần xem lại' => 'Cần xem lại', 'Chưa đủ tin cậy' => 'Chưa đủ tin cậy']),
             ])
             ->recordActions([
-                Action::make('open')->label('Đọc báo cáo')->icon(Heroicon::OutlinedDocumentText)
+                Action::make('open')->label('Xem báo cáo')->icon(Heroicon::OutlinedDocumentText)
                     ->url(fn (TestSession $s) => InternalReportPage::getUrl(['ma' => $s->uuid])),
             ]);
     }

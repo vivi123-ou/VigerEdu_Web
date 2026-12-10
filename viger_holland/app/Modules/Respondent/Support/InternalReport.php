@@ -197,7 +197,7 @@ final class InternalReport
                 'routes' => $row['routes'] ?? null,
                 'verified' => (bool) ($row['verified'] ?? false),
                 'occupations' => $major ? $major->occupations->take(3)->map(fn (Occupation $o) => CustomerReport::occupationName($o))->implode(', ') : '',
-                // Số trường mỗi ngành: ô "Số trường gợi ý mỗi ngành" ở admin "Báo cáo tư vấn" (mặc định 8); trường đã kiểm tra xếp trước.
+                // Số trường mỗi ngành: ô "Số trường gợi ý mỗi ngành" ở admin "Mẫu báo cáo tư vấn" (mặc định 8); trường đã kiểm tra xếp trước.
                 'schools' => $major ? $major->programs->filter(fn ($p) => $p->school !== null)->unique('school_id')
                     ->take(max(0, min(15, (int) setting('counsel_schools_per_major', '8'))))
                     ->map(fn ($p) => CustomerReport::schoolName($p->school).($p->is_verified ? '' : ' (chưa kiểm tra)'))->values()->all() : [],
@@ -244,7 +244,7 @@ final class InternalReport
         $lead = CrmOutbox::query()->where('test_session_id', $session->id)->where('schema', 'lead/2')->latest('id')->first();
         $crm = match ($lead?->status) {
             CrmOutbox::SENT => [$lead->sent_at, 'Đã gửi sang CRM'.(filled($session->respondent?->crm_customer_code) ? ' (mã khách '.$session->respondent->crm_customer_code.')' : '')],
-            CrmOutbox::FAILED => [$lead->updated_at, 'Gửi sang CRM bị lỗi, quản trị viên xem ở "Gửi khách sang CRM"'],
+            CrmOutbox::FAILED => [$lead->updated_at, 'Gửi sang CRM bị lỗi, quản trị viên xem ở "Kết nối CRM"'],
             CrmOutbox::PENDING, CrmOutbox::DISABLED => [$lead->created_at, 'Đang chờ gửi sang CRM'],
             default => [null, ''],
         };

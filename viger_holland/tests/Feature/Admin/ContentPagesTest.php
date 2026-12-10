@@ -38,11 +38,11 @@ class ContentPagesTest extends TestCase
     public function test_every_content_page_renders_with_history_and_preview_only_where_configured(): void
     {
         foreach ([IntroPage::class, ReportTexts::class, EmbedBox::class, Appearance::class, SeoSettings::class] as $page) {
-            $response = $this->get($page::getUrl())->assertOk()->assertSee('Lịch sử thay đổi');
+            $response = $this->get($page::getUrl())->assertOk()->assertSee('Lịch sử phiên bản');
             filled($page::contentConfig()['preview'] ?? null) ? $response->assertSee('Xem trước') : $response->assertDontSee('Xem trước');
         }
 
-        $this->get(MediaLibrary::getUrl())->assertOk()->assertSee('Kho ảnh');
+        $this->get(MediaLibrary::getUrl())->assertOk()->assertSee('Thư viện ảnh');
         $this->get(IntroPage::getUrl())->assertSee('Sửa trực tiếp trên trang')->assertSee('Các khối nội dung');
     }
 
@@ -144,7 +144,7 @@ class ContentPagesTest extends TestCase
 
     public function test_intro_blocks_add_reorder_delete_preview_and_revert(): void
     {
-        // Trang mở đầu dạng bài giới thiệu (03/12/2026): 6 khối mẫu đang bật.
+        // Trang giới thiệu dạng bài giới thiệu (03/12/2026): 6 khối mẫu đang bật.
         $this->get(route('home'))->assertSee('Câu hỏi thường gặp')->assertSee('Làm bài trắc nghiệm có mất phí không?');
         $original = array_column(IntroBlocks::all(), 'id');
 

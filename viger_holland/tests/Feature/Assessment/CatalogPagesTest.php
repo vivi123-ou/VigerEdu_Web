@@ -17,7 +17,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * H6 – danh mục: "Giải thích các mã Holland" (6 nhóm, 15 cặp, chữ thứ ba, mã riêng) và "Ngành học & nghề gợi ý".
+ * H6 – danh mục: "Mã Holland" (6 nhóm, 15 cặp, chữ thứ ba, mã riêng) và "Ngành & nghề".
  */
 class CatalogPagesTest extends TestCase
 {

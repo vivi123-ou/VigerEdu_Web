@@ -18,7 +18,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * H6 – trang chỉ quản trị viên: Danh sách khách đã làm bài (tìm, lọc, tải Excel có ghi lịch sử), Số liệu làm bài, Lịch sử thao tác.
+ * H6 – trang chỉ quản trị viên: Danh sách khách hàng (tìm, lọc, tải Excel có ghi lịch sử), Thống kê, Nhật ký hoạt động.
  */
 class AdminDataPagesTest extends TestCase
 {
@@ -44,7 +44,7 @@ class AdminDataPagesTest extends TestCase
 
         $this->get(CustomersList::getUrl())->assertOk()
             ->assertSee('Nguyễn Minh Anh')->assertSee('Trần Thu Hà')->assertSee('ISA')->assertSee(InternalReport::code($anh))
-            ->assertSee('Tải ra Excel');
+            ->assertSee('Xuất Excel');
 
         Livewire::test(CustomersList::class)->searchTable('0912 345 678')->assertCanSeeTableRecords([$anh])->assertCountTableRecords(1);
         Livewire::test(CustomersList::class)->searchTable('MinhAnh@gmail.com')->assertCountTableRecords(1);
@@ -74,7 +74,7 @@ class AdminDataPagesTest extends TestCase
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'name' => 'Quản trị SPN']);
         $this->actingAs($admin);
-        AdminActivity::record(AdminActivity::ACTION_SEARCH, 'respondents', null, 'Tra cứu báo cáo khách theo số điện thoại – 1 kết quả');
+        AdminActivity::record(AdminActivity::ACTION_SEARCH, 'respondents', null, 'Tra cứu báo cáo theo số điện thoại – 1 kết quả');
 
         $this->get(ActivityLog::getUrl())->assertOk()
             ->assertSee('Quản trị SPN')->assertSee('Tra cứu')->assertSee('theo số điện thoại – 1 kết quả');

@@ -30,7 +30,7 @@ class RolesTable
                     ->formatStateUsing(fn (Role $record, int $state) => $record->code === User::ROLE_ADMIN ? 'Tất cả' : (string) $state),
                 TextColumn::make('users_count')->label('Số tài khoản')
                     ->state(fn (Role $record) => User::query()->where('role', $record->code)->count()),
-                IconColumn::make('is_system')->label('Vai trò lõi')->boolean(),
+                IconColumn::make('is_system')->label('Vai trò hệ thống')->boolean(),
                 IconColumn::make('is_active')->label('Đang dùng')->boolean(),
             ])
             ->recordActions([

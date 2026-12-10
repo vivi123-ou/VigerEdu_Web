@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Làm gì:   Một quốc gia có trường (hiện có Đức). Thêm nước khác là thêm dòng, không sửa code.
- * Ai gọi:   trang "Trường & vùng", SchoolImport, SchoolSeeder.
+ * Ai gọi:   trang "Trường đại học", SchoolImport, SchoolSeeder.
  * Dữ liệu:  bảng countries.
  */
 #[Fillable(['code', 'name', 'sort_order'])]

@@ -12,7 +12,7 @@ use Throwable;
 
 /**
  * Làm gì:   Kiểm tra lỗ hổng bảo mật đã công bố của các package PHP đang dùng (composer audit), mỗi tuần.
- *           Có lỗ hổng → ghi "Lịch sử thao tác" + log cảnh báo để IT cập nhật (composer update tên-gói) và chạy test.
+ *           Có lỗ hổng → ghi "Nhật ký hoạt động" + log cảnh báo để IT cập nhật (composer update tên-gói) và chạy test.
  *           Máy không có composer thì chỉ báo, không lỗi.
  * Ai gọi:   routes/console.php (thứ Hai 04:00), hoặc gõ tay: php artisan holland:security-audit.
  * Dữ liệu:  composer.lock; env COMPOSER_BIN (mặc định "composer").

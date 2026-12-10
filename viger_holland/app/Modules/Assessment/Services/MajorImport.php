@@ -10,7 +10,7 @@ use App\Support\SpreadsheetImport;
  *           Tìm ngành có sẵn theo mã, rồi tên Đức, rồi tên Việt; chưa có thì thêm với mã MAJ… kế tiếp.
  *           Mã Holland: nhiều mã cách nhau dấu phẩy, mỗi mã 3 chữ khác nhau trong RIASEC (sai thì bỏ mã đó, vẫn nhập dòng).
  *           "Đã kiểm tra" chỉ nhận khi dòng có link nguồn chính thức. Không xóa ngành nào.
- * Ai gọi:   trang "Ngành học & nghề gợi ý" (nút "Nhập từ Excel"), test.
+ * Ai gọi:   trang "Ngành & nghề" (nút "Nhập Excel"), test.
  * Dữ liệu:  majors.
  */
 class MajorImport extends SpreadsheetImport

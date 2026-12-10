@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 /*
 | API v1 (docs/HOP_DONG_KET_NOI.md mục 3, tài liệu: docs/API_HOLLAND.md). 60 lần / phút.
 | - public/intro: khối giới thiệu cho web chính, không cần token.
-| - results, catalog: cần header X-Api-Token có phạm vi results:read (cấp ở trang "Kết nối API (chatbot)").
+| - results, catalog: cần header X-Api-Token có phạm vi results:read (cấp ở trang "Kết nối API").
 */
 
 Route::prefix('v1')->middleware('throttle:api')->group(function (): void {

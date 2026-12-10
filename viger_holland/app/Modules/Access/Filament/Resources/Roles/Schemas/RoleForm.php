@@ -53,7 +53,7 @@ class RoleForm
                     ->helperText('Tắt thì mọi tài khoản có vai trò này không vào được trang quản trị.'),
             ]),
             Section::make('Được làm những việc nào?')
-                ->description('Tick việc nào thì mọi người có vai trò này được làm việc ấy. Ai đăng nhập được cũng thấy Trang chủ quản trị, không cần tick.')
+                ->description('Tick việc nào thì mọi người có vai trò này được làm việc ấy. Ai đăng nhập được cũng thấy trang Tổng quan, không cần tick.')
                 ->components($permissionSections),
         ]);
     }

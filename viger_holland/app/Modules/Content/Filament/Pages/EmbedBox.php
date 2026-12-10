@@ -8,7 +8,7 @@ use Filament\Schemas\Components\View;
 use Filament\Support\Components\Attributes\Unexposed;
 
 /**
- * Làm gì:   Trang "Ô giới thiệu trên viger.edu.vn": tiêu đề, mô tả, ảnh, chữ nút của ô mời làm bài trên web chính,
+ * Làm gì:   Trang "Khung nhúng viger.edu.vn": tiêu đề, mô tả, ảnh, chữ nút của ô mời làm bài trên web chính,
  *           web nào được hiện ô; "Xem trước". Quản trị viên thấy thêm đoạn mã gửi người làm web chính (dùng một lần).
  * Ai gọi:   Filament (/admin/o-gioi-thieu). Quyền: content.manage.
  * Dữ liệu:  settings (nhóm embed); lịch sử ở admin_activities (settings.embed).

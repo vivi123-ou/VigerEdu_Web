@@ -18,10 +18,10 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 
 /**
- * Làm gì:   Trang "IP bị chặn": các địa chỉ IP đang bị chặn (tự chặn vì truy cập dồn dập / dò đường hacker, hoặc chặn tay),
+ * Làm gì:   Trang "Chặn IP": các địa chỉ IP đang bị chặn (tự chặn vì truy cập dồn dập / dò đường hacker, hoặc chặn tay),
  *           lý do, đến khi nào; "Bỏ chặn"; "Chặn IP" bằng tay (có thời hạn hoặc đến khi bỏ chặn).
  * Ai gọi:   Filament (/admin/ip-bi-chan). Quyền: system.manage (mặc định chỉ quản trị viên).
- * Dữ liệu:  blocked_ips qua IpGuard; mỗi lần chặn / bỏ chặn ghi "Lịch sử thao tác".
+ * Dữ liệu:  blocked_ips qua IpGuard; mỗi lần chặn / bỏ chặn ghi "Nhật ký hoạt động".
  */
 class BlockedIps extends Page implements HasTable
 {

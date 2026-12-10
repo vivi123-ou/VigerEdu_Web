@@ -6,7 +6,7 @@
 - **Tư vấn viên:** tra cứu từng khách, đọc báo cáo nội bộ để tư vấn.
 - **Nhân viên** (gồm cả marketing): xem thông tin liên lạc của khách mới; sửa chữ, ảnh trên các trang khách xem.
 
-Quản trị viên thêm được vai trò mới và tick việc được làm ở trang **Phân quyền**.
+Quản trị viên thêm được vai trò mới và tick việc được làm ở trang **Vai trò & phân quyền**.
 
 **Bảng:**
 - `roles`: mã, tên, lõi, đang dùng;
@@ -20,11 +20,11 @@ Quản trị viên thêm được vai trò mới và tick việc được làm �
 - `Policies/`:
   - `PermissionPolicy`: luật chung "có mã quyền thì được làm";
   - `UserPolicy`, `RolePolicy`: các chặn riêng;
-- `Filament/Resources/Users`: trang **Tài khoản nhân sự** (`/admin/users`), có nút Khóa / Mở khóa;
-- `Filament/Resources/Roles`: trang **Phân quyền** (`/admin/roles`), quyền chia nhóm thành các ô tick;
+- `Filament/Resources/Users`: trang **Người dùng** (`/admin/users`), có nút Khóa / Mở khóa;
+- `Filament/Resources/Roles`: trang **Vai trò & phân quyền** (`/admin/roles`), quyền chia nhóm thành các ô tick;
 - `App\Models\User`: `hasPermission()`, `canAccessAdmin()`, `canAccessPanel()`, `canAccessMenu()`, `canExportData()`.
 
-Menu, tên trang, hướng dẫn nút "?" đều ở `config/admin_menu.php`; mỗi mục ghi mã quyền cần có.
+Menu, tên trang, hướng dẫn nút "Hướng dẫn" đều ở `config/admin_menu.php`; mỗi mục ghi mã quyền cần có.
 
 **Quy tắc:**
 - Quản trị viên luôn có mọi quyền. Vai trò Quản trị viên không sửa được.

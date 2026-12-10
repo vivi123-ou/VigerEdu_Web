@@ -5,9 +5,10 @@ namespace App\Services;
 use App\Models\Setting;
 use App\Modules\Assessment\Models\TestSession;
 use App\Modules\Assessment\Support\CustomerReport;
+use App\Modules\Respondent\Mail\ReportMail;
 
 /**
- * Nút "Xem trước": dựng trang khách với giá trị đang gõ (chưa lưu, không ghi database).
+ * Nút "Xem trước" / "Xem trước email": dựng trang khách hoặc email báo cáo với giá trị đang gõ (chưa lưu, không ghi database).
  */
 final class PagePreview
 {
@@ -19,6 +20,30 @@ final class PagePreview
         $session = TestSession::query()->whereNotNull('verified_at')->whereNotNull('result')->latest('id')->first();
 
         return view('public.report-preview', ['report' => $session ? CustomerReport::make($session) : null])->render();
+    }
+
+    /**
+     * Email báo cáo đúng như khách sẽ nhận, dùng chữ đang gõ và bài làm đã xác nhận gần nhất. Chưa có bài làm nào thì trả null.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array{subject: string, html: string}|null
+     */
+    public function email(array $values): ?array
+    {
+        $session = TestSession::query()->whereNotNull('verified_at')->whereNotNull('result')->latest('id')->first();
+        if ($session === null) {
+            return null;
+        }
+
+        Setting::preview($values);
+
+        try {
+            $mail = new ReportMail($session);
+
+            return ['subject' => (string) $mail->envelope()->subject, 'html' => $mail->render()];
+        } finally {
+            Setting::preview([]);
+        }
     }
 
     /**

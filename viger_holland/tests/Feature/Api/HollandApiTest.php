@@ -18,7 +18,7 @@ use Tests\TestCase;
 
 /**
  * H7 – API cho chatbot (hợp đồng mục 3): token băm + hash_equals + phạm vi, kết quả không có dữ liệu cá nhân,
- * danh mục; trang cấp / thu hồi token; sao lưu; trang Hiển thị trên Google.
+ * danh mục; trang cấp / thu hồi token; sao lưu; trang SEO & chia sẻ.
  */
 class HollandApiTest extends TestCase
 {

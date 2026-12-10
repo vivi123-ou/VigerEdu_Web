@@ -8,6 +8,6 @@
 
 **Bảng:** `api_clients` (tên, băm token, 4 ký tự cuối, phạm vi, đang dùng, dùng lần cuối).
 
-**Trang quản trị:** `Filament/Pages/ApiClients.php` – "Kết nối API (chatbot)" (`/admin/ket-noi-api`, quyền `api.manage`): cấp mã (hiện một lần), thu hồi, bật lại; ghi lịch sử.
+**Trang quản trị:** `Filament/Pages/ApiClients.php` – "Kết nối API" (`/admin/ket-noi-api`, quyền `api.manage`): cấp mã (hiện một lần), thu hồi, bật lại; ghi lịch sử.
 
 **Test:** `tests/Feature/Api/HollandApiTest.php` (cùng test sao lưu và trang Hiển thị trên Google).

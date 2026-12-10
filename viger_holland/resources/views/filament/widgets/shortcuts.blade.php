@@ -13,7 +13,7 @@
 
     <div class="hl-hello">
         <p><strong>Xin chào {{ $name }}.</strong> Hôm nay bạn muốn làm gì? Bấm một ô bên dưới.<br>
-            <small>Không biết một trang dùng để làm gì: bấm nút <strong>?</strong> màu vàng ở góc trên trang đó.</small></p>
+            <small>Không biết một trang dùng để làm gì: bấm nút <strong>Hướng dẫn</strong> ở góc trên trang đó.</small></p>
     </div>
 
     <div class="hl-grid">

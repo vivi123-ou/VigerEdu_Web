@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Một dòng nhật ký thay đổi trên admin (ai sửa gì lúc nào).
- * `before` = giá trị trước khi sửa, dùng cho nút "Quay lại bản này".
+ * `before` = giá trị trước khi sửa, dùng cho nút "Khôi phục phiên bản này".
  * subject_type: 'question', 'question_set' hoặc 'settings' (khi đó before/after là [khóa => giá trị]).
  */
 #[Fillable(['user_id', 'action', 'subject_type', 'subject_id', 'description', 'before', 'after'])]
@@ -38,7 +38,7 @@ class AdminActivity extends Model
     public const SUBJECT_GROUPS = 'settings.groups';
 
     /**
-     * Loại nội dung (subject_type) => model, để nút "Quay lại bản này" biết khôi phục vào đâu.
+     * Loại nội dung (subject_type) => model, để nút "Khôi phục phiên bản này" biết khôi phục vào đâu.
      * Mỗi giai đoạn thêm model của mình vào đây.
      *
      * @var array<string, class-string<Model>>
@@ -98,7 +98,7 @@ class AdminActivity extends Model
         $after = collect($changed)->mapWithKeys(fn (string $key) => [$key => $model->getAttributes()[$key] ?? null])->all();
 
         // Tự lưu khi đang gõ: gộp vào dòng lịch sử vừa ghi (cùng người, cùng đối tượng, trong 3 phút),
-        // giữ giá trị "trước" của lần đầu để "Quay lại bản này" về đúng bản trước khi sửa.
+        // giữ giá trị "trước" của lần đầu để "Khôi phục phiên bản này" về đúng bản trước khi sửa.
         if ($mergeRecent) {
             $recent = static::query()
                 ->where('user_id', auth()->id())->where('subject_type', $subjectType)->where('subject_id', $model->getKey())

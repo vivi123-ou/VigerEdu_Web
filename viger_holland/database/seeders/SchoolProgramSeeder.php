@@ -7,7 +7,7 @@ use App\Modules\Schools\Services\ProgramImport;
 use Illuminate\Database\Seeder;
 
 /**
- * Làm gì:   Nạp các file trường ↔ ngành đã được Thầy duyệt (database/seeders/data/schools/programs/*.csv) vào "Trường & vùng" > "Ngành của trường".
+ * Làm gì:   Nạp các file trường ↔ ngành đã được Thầy duyệt (database/seeders/data/schools/programs/*.csv) vào "Trường đại học" > "Ngành của trường".
  *           Mỗi file chỉ nạp MỘT lần (ghi tên file vào settings.school_programs_seeded), nên sau đó admin sửa, xóa,
  *           thay ngành bằng tay thì chạy lại seeder cũng không bị nạp đè. Đợt mới: thêm file mới vào thư mục rồi chạy seeder.
  * Ai gọi:   DatabaseSeeder; trên máy chủ: php artisan db:seed --class=SchoolProgramSeeder

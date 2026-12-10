@@ -11,7 +11,7 @@ use Throwable;
 
 /**
  * Làm gì:   Mọi con số của bài test: rút đề, trang làm bài, chấm điểm, gợi ý ngành, cảnh báo chất lượng. Lưu theo phiên bản.
- * Ai gọi:   trang "Cách bốc đề & chấm điểm"; QuestionPicker, ScoringService, ProfileAnalyzer, MajorMatcher (H2); TestConfigSeeder.
+ * Ai gọi:   trang "Cấu hình đề thi"; QuestionPicker, ScoringService, ProfileAnalyzer, MajorMatcher (H2); TestConfigSeeder.
  * Dữ liệu:  bảng test_config_versions (dòng mới nhất là bản đang dùng). Mặc định theo tài liệu của Thầy và quyết định 11–14/11/2026.
  */
 final class TestConfig
@@ -70,7 +70,7 @@ final class TestConfig
     ];
 
     /**
-     * Các ô trên trang "Cách bốc đề & chấm điểm": [phần => [khóa => [tên ô, giải thích, kiểu, đơn vị]]].
+     * Các ô trên trang "Cấu hình đề thi": [phần => [khóa => [tên ô, giải thích, kiểu, đơn vị]]].
      * Tên ô viết thành câu hỏi cho người không làm IT. Phần có tên bắt đầu bằng "Nâng cao" được thu gọn sẵn.
      * Kiểu: int, decimal, bool, labels5 (5 nhãn sao), bands, c_labels, academic_labels.
      *
@@ -107,12 +107,12 @@ final class TestConfig
             'c_labels' => ['Nhãn mức khớp của ngành', 'Mức khớp (0–18) giữa mã của khách và mã ngành. Khách chỉ thấy nhãn chữ, không thấy số. Ngành dưới mốc thấp nhất không được gợi ý.', 'c_labels'],
             'academic_labels' => ['Nhãn nền tảng học tập (chỉ tư vấn viên xem)', 'Chỉ số thang 10 tính từ điểm học bạ theo tỉ trọng môn của từng cụm ngành. Chỉ để tham khảo, không loại khách khỏi ngành nào.', 'academic_labels'],
         ],
-        'Nâng cao – cảnh báo làm bài vội' => [
-            'one_option_share' => ['Chọn cùng một mức cho bao nhiêu phần câu thì báo', '0,9 = từ 90% số câu trở lên cùng một mức sao thì báo "trả lời một kiểu".', 'decimal'],
-            'longstring' => ['Bao nhiêu câu liên tiếp cùng một mức thì báo', 'Báo cho tư vấn viên trong báo cáo nội bộ.', 'int', 'câu'],
-            'fast_avg_seconds' => ['Trung bình mỗi câu dưới bao nhiêu giây là quá nhanh', 'Báo "làm quá nhanh" trong báo cáo nội bộ.', 'decimal', 'giây'],
-            'rushed_run' => ['Bao nhiêu câu vội liên tiếp thì báo', 'Câu "vội" là câu trả lời nhanh hơn ô bên dưới.', 'int', 'câu'],
-            'rushed_seconds' => ['Một câu trả lời dưới bao nhiêu giây là vội', 'Dùng cùng ô bên trên.', 'decimal', 'giây'],
+        'Nâng cao – độ tin cậy bài làm' => [
+            'one_option_share' => ['Chọn một kiểu: một mức sao chiếm bao nhiêu phần trăm số câu thì báo', 'Ví dụ 90% với đề 36 câu: khách chọn cùng một mức (như toàn 3 sao) cho từ 33 câu trở lên thì bài bị ghi "Chưa đủ tin cậy".', 'decimal'],
+            'longstring' => ['Chọn một kiểu: bao nhiêu câu liền nhau cùng mức sao thì báo', 'Ví dụ 10: khách chọn cùng một mức cho 10 câu liền nhau thì bài bị ghi "Cần xem lại".', 'int', 'câu liền nhau'],
+            'fast_avg_seconds' => ['Bấm quá nhanh: trung bình mỗi câu dưới bao nhiêu giây thì báo', 'Tính trên cả bài. Ví dụ 2: trung bình khách đọc và chọn mỗi câu chưa tới 2 giây thì bài bị ghi "Chưa đủ tin cậy".', 'decimal', 'giây'],
+            'rushed_seconds' => ['Bấm vội: một câu chọn dưới bao nhiêu giây thì tính là bấm vội', 'Dùng cho ô bên cạnh. Ví dụ 1: câu nào khách chọn trong chưa tới 1 giây là một câu bấm vội.', 'decimal', 'giây'],
+            'rushed_run' => ['Bấm vội: bao nhiêu câu bấm vội liền nhau thì báo', 'Ví dụ 5: có 5 câu bấm vội liền nhau thì bài bị ghi "Cần xem lại".', 'int', 'câu liền nhau'],
         ],
     ];
 

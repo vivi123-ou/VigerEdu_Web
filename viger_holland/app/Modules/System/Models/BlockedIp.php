@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Làm gì:   Một địa chỉ IP đang bị chặn (tự chặn vì truy cập bất thường, hoặc quản trị viên chặn tay).
- * Ai gọi:   App\Modules\System\Services\IpGuard, trang "IP bị chặn", holland:prune (xóa dòng hết hạn).
+ * Ai gọi:   App\Modules\System\Services\IpGuard, trang "Chặn IP", holland:prune (xóa dòng hết hạn).
  * Dữ liệu:  bảng blocked_ips.
  */
 #[Fillable(['ip', 'reason', 'hits', 'last_path', 'blocked_until', 'blocked_by'])]

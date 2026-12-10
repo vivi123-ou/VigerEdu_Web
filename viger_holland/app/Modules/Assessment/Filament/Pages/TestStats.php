@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 
 /**
- * Làm gì:   Trang "Số liệu làm bài" (chỉ quản trị viên): con số tổng, KHÔNG có tên khách. Phễu bắt đầu → làm xong → điền form →
+ * Làm gì:   Trang "Thống kê" (chỉ quản trị viên): con số tổng, KHÔNG có tên khách. Phễu bắt đầu → làm xong → điền form →
  *           nhập đúng mã (bỏ ngang ở bước nào), khách dừng ở trang mấy của bài, lượt làm theo ngày, cặp mã phổ biến,
  *           nguồn khách (UTM), ngành được gợi ý nhiều, chất lượng bài làm. Chọn khoảng: 7 ngày, 30 ngày, tháng này, tất cả.
  * Ai gọi:   Filament (/admin/so-lieu-lam-bai). Quyền: stats.view.

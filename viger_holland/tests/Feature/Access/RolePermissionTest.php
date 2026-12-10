@@ -62,13 +62,13 @@ class RolePermissionTest extends TestCase
         $this->actingAs($this->user('COUNSELOR'));
 
         $this->get(route('filament.admin.pages.dashboard'))->assertOk()
-            ->assertSee('Tra cứu báo cáo khách')
-            ->assertDontSee('Khách cần liên lạc')
-            ->assertDontSee('Số liệu làm bài')
+            ->assertSee('Tra cứu báo cáo')
+            ->assertDontSee('Khách hàng mới')
+            ->assertDontSee('Thống kê')
             ->assertDontSee('Câu hỏi đang dùng')
-            ->assertDontSee('Câu hỏi trắc nghiệm')
-            ->assertDontSee('Tài khoản nhân sự')
-            ->assertDontSee('Phân quyền')
+            ->assertDontSee('Ngân hàng câu hỏi')
+            ->assertDontSee('Người dùng')
+            ->assertDontSee('Vai trò & phân quyền')
             ->assertDontSee(MediaLibrary::getUrl(), false);
 
         $this->get(route('filament.admin.pages.tra-cuu-bao-cao'))->assertOk();
@@ -84,14 +84,14 @@ class RolePermissionTest extends TestCase
         $this->actingAs($this->user('STAFF'));
 
         $this->get(route('filament.admin.pages.dashboard'))->assertOk()
-            ->assertSee('Khách cần liên lạc')
+            ->assertSee('Khách hàng mới')
             ->assertSee(MediaLibrary::getUrl(), false)
-            ->assertDontSee('Tra cứu báo cáo khách')
-            ->assertDontSee('Số liệu làm bài')
+            ->assertDontSee('Tra cứu báo cáo')
+            ->assertDontSee('Thống kê')
             ->assertDontSee('Câu hỏi đang dùng')
-            ->assertDontSee('Câu hỏi trắc nghiệm')
-            ->assertDontSee('Tài khoản nhân sự')
-            ->assertDontSee('Phân quyền')
+            ->assertDontSee('Ngân hàng câu hỏi')
+            ->assertDontSee('Người dùng')
+            ->assertDontSee('Vai trò & phân quyền')
             ->assertDontSee('Logo, màu, hotline');
 
         $this->get(MediaLibrary::getUrl())->assertOk();

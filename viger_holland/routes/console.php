@@ -14,7 +14,7 @@ Schedule::command('crm:retry')->everyFiveMinutes()->withoutOverlapping();
 // Sao lưu database mỗi đêm (giữ backup_keep_days ngày). Máy chủ cần cron: * * * * * php artisan schedule:run
 Schedule::command('holland:backup')->dailyAt('02:00')->withoutOverlapping();
 
-// Dọn nhật ký cũ (lịch sử thao tác, hành vi, gói CRM đã gửi, mã hết hạn, file log) theo "Cài đặt hệ thống". Không đụng dữ liệu khách.
+// Dọn nhật ký cũ (lịch sử thao tác, hành vi, gói CRM đã gửi, mã hết hạn, file log) theo "Cài đặt chung". Không đụng dữ liệu khách.
 Schedule::command('holland:prune')->dailyAt('03:00')->withoutOverlapping();
 
 // Kiểm tra lỗ hổng bảo mật của các package PHP (composer audit), sáng thứ Hai; có lỗ hổng thì ghi Lịch sử thao tác + log.

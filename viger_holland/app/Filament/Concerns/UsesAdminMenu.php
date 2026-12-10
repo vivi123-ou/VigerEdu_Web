@@ -9,7 +9,7 @@ use Illuminate\Support\HtmlString;
 
 /**
  * Làm gì:   Cho trang / resource Filament lấy tên menu, nhóm, biểu tượng, thứ tự và câu mô tả từ config/admin_menu.php,
- *           và tạo nút "?" vàng mở hướng dẫn từng bước của trang. Đổi tên mục chỉ cần sửa file cấu hình.
+ *           và tạo nút "Hướng dẫn" mở hướng dẫn từng bước của trang. Đổi tên mục chỉ cần sửa file cấu hình.
  * Ai gọi:   QuestionResource, TestSettings, UserResource, RoleResource, Dashboard, ComingSoon (khai báo static $menuKey).
  * Dữ liệu:  chỉ đọc cấu hình.
  */
@@ -44,7 +44,7 @@ trait UsesAdminMenu
     }
 
     /**
-     * Nút "?" vàng ở đầu trang: mở hộp "Trang này dùng để làm gì?" với các bước làm.
+     * Nút "Hướng dẫn" ở đầu trang: mở hộp "Hướng dẫn sử dụng" với các bước làm.
      */
     public static function helpAction(?string $key = null): Action
     {
@@ -52,12 +52,12 @@ trait UsesAdminMenu
 
         return Action::make('help')
             ->label('Hướng dẫn')
-            ->tooltip('Trang này dùng để làm gì?')
-            ->icon(Heroicon::QuestionMarkCircle)
-            ->iconButton()
-            ->size('lg')
-            ->color('warning')
-            ->modalHeading('Trang này dùng để làm gì?')
+            ->tooltip('Hướng dẫn sử dụng trang này')
+            ->icon(Heroicon::OutlinedQuestionMarkCircle)
+            ->button()
+            ->outlined()
+            ->color('gray')
+            ->modalHeading('Hướng dẫn sử dụng')
             ->modalContent(new HtmlString(view('admin.partials.help-content', ['help' => $item['help'] ?? []])->render()))
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Đã hiểu')

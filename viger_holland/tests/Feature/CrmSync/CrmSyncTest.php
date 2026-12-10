@@ -29,7 +29,7 @@ use Tests\TestCase;
 
 /**
  * H5: gửi khách sang CRM (lead/2, events/1) qua hàng đợi crm_outbox, tự gửi lại khi lỗi, ghi hành vi,
- * trang "Gửi khách sang CRM". CRM chưa có nên giả lập bằng Http::fake().
+ * trang "Kết nối CRM". CRM chưa có nên giả lập bằng Http::fake().
  */
 class CrmSyncTest extends TestCase
 {

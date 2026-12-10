@@ -34,10 +34,10 @@ use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Url;
 
 /**
- * Làm gì:   Trang "Trường & vùng": danh sách trường đại học (mặc định ẩn ĐH Hành chính / Đặc thù), ngành của từng trường
+ * Làm gì:   Trang "Trường đại học": danh sách trường đại học (mặc định ẩn ĐH Hành chính / Đặc thù), ngành của từng trường
  *           (trường ↔ ngành, nhập được từ Excel), vùng (bang) và quốc gia.
  *           Tư vấn viên và quản trị viên xem (Vân chốt 17/11); chỉ người có quyền catalog.manage sửa, thêm và
- *           "Nhập từ Excel" (2 bước: tải file → ghép cột, máy tự đoán sẵn). Thiết kế mở: thêm nước khác là thêm dòng + nhập file.
+ *           "Nhập Excel" (2 bước: tải file → ghép cột, máy tự đoán sẵn). Thiết kế mở: thêm nước khác là thêm dòng + nhập file.
  * Ai gọi:   Filament (/admin/truong-va-vung). Quyền: schools.view (xem), catalog.manage (sửa, nhập).
  * Dữ liệu:  countries, regions, schools, school_programs, majors (chỉ đọc); admin_activities.
  */
@@ -136,14 +136,19 @@ class SchoolsCatalog extends TabbedTablePage
             default => $table
                 ->query(School::query()->with(['region', 'country'])->withCount('programs'))
                 ->defaultSort('name')
+                ->paginated([10, 25, 50, 100])
+                ->defaultPaginationPageOption(25)
                 ->columns([
-                    TextColumn::make('name')->label('Trường')->description(fn (School $s) => $s->short_name)->searchable(['name', 'short_name', 'display_name', 'city'])->wrap(),
+                    TextColumn::make('name')->label('Trường')->searchable(['name', 'short_name', 'display_name', 'city'])->wrap()
+                        ->description(fn (School $s) => collect([$s->short_name, $s->city])->filter()->implode(' · ') ?: null),
                     TextColumn::make('type')->label('Loại hình')->badge()->placeholder('—'),
-                    TextColumn::make('ownership')->label('Hình thức')->placeholder('—'),
+                    TextColumn::make('ownership')->label('Hình thức')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                     TextColumn::make('region.name')->label('Vùng / bang')->placeholder('—'),
-                    TextColumn::make('city')->label('Thành phố')->placeholder('—'),
-                    TextColumn::make('students')->label('Sinh viên')->numeric(thousandsSeparator: '.')->sortable()->placeholder('—'),
-                    TextColumn::make('website')->label('Trang web')->url(fn (School $s) => $s->website, shouldOpenInNewTab: true)->limit(30)->placeholder('—'),
+                    TextColumn::make('city')->label('Thành phố')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                    TextColumn::make('students')->label('Sinh viên')->numeric(thousandsSeparator: '.')->sortable()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                    TextColumn::make('website')->label('Trang web')->url(fn (School $s) => $s->website, shouldOpenInNewTab: true)->placeholder('—')
+                        ->formatStateUsing(fn (?string $state) => $state ? preg_replace('#^www\.#', '', (string) (parse_url($state, PHP_URL_HOST) ?: $state)) : null)
+                        ->icon(Heroicon::OutlinedArrowTopRightOnSquare)->iconPosition('after')->color('gray'),
                     IconColumn::make('is_hidden')->label('Đang ẩn')->boolean()->toggleable(isToggledHiddenByDefault: true),
                 ])
                 ->filters([
@@ -153,8 +158,8 @@ class SchoolsCatalog extends TabbedTablePage
                         ->options(fn () => School::query()->whereNotNull('type')->distinct()->orderBy('type')->pluck('type', 'type')->all()),
                     SelectFilter::make('ownership')->label('Hình thức')
                         ->options(fn () => School::query()->whereNotNull('ownership')->distinct()->orderBy('ownership')->pluck('ownership', 'ownership')->all()),
-                    TernaryFilter::make('is_hidden')->label('Trường đang ẩn')->default(false)
-                        ->trueLabel('Chỉ trường đang ẩn')->falseLabel('Trường đang hiện')->placeholder('Tất cả'),
+                    TernaryFilter::make('is_hidden')->label('Trạng thái')->default(false)
+                        ->trueLabel('Đang ẩn')->falseLabel('Đang hiện')->placeholder('Tất cả'),
                 ])
                 ->headerActions([
                     ImportActions::import('import', 'trường', SchoolImport::class, 'catalog.truong', [
@@ -195,7 +200,7 @@ class SchoolsCatalog extends TabbedTablePage
                 ->orWhereHas('school', fn (Builder $q) => $q->where('name', 'like', "%{$search}%")->orWhere('short_name', 'like', "%{$search}%")->orWhere('city', 'like', "%{$search}%"))
                 ->orWhereHas('major', fn (Builder $q) => $q->where('name_vi', 'like', "%{$search}%")->orWhere('name_de', 'like', "%{$search}%"))))
             ->emptyStateHeading('Chưa có ngành nào được gắn với trường')
-            ->emptyStateDescription('Bấm "Tải file mẫu", điền trường – ngành rồi "Nhập từ Excel", hoặc bấm "Thêm ngành cho trường".')
+            ->emptyStateDescription('Bấm "Tải file mẫu", điền trường – ngành rồi "Nhập Excel", hoặc bấm "Thêm ngành cho trường".')
             ->columns([
                 TextColumn::make('school.name')->label('Trường')->wrap()
                     ->description(fn (SchoolProgram $p) => collect([$p->school?->city, $p->school?->region?->name])->filter()->implode(' · ')),
@@ -247,7 +252,7 @@ class SchoolsCatalog extends TabbedTablePage
             Select::make('major_id')->label('Ngành (trong danh mục)')->required()->searchable()
                 ->options(fn () => Major::query()->orderBy('name_vi')->get()
                     ->mapWithKeys(fn (Major $m) => [$m->id => $m->name_vi.($m->name_de ? ' ('.$m->name_de.')' : '')])->all())
-                ->helperText('Chưa có ngành: thêm ở "Ngành học & nghề gợi ý" trước.'),
+                ->helperText('Chưa có ngành: thêm ở "Ngành & nghề" trước.'),
             TextInput::make('degree')->label('Bậc')->maxLength(50)->datalist(['Bachelor', 'Master', 'Staatsexamen', 'Diplom'])
                 ->rules([fn (Get $get, ?Model $record) => function (string $attribute, $value, $fail) use ($get, $record): void {
                     $exists = SchoolProgram::query()->where('school_id', $get('school_id'))->where('major_id', $get('major_id'))

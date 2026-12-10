@@ -11,6 +11,7 @@ use App\Support\ContentPages;
 use App\Support\ContentPreview;
 use App\Support\HistoryReverter;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -32,7 +33,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Làm gì:   Nền chung của các trang nội dung khách xem (config/admin_content.php): form theo từng phần, nút "Lưu",
- *           "Xem trước" (mở trang khách ở thẻ mới, chưa lưu), bảng "Lịch sử thay đổi" có "Quay lại bản này".
+ *           "Xem trước" (mở trang khách ở thẻ mới, chưa lưu), bảng "Lịch sử phiên bản" có "Khôi phục phiên bản này".
  *           Thêm ô mới: chỉ thêm một dòng trong config/admin_content.php.
  * Ai gọi:   Các trang con: ReportTexts, EmbedBox, Appearance, SeoSettings, IntroPage (khai báo $menuKey, $contentKey).
  * Dữ liệu:  settings (giá trị), admin_activities (lịch sử, subject settings.<trang>).
@@ -106,18 +107,47 @@ abstract class ContentSettingsPage extends Page implements HasTable
     #[Unexposed]
     protected function settingsForm(): Form
     {
-        $buttons = [Action::make('save')->label('Lưu')->submit('save')->keyBindings(['mod+s'])];
+        // "Lưu" là nút chính; các nút phụ (xem trước, gửi thử…) gom thành một nhóm nút viền xám cùng cỡ bên cạnh.
+        $secondary = [];
         if ($this->hasPreview()) {
-            $buttons[] = Action::make('preview')->label('Xem trước')->color('gray')
+            $secondary[] = Action::make('preview')->label('Xem trước')->color('gray')
                 ->icon(Heroicon::OutlinedEye)
                 ->tooltip('Mở trang khách ở thẻ mới với nội dung đang gõ, chưa lưu')
                 ->action(fn () => $this->preview());
+        }
+        array_push($secondary, ...$this->extraButtons());
+
+        $buttons = [Action::make('save')->label('Lưu')->icon(Heroicon::OutlinedCheck)->submit('save')->keyBindings(['mod+s'])];
+        if ($secondary !== []) {
+            $buttons[] = ActionGroup::make($secondary)->buttonGroup();
         }
 
         return Form::make([EmbeddedSchema::make('form')])
             ->id('form')
             ->livewireSubmitHandler('save')
-            ->footer([Actions::make($buttons)->sticky()]);
+            ->footer([Actions::make($buttons)->key('nut-luu')->sticky()]);
+    }
+
+    /**
+     * Nút thêm cạnh "Lưu" / "Xem trước" của từng trang (ví dụ "Xem trước email").
+     *
+     * @return list<Action>
+     */
+    #[Unexposed]
+    protected function extraButtons(): array
+    {
+        return [];
+    }
+
+    /**
+     * Giá trị đang gõ (chưa lưu) đã kiểm tra, dùng cho các nút xem trước.
+     *
+     * @return array<string, mixed>
+     */
+    #[Unexposed]
+    protected function draftValues(): array
+    {
+        return $this->validated(static::contentConfig(), $this->form->getState(), 'data');
     }
 
     /**
@@ -134,8 +164,8 @@ abstract class ContentSettingsPage extends Page implements HasTable
     #[Unexposed]
     protected function historySection(): Section
     {
-        return Section::make('Lịch sử thay đổi')
-            ->description('Sửa nhầm thì bấm "Quay lại bản này" ở lần sửa đó. Quay lại cũng được ghi thành một dòng mới.')
+        return Section::make('Lịch sử phiên bản')
+            ->description('Sửa nhầm thì bấm "Khôi phục phiên bản này" ở lần sửa đó. Quay lại cũng được ghi thành một dòng mới.')
             ->collapsible()
             ->components([EmbeddedTable::make()]);
     }
@@ -195,7 +225,7 @@ abstract class ContentSettingsPage extends Page implements HasTable
             ])
             ->recordActions([
                 Action::make('revert')
-                    ->label('Quay lại bản này')
+                    ->label('Khôi phục phiên bản này')
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->requiresConfirmation()
                     ->modalHeading('Quay lại nội dung trước lần sửa này?')

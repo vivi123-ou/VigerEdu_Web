@@ -16,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
 
@@ -29,7 +30,7 @@ use RuntimeException;
 final class ContentFields
 {
     /**
-     * @param  array{key: string, label: string, type: string, hint?: string, required?: bool, min?: int, max?: int, unit?: string, options?: array<string, string>}  $field
+     * @param  array{key: string, label: string, type: string, hint?: string, vars?: array<string, string>, required?: bool, min?: int, max?: int, unit?: string, options?: array<string, string>}  $field
      */
     public static function make(array $field): Component
     {
@@ -72,6 +73,18 @@ final class ContentFields
         if (isset($field['max']) && in_array($field['type'], ['text', 'textarea'], true)) {
             $component->extraInputAttributes(['maxlength' => $field['max']])->hint(fn (?string $state) => mb_strlen((string) $state).' / '.$field['max'])
                 ->live(onBlur: true);
+        }
+
+        // Nút chèn chỗ tự điền ({ma}, {email}…): bấm là thêm đúng chữ vào cuối ô, khỏi gõ sai.
+        if (! empty($field['vars'])) {
+            $component->hintActions(collect($field['vars'])->map(fn (string $meaning, string $token) => Action::make('insert'.Str::studly(trim($token, '{}')))
+                ->label('+ '.$token)
+                ->tooltip('Chèn '.$token.' ('.$meaning.') vào cuối ô')
+                ->link()
+                ->action(function (Component $component) use ($token): void {
+                    $current = rtrim((string) $component->getState());
+                    $component->state($current === '' ? $token : $current.' '.$token);
+                }))->values()->all());
         }
 
         return $component->label($field['label'])

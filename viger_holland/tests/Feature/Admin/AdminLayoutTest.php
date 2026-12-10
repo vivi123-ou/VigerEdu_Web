@@ -38,18 +38,28 @@ class AdminLayoutTest extends TestCase
         $this->get(route('filament.admin.pages.dashboard'))
             ->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-            ->assertSee('Trang chủ quản trị')
+            ->assertSee('Tổng quan')
             ->assertSee('Xin chào Thầy Phương')
             ->assertSee('Quản trị viên')
-            ->assertSeeInOrder(['Khách hàng', 'Bài trắc nghiệm', 'Trang khách xem', 'Quản lý hệ thống'])
-            ->assertSee('Câu hỏi trắc nghiệm')
-            ->assertSee('Cách bốc đề &amp; chấm điểm', false)
-            ->assertSee('Ô giới thiệu trên viger.edu.vn')
-            ->assertSee('Tài khoản nhân sự')
-            ->assertSee('Phân quyền')
+            ->assertSeeInOrder(['Khách hàng', 'Bài trắc nghiệm', 'Nội dung website', 'Hệ thống'])
+            ->assertSee('Ngân hàng câu hỏi')
+            ->assertSee('Cấu hình đề thi', false)
+            ->assertSee('Khung nhúng viger.edu.vn')
+            ->assertSee('Người dùng')
+            ->assertSee('Vai trò & phân quyền')
             ->assertDontSee('Sắp có')
-            ->assertSee('Xem trang làm bài như khách')
+            ->assertSee('Mở bài làm cho khách')
+            ->assertDontSee('Làm bài tại văn phòng')
             ->assertSee('Câu hỏi đang dùng');
+    }
+
+    public function test_left_menu_can_be_resized_and_remembers_width_per_browser(): void
+    {
+        $this->get(route('filament.admin.pages.dashboard'))
+            ->assertOk()
+            ->assertSee('--sidebar-width: clamp(16rem, 20vw, 22rem)', false)
+            ->assertSee("localStorage.getItem('hz-sidebar-width')", false)
+            ->assertSee('class="hz-sidebar-resizer"', false);
     }
 
     public function test_shortcuts_put_ready_tasks_first_and_follow_permissions(): void
@@ -58,15 +68,15 @@ class AdminLayoutTest extends TestCase
         $shortcuts = AdminMenu::shortcutsFor($admin);
 
         $this->assertCount(6, $shortcuts);
-        $this->assertSame(['lookup', 'contacts', 'office-test', 'stats', 'questions', 'settings'], $shortcuts->pluck('key')->all(), 'Việc dùng được ngay đứng trước mục Sắp có');
+        $this->assertSame(['contacts', 'lookup', 'stats', 'questions', 'settings', 'intro'], $shortcuts->pluck('key')->all(), 'Việc dùng được ngay đứng trước mục Sắp có');
 
         $this->assertSame(['lookup'], AdminMenu::shortcutsFor(User::factory()->create(['role' => User::ROLE_COUNSELOR]))->pluck('key')->all());
-        $this->assertSame(['contacts', 'office-test', 'intro', 'report-layout', 'media'], AdminMenu::shortcutsFor(User::factory()->create(['role' => User::ROLE_STAFF]))->pluck('key')->all());
+        $this->assertSame(['contacts', 'intro', 'report-layout', 'media'], AdminMenu::shortcutsFor(User::factory()->create(['role' => User::ROLE_STAFF]))->pluck('key')->all());
     }
 
     public function test_every_menu_item_opens_for_admin(): void
     {
-        foreach (AdminMenu::items() as $item) {
+        foreach (AdminMenu::items()->filter(fn (array $item) => $item['menu'] ?? true) as $item) {
             $this->get(AdminMenu::url($item))->assertOk();
         }
     }
@@ -84,7 +94,7 @@ class AdminLayoutTest extends TestCase
 
     public function test_every_filament_page_has_the_help_button_with_steps(): void
     {
-        Livewire::test(Dashboard::class)->assertActionExists('help')->mountAction('help')->assertMountedActionModalSee('Trang này dùng để làm gì?');
+        Livewire::test(Dashboard::class)->assertActionExists('help')->mountAction('help')->assertMountedActionModalSee('Hướng dẫn sử dụng');
         Livewire::test(ListQuestions::class)->assertActionExists('help')->mountAction('help')->assertMountedActionModalSee('Thấy câu chưa hay');
         Livewire::test(TestSettings::class)->assertActionExists('help')->mountAction('help')->assertMountedActionModalSee('Lưu nhầm');
         Livewire::test(ListUsers::class)->assertActionExists('help')->mountAction('help')->assertMountedActionModalSee('Người nghỉ việc');
@@ -95,12 +105,13 @@ class AdminLayoutTest extends TestCase
         Livewire::test(IntroPage::class)->assertActionExists('help')->mountAction('help')->assertMountedActionModalSee('Sửa ngay trên trang');
         Livewire::test(MediaLibrary::class)->assertActionExists('help')->mountAction('help')->assertMountedActionModalSee('Lấy lại ảnh đã xóa');
 
-        $this->get(MediaLibrary::getUrl())->assertOk()->assertSee('Kho ảnh')
+        $this->get(MediaLibrary::getUrl())->assertOk()->assertSee('Thư viện ảnh')
             ->assertSee(route('filament.admin.pages.dashboard'), false)
             ->assertDontSee('css/admin.css', false);
 
         $this->assertFalse(view()->exists('layouts.admin'), 'Không còn giao diện quản trị cũ');
-        AdminMenu::items()->each(fn (array $item) => $this->assertArrayHasKey('page', $item, "Mục {$item['key']} là trang Filament"));
+        AdminMenu::items()->filter(fn (array $item) => $item['menu'] ?? true)
+            ->each(fn (array $item) => $this->assertArrayHasKey('page', $item, "Mục {$item['key']} là trang Filament"));
     }
 
     public function test_unknown_admin_page_returns_404(): void

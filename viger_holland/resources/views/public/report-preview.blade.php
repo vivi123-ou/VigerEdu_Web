@@ -1,5 +1,5 @@
 {{--
-    "Xem trước" báo cáo khách từ trang admin "Báo cáo khách": chữ đang gõ (chưa lưu) + bài làm đã xác nhận gần nhất.
+    "Xem trước" báo cáo khách từ trang admin "Mẫu báo cáo khách hàng": chữ đang gõ (chưa lưu) + bài làm đã xác nhận gần nhất.
     Không chạy JS chìa khóa xem (trang chỉ để xem), noindex. Bấm Ctrl + P để xem bản PDF.
 --}}
 @extends('layouts.public')

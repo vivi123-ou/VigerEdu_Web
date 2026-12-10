@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Làm gì:   Một vùng của quốc gia (ở Đức: bang), kèm thông tin giới thiệu cho tư vấn viên.
- * Ai gọi:   trang "Trường & vùng", SchoolImport, SchoolSeeder.
+ * Ai gọi:   trang "Trường đại học", SchoolImport, SchoolSeeder.
  * Dữ liệu:  bảng regions.
  */
 #[Fillable(['country_id', 'code', 'name', 'name_alt', 'capital', 'founded_year', 'area_km2', 'population', 'density', 'hdi', 'gdp_per_capita', 'highlights', 'description', 'extra'])]

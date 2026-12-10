@@ -14,7 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 /**
- * Làm gì:   Trang "Phân quyền": thêm vai trò mới, tick quyền cho từng vai trò, không cần sửa code.
+ * Làm gì:   Trang "Vai trò & phân quyền": thêm vai trò mới, tick quyền cho từng vai trò, không cần sửa code.
  * Ai gọi:   Filament (đường dẫn /admin/roles). Quyền: accounts.manage (RolePolicy).
  * Dữ liệu:  bảng roles, permissions, role_permission.
  */
@@ -29,6 +29,15 @@ class RoleResource extends Resource
     protected static string $menuKey = 'roles';
 
     protected static ?string $modelLabel = 'vai trò';
+
+    /** Tiêu đề kiểu câu thường ("Tạo vai trò"), không viết hoa mọi chữ. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    /** Breadcrumb dùng đúng tên trên menu (Filament mặc định viết hoa mọi chữ: "Câu Hỏi", "Vai Trò"). */
+    public static function getBreadcrumb(): string
+    {
+        return static::getNavigationLabel();
+    }
 
     protected static ?string $pluralModelLabel = 'vai trò';
 

@@ -22,7 +22,7 @@ final class Permissions
 
     public const GROUP_TEST = 'Bài trắc nghiệm';
 
-    public const GROUP_SYSTEM = 'Quản lý hệ thống';
+    public const GROUP_SYSTEM = 'Hệ thống';
 
     /**
      * Mã quyền => [câu "Được…", nhóm, giải thích thêm]. Thứ tự ở đây là thứ tự hiện trên trang Phân quyền.
@@ -43,7 +43,7 @@ final class Permissions
         'stats.view' => ['Được xem số liệu làm bài', self::GROUP_GENERAL,
             'Bao nhiêu người làm bài, đến từ đâu, bỏ ngang ở đâu, mã nào phổ biến. Không có tên khách.'],
         'content.manage' => ['Được sửa chữ, ảnh trên các trang khách xem', self::GROUP_GENERAL,
-            'Trang mở đầu, chữ trên báo cáo và email, ô giới thiệu trên viger.edu.vn, kho ảnh.'],
+            'Trang giới thiệu, mẫu báo cáo khách hàng, nội dung bài làm và email, khung nhúng viger.edu.vn, thư viện ảnh.'],
         'appearance.manage' => ['Được đổi logo, màu, hotline, chân trang', self::GROUP_GENERAL,
             'Ảnh hưởng mọi trang khách xem.'],
         self::OFFICE_TEST => ['Được mở bài làm cho khách tại văn phòng', self::GROUP_TEST,
@@ -57,7 +57,7 @@ final class Permissions
         'crm.manage' => ['Được cài đặt gửi khách sang CRM', self::GROUP_SYSTEM, null],
         'accounts.manage' => ['Được thêm tài khoản nhân sự và phân quyền', self::GROUP_SYSTEM,
             'Không sửa được tài khoản quản trị viên.'],
-        'api.manage' => ['Được cấp và thu hồi mã kết nối API (chatbot, CRM)', self::GROUP_SYSTEM,
+        'api.manage' => ['Được cấp và thu hồi mã kết nối API (như CRM)', self::GROUP_SYSTEM,
             'Ứng dụng có mã đọc được kết quả Holland (không có họ tên, liên lạc).'],
         'logs.view' => ['Được xem lịch sử thao tác', self::GROUP_SYSTEM,
             'Ai sửa gì, ai xem báo cáo của khách nào, lúc nào.'],

@@ -12,7 +12,7 @@ use App\Support\SpreadsheetImport;
  *           thêm / cập nhật trường theo mã (hoặc theo tên khi file không có mã), tự thêm vùng chưa có,
  *           cột không ghép lưu vào extra. Không xóa trường nào.
  *           Ngữ cảnh: 'country' (Country), 'hidden_types' (loại hình mặc định ẩn).
- * Ai gọi:   trang "Trường & vùng" (nút "Nhập từ Excel"), test.
+ * Ai gọi:   trang "Trường đại học" (nút "Nhập Excel"), test.
  * Dữ liệu:  countries, regions, schools.
  */
 class SchoolImport extends SpreadsheetImport

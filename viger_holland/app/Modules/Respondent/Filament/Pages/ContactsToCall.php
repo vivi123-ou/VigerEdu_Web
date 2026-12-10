@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Làm gì:   Trang "Khách cần liên lạc" (mẫu admin-filament.html màn hình 4): khách mới để lại thông tin, mới nhất ở trên;
+ * Làm gì:   Trang "Khách hàng mới" (mẫu admin-filament.html màn hình 4): khách mới để lại thông tin, mới nhất ở trên;
  *           họ tên, mã báo cáo (chuyển cho tư vấn viên tra cứu), điện thoại phụ huynh / học sinh (bấm để gọi, nút Zalo),
  *           email, đối tượng, năm sinh, tỉnh, lúc để lại.
  *           KHÔNG có kết quả bài làm, KHÔNG có nút tải. Chỉ khách trong số ngày ở cài đặt contacts_days (mặc định 7);

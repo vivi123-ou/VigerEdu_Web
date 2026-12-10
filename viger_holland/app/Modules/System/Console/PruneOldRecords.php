@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Làm gì:   Dọn dữ liệu nhật ký cũ để không tràn ổ (ý Thầy 18/11): lịch sử thao tác, hành vi khách, gói CRM đã gửi xong,
- *           mã email hết hạn, file log lỗi của phần mềm. Số ngày / tháng giữ lấy ở "Cài đặt hệ thống".
+ *           mã email hết hạn, file log lỗi của phần mềm. Số ngày / tháng giữ lấy ở "Cài đặt chung".
  *           KHÔNG đụng dữ liệu khách, kết quả làm bài, gói CRM đang chờ hoặc lỗi. Ghi một dòng lịch sử "Hệ thống tự dọn".
  * Ai gọi:   routes/console.php (mỗi đêm 03:00), hoặc gõ tay: php artisan holland:prune (--dry-run để chỉ đếm).
  * Dữ liệu:  admin_activities, tracking_events, crm_outbox, otp_codes, storage/logs/*.log.
  */
 #[Signature('holland:prune {--dry-run : Chỉ đếm, không xóa}')]
-#[Description('Dọn nhật ký cũ theo Cài đặt hệ thống (lịch sử thao tác, hành vi, gói CRM đã gửi, mã hết hạn, file log)')]
+#[Description('Dọn nhật ký cũ theo Cài đặt chung (nhật ký hoạt động, hành vi, gói CRM đã gửi, mã hết hạn, file log)')]
 class PruneOldRecords extends Command
 {
     public function handle(): int
@@ -25,7 +25,7 @@ class PruneOldRecords extends Command
         $months = fn (string $key, int $default) => now()->subMonths(max(1, (int) setting($key, (string) $default)));
 
         $targets = [
-            'Lịch sử thao tác' => DB::table('admin_activities')->where('created_at', '<', $months('logs_keep_months', 12)),
+            'Nhật ký hoạt động' => DB::table('admin_activities')->where('created_at', '<', $months('logs_keep_months', 12)),
             'Hành vi khách' => DB::table('tracking_events')->where('occurred_at', '<', $months('tracking_keep_months', 12)),
             'Gói CRM đã gửi' => DB::table('crm_outbox')->where('status', 'sent')
                 ->where('sent_at', '<', now()->subDays(max(7, (int) setting('crm_sent_keep_days', '90')))),
