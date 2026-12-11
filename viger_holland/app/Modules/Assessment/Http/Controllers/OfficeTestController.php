@@ -12,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Làm gì:   Nút "Mở bài làm cho khách" ở trang admin "Làm bài tại văn phòng": tạo lượt làm bài mới có nhãn Test (nguồn office,
+ * Làm gì:   Nút "Mở bài làm cho khách" ở thanh trên trang quản trị (làm bài tại văn phòng): tạo lượt làm bài mới có nhãn Test (nguồn office,
  *           ghi nhân viên mở bài), bỏ báo cáo của khách trước trên trình duyệt này, rồi chuyển sang trang làm bài của khách.
  *           Không dùng cookie máy (mỗi khách một bộ câu ngẫu nhiên, không tránh câu của khách trước).
  * Ai gọi:   routes/web.php (POST admin/lam-bai-tai-van-phong, cần đăng nhập + quyền tests.office qua menu:office-test).

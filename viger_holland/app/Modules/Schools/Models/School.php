@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Làm gì:   Một trường đại học. Loại hình, hình thức là chữ (theo file nguồn của từng nước); cột khác lưu ở extra.
  *           Trường ẩn (is_hidden) không hiện trong danh sách tư vấn mặc định.
- * Ai gọi:   trang "Trường & vùng", SchoolImport, SchoolSeeder.
+ * Ai gọi:   trang "Trường đại học", SchoolImport, SchoolSeeder.
  * Dữ liệu:  bảng schools.
  */
 #[Fillable(['country_id', 'region_id', 'external_code', 'short_name', 'name', 'display_name', 'type', 'ownership', 'students', 'founded_year', 'phd_rights', 'city', 'address', 'phone', 'website', 'is_hidden', 'extra'])]

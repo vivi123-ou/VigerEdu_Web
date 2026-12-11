@@ -20,7 +20,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * H4b – trang quản trị về khách: "Tra cứu báo cáo khách" + báo cáo nội bộ (tư vấn viên), "Khách cần liên lạc" (nhân viên),
+ * H4b – trang quản trị về khách: "Tra cứu báo cáo" + báo cáo nội bộ (tư vấn viên), "Khách hàng mới" (nhân viên),
  * "Chữ trên báo cáo & email". Đúng phân quyền chốt 17/11, không lộ giới hạn, có ghi nhật ký.
  */
 class AdminCustomerPagesTest extends TestCase
@@ -48,7 +48,7 @@ class AdminCustomerPagesTest extends TestCase
 
         foreach (['+84 912 345 678', '0987.654.321', 'MinhAnh@Gmail.com', InternalReport::code($session)] as $query) {
             Livewire::test(LookupReports::class)->set('search', $query)->call('find')
-                ->assertSee('Nguyễn Minh Anh')->assertSee('ISA')->assertSee('Đọc báo cáo đầy đủ')
+                ->assertSee('Nguyễn Minh Anh')->assertSee('ISA')->assertSee('Xem báo cáo')
                 ->assertDontSee('Trần Thu Hà');
         }
 
@@ -59,7 +59,7 @@ class AdminCustomerPagesTest extends TestCase
         }
 
         $logs = AdminActivity::query()->where('action', AdminActivity::ACTION_SEARCH)->pluck('description')->implode(' | ');
-        $this->assertStringContainsString('Tra cứu báo cáo khách theo số điện thoại – 1 kết quả', $logs);
+        $this->assertStringContainsString('Tra cứu báo cáo theo số điện thoại – 1 kết quả', $logs);
         $this->assertStringNotContainsString('0912', $logs, 'Nhật ký không ghi số điện thoại đã gõ');
         $this->assertStringNotContainsString('minhanh', $logs);
     }
@@ -92,7 +92,7 @@ class AdminCustomerPagesTest extends TestCase
             ->assertSee('Nhà nghiên cứu tâm lý học (Psychologieforscher)')
             ->assertSee('36 câu khách đã trả lời')
             ->assertSee(InternalReport::code($session))
-            ->assertDontSee('In / PDF')->assertDontSee('Sao chép cho AI');
+            ->assertDontSee('Sao chép cho AI');
 
         $this->assertSame(1, AdminActivity::query()->where('action', AdminActivity::ACTION_VIEW)
             ->where('subject_type', 'test_sessions')->where('subject_id', $session->id)->count());
@@ -109,7 +109,7 @@ class AdminCustomerPagesTest extends TestCase
         $this->actingAs($this->user(User::ROLE_ADMIN));
 
         $page = $this->get(InternalReportPage::getUrl(['ma' => $session->uuid]))->assertOk()
-            ->assertSee('In / PDF')->assertSee('Sao chép cho AI');
+            ->assertDontSee('In / PDF')->assertSee('Sao chép cho AI')->assertSee('Báo cáo tư vấn (PDF)');
 
         $json = InternalReport::make($session->fresh())['aiJson'];
         $this->assertStringContainsString('"code3": "ISA"', $json);
@@ -167,7 +167,7 @@ class AdminCustomerPagesTest extends TestCase
 
         Livewire::test(ReportTexts::class)->fillForm(['quiz_next_text' => 'Trang sau'])->call('save')->assertHasNoFormErrors();
 
-        // Chữ của báo cáo đầy đủ chuyển sang trang "Báo cáo khách" (03/12/2026).
+        // Chữ của báo cáo đầy đủ chuyển sang trang "Mẫu báo cáo khách hàng" (03/12/2026).
         $this->get(ReportLayoutPage::getUrl())->assertOk()
             ->assertSeeInOrder(['Các phần của báo cáo', 'Giới thiệu Holland', 'Tên 6 nhóm trong báo cáo', 'Đọc thêm', 'Bước tiếp theo', 'Email gửi báo cáo']);
         Livewire::test(ReportLayoutPage::class)->fillForm(['report_kicker' => 'Bản đồ sở thích của bạn'])->call('save')->assertHasNoFormErrors();

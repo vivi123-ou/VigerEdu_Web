@@ -9,8 +9,8 @@ use App\Modules\Assessment\Services\ScoringEngine;
  * Làm gì:   Bố cục báo cáo khách (Thầy / Vân 03/12/2026, thiết kế "Hồ sơ học thuật châu Âu"):
  *           thứ tự các phần, phần nào hiện, tiêu đề từng phần; tên dài và mô tả 1 dòng của 6 nhóm CHỈ dùng trong báo cáo
  *           (trang khác giữ tên ngắn); sơ đồ 6 nhóm RIASEC; link "Đọc thêm" lọc theo mã của khách.
- *           Mọi giá trị lấy từ cài đặt (trang admin "Báo cáo khách"), có giá trị mặc định; cài đặt đọc một lần rồi giữ trong cache.
- * Ai gọi:   CustomerReport, view public/partials/report-*.blade.php, email báo cáo, trang admin "Báo cáo khách".
+ *           Mọi giá trị lấy từ cài đặt (trang admin "Mẫu báo cáo khách hàng"), có giá trị mặc định; cài đặt đọc một lần rồi giữ trong cache.
+ * Ai gọi:   CustomerReport, view public/partials/report-*.blade.php, email báo cáo, trang admin "Mẫu báo cáo khách hàng".
  * Dữ liệu:  settings (report_sections, report_links, report_group_*), riasec_types.
  */
 final class ReportLayout

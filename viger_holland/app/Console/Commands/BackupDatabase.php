@@ -12,7 +12,7 @@ use Throwable;
 /**
  * Làm gì:   Sao lưu database thành file nén storage/app/backups/holland-YYYYmmdd-HHiiss.sql.gz (MySQL: mysqldump; SQLite: chép file),
  *           giữ mọi bản trong backup_keep_days ngày (mặc định 14) và thêm mỗi tuần một bản trong backup_keep_weeks tuần (mặc định 8),
- *           chép thêm sang ổ BACKUP_DISK nếu có (ngoài máy chủ). Hai con số sửa ở "Cài đặt hệ thống".
+ *           chép thêm sang ổ BACKUP_DISK nếu có (ngoài máy chủ). Hai con số sửa ở "Cài đặt chung".
  *           Mật khẩu MySQL đưa qua file cấu hình tạm, không nằm trên dòng lệnh. Không ghi dữ liệu khách vào log.
  *           Lưu ý: họ tên, email, SĐT trong file đã mã hóa bằng APP_KEY → khôi phục cần đúng APP_KEY (cất riêng, an toàn).
  * Ai gọi:   routes/console.php (mỗi đêm 02:00), hoặc gõ tay: php artisan holland:backup.

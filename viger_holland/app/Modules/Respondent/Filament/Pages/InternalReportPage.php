@@ -15,10 +15,10 @@ use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 
 /**
- * Làm gì:   Báo cáo NỘI BỘ của một lần làm bài (mẫu admin-filament.html màn hình 3), mở từ "Tra cứu báo cáo khách".
- *           Quản trị viên thấy thêm "In / PDF" và "Sao chép cho AI" (Vân chốt 17/11). Mỗi lần mở được ghi vào nhật ký.
+ * Làm gì:   Báo cáo NỘI BỘ của một lần làm bài (mẫu admin-filament.html màn hình 3), mở từ "Tra cứu báo cáo".
+ *           Quản trị viên thấy thêm "Sao chép cho AI" (Vân chốt 17/11). Bản in theo mẫu: nút "Báo cáo tư vấn (PDF)" (bỏ "In / PDF" 10/12). Mỗi lần mở được ghi vào nhật ký.
  *           Mã lượt làm bài không đúng / chưa nhập đúng mã email → báo không tìm thấy (404).
- * Ai gọi:   Filament (/admin/bao-cao-noi-bo?ma=…), nút "Đọc báo cáo đầy đủ". Quyền: reports.lookup.
+ * Ai gọi:   Filament (/admin/bao-cao-noi-bo?ma=…), nút "Xem báo cáo". Quyền: reports.lookup.
  * Dữ liệu:  InternalReport::make(); admin_activities.
  */
 class InternalReportPage extends Page
@@ -67,8 +67,8 @@ class InternalReportPage extends Page
         $session = $this->session();
 
         return [
-            Action::make('counselor')->label('Mở báo cáo tư vấn')->icon(Heroicon::OutlinedPresentationChartBar)->color('gray')
-                ->tooltip('Bản 3 tầng có biểu đồ và chỉ số; đây cũng là link tư vấn viên bấm trong hồ sơ CRM')
+            Action::make('counselor')->label('Báo cáo tư vấn (PDF)')->icon(Heroicon::OutlinedDocumentText)
+                ->tooltip('Bản in theo mẫu (bìa, Phần 1 đến 5, trang ghi chú). Trang mở ra có nút "In / Lưu PDF". Đây cũng là link tư vấn viên bấm trong hồ sơ CRM.')
                 ->url(fn () => $session ? CounselorLink::url($session) : null, shouldOpenInNewTab: true)
                 ->visible($session !== null && $session->result !== null),
             static::helpAction(),

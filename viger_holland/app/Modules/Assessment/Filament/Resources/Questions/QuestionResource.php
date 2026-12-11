@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 /**
- * Làm gì:   Trang "Câu hỏi trắc nghiệm": xem, lọc, sửa, dùng / tạm ngưng, thêm câu mới, thùng rác.
+ * Làm gì:   Trang "Ngân hàng câu hỏi": xem, lọc, sửa, dùng / tạm ngưng, thêm câu mới, thùng rác.
  * Ai gọi:   Filament (khu quản trị /admin/questions). Quyền: questions.manage (QuestionPolicy).
  * Dữ liệu:  bảng questions, question_facets, question_weight_audits, riasec_types (tên nhóm).
  */
@@ -32,6 +32,15 @@ class QuestionResource extends Resource
     protected static string $menuKey = 'questions';
 
     protected static ?string $modelLabel = 'câu hỏi';
+
+    /** Tiêu đề kiểu câu thường ("Tạo vai trò"), không viết hoa mọi chữ. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    /** Breadcrumb dùng đúng tên trên menu (Filament mặc định viết hoa mọi chữ: "Câu Hỏi", "Vai Trò"). */
+    public static function getBreadcrumb(): string
+    {
+        return static::getNavigationLabel();
+    }
 
     protected static ?string $pluralModelLabel = 'câu hỏi';
 

@@ -1,6 +1,6 @@
 {{--
     Trang bìa báo cáo khách (Vân 03/12/2026, theo kiểu bìa báo cáo tư vấn / SII): logo, dải màu, tiêu đề, mã Holland và ngày làm bài.
-    KHÔNG ghi họ tên. Bản in: một trang riêng; trên web: khung tiêu đề gọn. Chữ sửa ở admin "Báo cáo khách".
+    KHÔNG ghi họ tên. Bản in: một trang riêng; trên web: khung tiêu đề gọn. Chữ sửa ở admin "Mẫu báo cáo khách hàng".
 --}}
 <section class="rp-cover" aria-label="Trang bìa báo cáo">
     <div class="rp-cover__logo">

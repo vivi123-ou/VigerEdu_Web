@@ -34,17 +34,58 @@ class TestSettingsTest extends TestCase
         $this->get(route('filament.admin.pages.test-settings'))
             ->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-            ->assertSee('Cách bốc đề &amp; chấm điểm', false)
+            ->assertSee('Cấu hình đề thi', false)
             ->assertSee('Đề có bao nhiêu câu')
             ->assertSee('Mỗi trang hiện mấy câu')
             ->assertSee('Chữ hiện cạnh số sao')
             ->assertSeeInOrder(['1 sao', '5 sao'])
-            ->assertSee('Nâng cao – cách bốc đề')
-            ->assertSee('Lịch sử thay đổi');
+            ->assertSee('Cách bốc đề')
+            ->assertSee('Độ tin cậy bài làm')
+            ->assertSee('Lịch sử phiên bản');
 
         Livewire::test(TestSettings::class)
             ->assertSchemaStateSet(['items_per_page' => 6, 'likert_labels' => TestConfig::DEFAULTS['likert_labels']])
             ->assertCanSeeTableRecords(TestConfigVersion::all());
+    }
+
+    public function test_settings_are_grouped_by_who_they_affect_and_no_setting_is_left_out(): void
+    {
+        $placed = collect(TestSettings::LAYOUT)->flatMap(fn (array $tab) => collect($tab['sections'])->flatMap(fn (array $section) => $section[1]));
+
+        $this->assertSame(['Bài làm', 'Kết quả cho khách', 'Báo cáo tư vấn', 'Kỹ thuật'], array_keys(TestSettings::LAYOUT));
+        $this->assertEqualsCanonicalizing(array_keys(TestSettings::allFields()), $placed->all(), 'Mỗi ô của TestConfig::FIELDS nằm đúng một chỗ');
+        $this->assertSame($placed->count(), $placed->unique()->count());
+
+        $this->get(route('filament.admin.pages.test-settings'))
+            ->assertSeeInOrder(['Bài làm', 'Kết quả cho khách', 'Báo cáo tư vấn', 'Kỹ thuật'])
+            ->assertSee('Mặc định: 6')
+            ->assertSee('Khách không thấy các mục này.');
+    }
+
+    public function test_deleting_a_threshold_row_asks_first(): void
+    {
+        // Thùng rác ở bảng mốc điểm hỏi lại bằng hộp xác nhận của trình duyệt; bấm "Hủy" thì không gửi lệnh xóa.
+        $this->get(route('filament.admin.pages.test-settings', ['the' => 'bao-cao-tu-van']))
+            ->assertOk()
+            ->assertSee('x-on:click.capture', false)
+            ->assertSee('window.confirm', false)
+            ->assertSee('stopImmediatePropagation', false);
+    }
+
+    public function test_one_option_share_is_shown_in_percent_but_saved_as_a_fraction(): void
+    {
+        Livewire::test(TestSettings::class)
+            ->assertSchemaStateSet(['one_option_share' => 90.0])
+            ->fillForm(['one_option_share' => 80])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEqualsWithDelta(0.8, TestConfig::get('one_option_share'), 0.0001);
+
+        Livewire::test(TestSettings::class)
+            ->fillForm(['one_option_share' => 30])
+            ->call('save')
+            ->assertHasFormErrors(['one_option_share']);
     }
 
     public function test_saving_creates_a_new_version_and_restoring_brings_back_the_old_values(): void

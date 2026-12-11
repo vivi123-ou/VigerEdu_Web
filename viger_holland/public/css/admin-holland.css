@@ -2,14 +2,14 @@
  * Trang quản trị Holland (H4b): tra cứu báo cáo khách, báo cáo nội bộ, khách cần liên lạc.
  * Filament chỉ có sẵn các lớp Tailwind của chính nó, nên các trang tự làm dùng lớp riêng "hz-" ở đây. Có bản tối (.dark).
  */
-.hz{--hz-line:#e5e7eb;--hz-soft:#f9fafb;--hz-mute:#6b7280;--hz-ink:#111827;--hz-red:#c1121f;--hz-navy:#12263f;--hz-gold:#8a5a00;--hz-cream:#fdf8ec}
+.hz{overflow-wrap:break-word;--hz-line:#e5e7eb;--hz-soft:#f9fafb;--hz-mute:#6b7280;--hz-ink:#111827;--hz-red:#c1121f;--hz-navy:#12263f;--hz-gold:#8a5a00;--hz-cream:#fdf8ec}
 .dark .hz{--hz-line:#374151;--hz-soft:#1f2937;--hz-mute:#9ca3af;--hz-ink:#f3f4f6;--hz-navy:#cbd5e1;--hz-cream:#2a2416;--hz-gold:#f0c36a}
 .hz{color:var(--hz-ink);display:grid;gap:20px}
 .hz-muted{color:var(--hz-mute)}
 .hz-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 .hz-row>.hz-grow{flex:1;min-width:220px}
 .hz-msg{margin:0;padding:10px 14px;border-radius:8px;background:var(--hz-soft);color:var(--hz-mute)}
-.hz-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--hz-soft);border:1px solid var(--hz-line)}
+.hz-badge{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--hz-soft);border:1px solid var(--hz-line)}
 .hz-badge.ok{background:#ecfdf3;border-color:#abefc6;color:#067647}.hz-badge.warn{background:#fffaeb;border-color:#fedf89;color:#b54708}.hz-badge.bad{background:#fef3f2;border-color:#fecdca;color:#b42318}
 .dark .hz-badge.ok{background:#053321;color:#75e0a7}.dark .hz-badge.warn{background:#4e1d09;color:#fec84b}.dark .hz-badge.bad{background:#55160c;color:#fda29b}
 .hz-code{font:700 30px/1 Georgia,serif;letter-spacing:.06em;color:var(--hz-red)}
@@ -19,6 +19,8 @@
 .hz-dl{display:grid;grid-template-columns:repeat(4,auto);gap:2px 22px;margin:6px 0 0;font-size:13px;justify-content:start}
 .hz-dl dt{color:var(--hz-mute)}.hz-dl dd{margin:0;font-weight:500}
 .hz-head{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.hz-head>div{min-width:0;overflow-wrap:break-word}
+.hz-head__contact{grid-column:span 2}.hz-email{display:block;overflow-wrap:anywhere}
 .hz-head small{display:block;color:var(--hz-mute);font-size:12px}.hz-head b{display:block;font-weight:600}
 .hz-codes{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
 .hz-codes small{display:block;color:var(--hz-mute);font-size:12px;margin-bottom:4px}
@@ -67,3 +69,17 @@
 .hz-day__bars i{flex:1;background:#2a78d6;border-radius:3px 3px 0 0;min-height:1px}.hz-day__bars i.b{background:#eb6834}
 .hz-day small{font-size:10px;color:var(--hz-mute);margin-top:4px;white-space:nowrap}
 @media (max-width:900px){.hz-stat-row{grid-template-columns:1fr 1fr}}
+.hz-contact small{overflow-wrap:anywhere}
+/* Lưới không bị nội dung bên trong (biểu đồ 60 ngày, chữ dài) đẩy tràn ra ngoài màn hình (09/12/2026). */
+.hz-two{grid-template-columns:repeat(2,minmax(0,1fr))}.hz-stat-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hz-two>*,.hz-stat-row>*,.hz-head>*{min-width:0}
+@media (max-width:1200px){.hz-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.hz-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.hz-head__contact{grid-column:auto}.hz-email{overflow-wrap:anywhere}}
+
+/* Màn hình hẹp: bảng rộng cuộn ngang trong khung, trang không bị tràn (10/12/2026). */
+.hz{min-width:0;max-width:100%}
+.hz-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.hz-bar>*{min-width:0}
+@media (max-width:900px){.hz-head{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.hz-scroll{overflow:visible}}

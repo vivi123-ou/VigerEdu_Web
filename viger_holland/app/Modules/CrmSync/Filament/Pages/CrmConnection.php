@@ -10,6 +10,7 @@ use App\Modules\CrmSync\Models\CrmOutbox;
 use App\Modules\CrmSync\Services\CrmConfig;
 use App\Modules\CrmSync\Services\CrmSync;
 use App\Modules\CrmSync\Services\LeadPayload;
+use App\Modules\CrmSync\Support\CrmErrorText;
 use App\Modules\Respondent\Support\CounselorLink;
 use App\Modules\Respondent\Support\InternalReport;
 use Filament\Actions\Action;
@@ -18,6 +19,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Form;
@@ -35,7 +37,7 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Làm gì:   Trang "Gửi khách sang CRM": bật / tắt gửi, địa chỉ CRM, token (lưu mã hóa, chỉ hiện 4 ký tự cuối; .env được ưu tiên),
+ * Làm gì:   Trang "Kết nối CRM": bật / tắt gửi, địa chỉ CRM, token (lưu mã hóa, chỉ hiện 4 ký tự cuối; .env được ưu tiên),
  *           lịch gửi lại, mẫu link hồ sơ CRM; nút "Kiểm tra kết nối" (GET /api/v1/ping); bảng hàng đợi với số điện thoại
  *           đã che, trạng thái, lỗi gần nhất, nút "Gửi lại" từng dòng và "Gửi lại tất cả bản lỗi".
  *           Bật lại kết nối thì các gói "Đang tắt kết nối" tự chuyển sang "Chờ gửi".
@@ -74,15 +76,6 @@ class CrmConnection extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('revokeCounselorLinks')->label('Thu hồi mọi link báo cáo tư vấn')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
-                ->requiresConfirmation()
-                ->modalHeading('Thu hồi mọi link báo cáo tư vấn?')
-                ->modalDescription('Dùng khi lỡ để lộ link. Mọi link "Xem bài làm trên Holland" đã gửi sang CRM sẽ hết hiệu lực; khách gửi sau đó nhận link mới. Báo cáo nội bộ trong Holland vẫn mở bình thường.')
-                ->authorize(fn () => static::canAccess())
-                ->action(function (): void {
-                    CounselorLink::revokeAll();
-                    Notification::make()->success()->title('Đã thu hồi mọi link báo cáo tư vấn')->send();
-                }),
             static::helpAction(),
         ];
     }
@@ -127,6 +120,10 @@ class CrmConnection extends Page implements HasTable
     public function content(Schema $schema): Schema
     {
         return $schema->components([
+            Callout::make('Đang tắt gửi khách sang CRM')
+                ->description('Khách mới chưa sang CRM nên tư vấn viên chưa thấy. Bật công tắc "Gửi khách sang CRM" rồi bấm "Lưu".')
+                ->warning()
+                ->visible(fn () => ! app(CrmConfig::class)->enabled()),
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
                 ->livewireSubmitHandler('save')
@@ -139,6 +136,26 @@ class CrmConnection extends Page implements HasTable
             Section::make('Hàng đợi gửi sang CRM')
                 ->description('Mỗi khách nhập đúng mã email là một dòng "Khách mới"; hành vi sau đó (mở lại báo cáo, bấm Gọi / Zalo) là dòng "Hành vi". Gửi lỗi thì tự gửi lại theo lịch.')
                 ->components([EmbeddedTable::make()]),
+            // Thao tác không hoàn tác được: để riêng ở cuối trang, xa nút "Lưu", luôn hỏi lại trước khi làm.
+            Section::make('Vùng nguy hiểm')
+                ->description('Chỉ dùng khi cần. Thao tác ở đây không hoàn tác được.')
+                ->icon(Heroicon::OutlinedExclamationTriangle)
+                ->iconColor('danger')
+                ->collapsible()
+                ->collapsed()
+                ->components([
+                    Actions::make([
+                        Action::make('revokeCounselorLinks')->label('Thu hồi mọi link báo cáo tư vấn')->icon(Heroicon::OutlinedNoSymbol)->color('danger')->outlined()
+                            ->requiresConfirmation()
+                            ->modalHeading('Thu hồi mọi link báo cáo tư vấn?')
+                            ->modalDescription('Dùng khi lỡ để lộ link. Mọi link "Xem bài làm trên Holland" đã gửi sang CRM sẽ hết hiệu lực; khách gửi sau đó nhận link mới. Báo cáo nội bộ trong Holland vẫn mở bình thường.')
+                            ->authorize(fn () => static::canAccess())
+                            ->action(function (): void {
+                                CounselorLink::revokeAll();
+                                Notification::make()->success()->title('Đã thu hồi mọi link báo cáo tư vấn')->send();
+                            }),
+                    ])->key('vung-nguy-hiem'),
+                ]),
         ]);
     }
 
@@ -229,7 +246,14 @@ class CrmConnection extends Page implements HasTable
                     }),
                 TextColumn::make('tries')->label('Số lần thử'),
                 TextColumn::make('next_try_at')->label('Gửi lại lúc')->dateTime('H:i d/m')->placeholder('—'),
-                TextColumn::make('last_error')->label('Lỗi gần nhất')->wrap()->placeholder('—'),
+                // Một dòng ngắn trong bảng; rê chuột (hoặc bấm giữ trên điện thoại) để đọc cách xử lý đầy đủ.
+                TextColumn::make('last_error')->label('Lỗi gần nhất')->placeholder('—')
+                    ->formatStateUsing(fn (?string $state) => CrmErrorText::short($state))
+                    ->description(fn ($record) => filled($record->last_error) ? 'Rê chuột để xem cách xử lý' : null)
+                    ->tooltip(fn ($record) => CrmErrorText::explain($record->last_error))
+                    ->color('danger')
+                    ->wrap()
+                    ->extraAttributes(['style' => 'max-width: 18rem']),
             ])
             ->filters([
                 SelectFilter::make('status')->label('Trạng thái')->options(CrmOutbox::STATUS_LABELS),

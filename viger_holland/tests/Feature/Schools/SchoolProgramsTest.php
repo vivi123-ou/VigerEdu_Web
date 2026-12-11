@@ -29,7 +29,7 @@ use Tests\TestCase;
 
 /**
  * Trường ↔ ngành, ngành ↔ nghề (18/11): sửa trên admin, nhập từ Excel có file mẫu; "trường có ngành này" chỉ quản trị viên
- * và tư vấn viên thấy (báo cáo nội bộ, trang Trường & vùng), khách không thấy.
+ * và tư vấn viên thấy (báo cáo nội bộ, trang Trường đại học), khách không thấy.
  */
 class SchoolProgramsTest extends TestCase
 {

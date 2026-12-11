@@ -1,7 +1,7 @@
 {{--
     Email báo cáo kết quả (Thầy yêu cầu 03/12/2026): nội dung báo cáo ngay trong email, không có link mở báo cáo, không họ tên.
-    Kiểu bảng + style nội tuyến để hiện đúng trong Gmail / Outlook. Các phần theo bật/tắt và tiêu đề ở admin "Báo cáo khách".
-    Biến: $report (CustomerReport), $links (đọc thêm), $sections (phần đang hiện, theo khóa).
+    Kiểu bảng + style nội tuyến để hiện đúng trong Gmail / Outlook. Các phần theo bật/tắt và tiêu đề ở admin "Mẫu báo cáo khách hàng".
+    Biến: $report (CustomerReport), $intro (câu mở đầu đã thay {ma}, {nhom}, {ngay_lam_bai}), $links (đọc thêm), $sections (phần đang hiện, theo khóa).
 --}}
 @php
     $brand = setting('brand_title', setting('site_name', 'VIGER EDU'));
@@ -21,7 +21,7 @@
         <span style="font:700 19px Georgia,serif;color:#12263f;vertical-align:middle">{{ $brand }}</span>
     </td></tr>
     <tr><td style="padding:24px 26px 8px">
-        <p style="margin:0 0 12px;font-size:15px;line-height:1.6">{{ setting('report_email_intro', 'Chào bạn, cảm ơn bạn đã làm trắc nghiệm Holland cùng VIGER EDU. Đây là kết quả của bạn:') }}</p>
+        <p style="margin:0 0 12px;font-size:15px;line-height:1.6">{{ $intro }}</p>
 
         <div style="text-align:center;margin:18px 0 6px">
             <div style="font:700 12px Arial,sans-serif;letter-spacing:3px;color:#c1121f;text-transform:uppercase">{{ setting('report_kicker', 'Báo cáo kết quả trắc nghiệm') }}</div>

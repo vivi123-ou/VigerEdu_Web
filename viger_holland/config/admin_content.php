@@ -20,7 +20,7 @@ use App\Modules\Respondent\Support\CounselorReport;
 
 return [
     'intro' => [
-        'title' => 'Trang mở đầu – Banner',
+        'title' => 'Trang giới thiệu – Banner',
         'menu' => 'intro',
         'group' => 'intro',
         'preview' => 'home',
@@ -29,7 +29,7 @@ return [
                 ['key' => 'intro_eyebrow', 'label' => 'Dòng chữ nhỏ trên tiêu đề', 'type' => 'text', 'hint' => 'Ví dụ: Trắc nghiệm hướng nghiệp Holland.'],
                 ['key' => 'intro_title', 'label' => 'Tiêu đề lớn', 'type' => 'text', 'required' => true],
                 ['key' => 'intro_title_accent', 'label' => 'Phần cuối tiêu đề (chữ nghiêng màu đỏ)', 'type' => 'text', 'hint' => 'Ví dụ: du học Đức? Để trống nếu không cần.'],
-                ['key' => 'intro_subtitle', 'label' => 'Đoạn giới thiệu', 'type' => 'textarea', 'hint' => '2–3 câu, nói bài test giúp gì cho người đọc. Gõ {so_cau} để tự hiện số câu của đề (theo "Cách bốc đề & chấm điểm").'],
+                ['key' => 'intro_subtitle', 'label' => 'Đoạn giới thiệu', 'type' => 'textarea', 'hint' => '2–3 câu, nói bài test giúp gì cho người đọc. Gõ {so_cau} để tự hiện số câu của đề (theo "Cấu hình đề thi").'],
                 ['key' => 'intro_benefit_1', 'label' => 'Lợi ích 1', 'type' => 'text', 'hint' => 'Hiện kèm dấu tick. Để trống để ẩn.'],
                 ['key' => 'intro_benefit_2', 'label' => 'Lợi ích 2', 'type' => 'text'],
                 ['key' => 'intro_benefit_3', 'label' => 'Lợi ích 3', 'type' => 'text'],
@@ -54,7 +54,7 @@ return [
                 ]],
                 ['key' => 'banner_image_radius', 'label' => 'Bo góc khung', 'type' => 'number', 'min' => 0, 'max' => 60, 'unit' => 'px', 'hint' => '0 = góc vuông.'],
                 ['key' => 'banner_image_frame', 'label' => 'Viền vàng và bóng đổ quanh khung', 'type' => 'toggle'],
-                ['key' => 'banner_image_caption', 'label' => 'Chú thích (chữ viết tay)', 'type' => 'text', 'max' => 60, 'hint' => 'Ví dụ: John L. Holland. Font chữ viết tay đổi ở "Logo, màu, hotline, chân trang". Để trống để ẩn.'],
+                ['key' => 'banner_image_caption', 'label' => 'Chú thích (chữ viết tay)', 'type' => 'text', 'max' => 60, 'hint' => 'Ví dụ: John L. Holland. Font chữ viết tay đổi ở "Thương hiệu & liên hệ". Để trống để ẩn.'],
                 ['key' => 'banner_image_caption_sub', 'label' => 'Dòng nhỏ dưới chú thích', 'type' => 'text', 'max' => 120, 'hint' => 'Ví dụ: 1919 – 2008, cha đẻ lý thuyết mật mã Holland.'],
                 ['key' => 'banner_image_credit', 'label' => 'Nguồn ảnh', 'type' => 'text', 'max' => 120, 'hint' => 'Ghi nguồn khi ảnh lấy từ nơi khác (ví dụ: Ảnh: Wikimedia Commons). Để trống để ẩn.'],
             ],
@@ -68,7 +68,7 @@ return [
     ],
 
     'embed' => [
-        'title' => 'Ô giới thiệu trên viger.edu.vn',
+        'title' => 'Khung nhúng viger.edu.vn',
         'menu' => 'embed',
         'group' => 'embed',
         'preview' => 'embed',
@@ -122,12 +122,12 @@ return [
             ],
             'Mã xác nhận' => [
                 ['key' => 'otp_title', 'label' => 'Tiêu đề trang nhập mã', 'type' => 'text', 'required' => true],
-                ['key' => 'otp_sent_text', 'label' => 'Câu báo đã gửi mã', 'type' => 'text', 'hint' => 'Giữ {email}: tự thay bằng email đã che bớt.'],
+                ['key' => 'otp_sent_text', 'label' => 'Câu báo đã gửi mã', 'type' => 'text', 'hint' => 'Giữ {email}: tự thay bằng email đã che bớt.', 'vars' => ['{email}' => 'email đã che bớt']],
                 ['key' => 'otp_spam_hint', 'label' => 'Nhắc xem thư rác', 'type' => 'text'],
                 ['key' => 'otp_button', 'label' => 'Chữ nút xem báo cáo', 'type' => 'text', 'required' => true],
                 ['key' => 'otp_resend_text', 'label' => 'Chữ nút gửi lại mã', 'type' => 'text', 'required' => true],
                 ['key' => 'otp_edit_email', 'label' => 'Chữ link sửa email', 'type' => 'text', 'required' => true],
-                ['key' => 'otp_wrong', 'label' => 'Báo mã sai', 'type' => 'text', 'hint' => 'Giữ {so_lan}: số lần còn được thử.'],
+                ['key' => 'otp_wrong', 'label' => 'Báo mã sai', 'type' => 'text', 'hint' => 'Giữ {so_lan}: số lần còn được thử.', 'vars' => ['{so_lan}' => 'số lần còn được thử']],
                 ['key' => 'otp_expired', 'label' => 'Báo mã hết hạn', 'type' => 'text'],
                 ['key' => 'otp_locked', 'label' => 'Báo bị khóa do nhập sai nhiều lần', 'type' => 'text', 'hint' => 'Giữ {phut}: số phút phải chờ.'],
                 ['key' => 'otp_format_error', 'label' => 'Báo nhập thiếu số', 'type' => 'text'],
@@ -137,7 +137,7 @@ return [
                 ['key' => 'otp_resent', 'label' => 'Báo đã gửi mã mới', 'type' => 'text'],
             ],
             'Email gửi mã' => [
-                ['key' => 'otp_email_subject', 'label' => 'Tiêu đề email', 'type' => 'text', 'required' => true, 'hint' => 'Giữ {ma}: tự thay bằng mã 6 số.'],
+                ['key' => 'otp_email_subject', 'label' => 'Tiêu đề email', 'type' => 'text', 'required' => true, 'hint' => 'Giữ {ma}: tự thay bằng mã 6 số.', 'vars' => ['{ma}' => 'mã 6 số']],
                 ['key' => 'otp_email_intro', 'label' => 'Câu mở đầu', 'type' => 'text'],
                 ['key' => 'otp_email_expiry', 'label' => 'Câu báo thời hạn của mã', 'type' => 'text', 'hint' => 'Giữ {phut}: số phút mã còn hiệu lực.'],
                 ['key' => 'otp_email_ignore', 'label' => 'Câu cuối email', 'type' => 'text'],
@@ -151,7 +151,7 @@ return [
     ],
 
     'report_layout' => [
-        'title' => 'Báo cáo khách',
+        'title' => 'Mẫu báo cáo khách hàng',
         'menu' => 'report-layout',
         'group' => 'report',
         'preview' => 'report',
@@ -204,14 +204,15 @@ return [
                 ['key' => 'report_why_pair', 'label' => 'Lý do cho ngành nền của cặp', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {cap}: tự thay bằng tên cặp, ví dụ Nghiên cứu – Khám phá và Xã hội – Hỗ trợ con người.'],
                 ['key' => 'report_why_catalog', 'label' => 'Lý do cho ngành khác', 'type' => 'text', 'max' => 200],
                 ['key' => 'report_duplicate_notice', 'label' => 'Thông báo khi email đã có báo cáo trước', 'type' => 'textarea', 'max' => 300,
-                    'hint' => 'Hiện đầu báo cáo (trên web) khi email này đã làm bài trước. Giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước). Để trống để ẩn.'],
+                    'hint' => 'Hiện đầu báo cáo (trên web) khi email này đã làm bài trước. Giữ {ngay} (ngày lần gần nhất), {so_lan} (số lần trước). Để trống để ẩn.',
+                    'vars' => ['{ngay}' => 'ngày làm lần gần nhất', '{so_lan}' => 'số lần làm trước']],
                 ['key' => 'report_majors_note', 'label' => 'Câu "chỉ mang tính tham khảo" đầu phần ngành', 'type' => 'textarea', 'max' => 400, 'hint' => 'Hiện trên web, PDF và email. Để trống để ẩn.'],
                 ['key' => 'report_schools_label', 'label' => 'Nhãn phần trường', 'type' => 'text', 'max' => 40, 'hint' => 'Ví dụ: Vài trường tham khảo.'],
-                ['key' => 'report_schools_per_major', 'label' => 'Số trường tham khảo mỗi ngành', 'type' => 'number', 'min' => 0, 'max' => 5, 'hint' => 'Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường & vùng" > "Ngành của trường". 0 = không hiện trường.'],
+                ['key' => 'report_schools_per_major', 'label' => 'Số trường tham khảo mỗi ngành', 'type' => 'number', 'min' => 0, 'max' => 5, 'hint' => 'Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường đại học" > "Ngành của trường". 0 = không hiện trường.'],
             ],
             'Trường đại học gợi ý' => [
                 ['key' => 'report_schools_max', 'label' => 'Số trường tối đa', 'type' => 'number', 'min' => 0, 'max' => 20,
-                    'hint' => 'Gộp theo trường các ngành gợi ý ở phần ngành; trường dạy nhiều ngành của khách xếp trước. Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường & vùng" > "Ngành của trường". 0 = ẩn phần này.'],
+                    'hint' => 'Gộp theo trường các ngành gợi ý ở phần ngành; trường dạy nhiều ngành của khách xếp trước. Chỉ lấy trường đã đánh dấu "Đã kiểm tra" ở "Trường đại học" > "Ngành của trường". 0 = ẩn phần này.'],
                 ['key' => 'report_schools_note', 'label' => 'Câu dẫn đầu phần', 'type' => 'textarea', 'max' => 400, 'hint' => 'Hiện trên web, PDF và email. Để trống để ẩn.'],
                 ['key' => 'report_schools_majors_label', 'label' => 'Nhãn các ngành của trường', 'type' => 'text', 'max' => 40],
                 ['key' => 'report_schools_link_label', 'label' => 'Chữ trên link trường', 'type' => 'text', 'max' => 40],
@@ -228,7 +229,7 @@ return [
                 ['key' => 'report_next_topic_1', 'label' => 'Chủ đề 1', 'type' => 'text', 'max' => 100, 'hint' => 'Để trống để ẩn.'],
                 ['key' => 'report_next_topic_2', 'label' => 'Chủ đề 2', 'type' => 'text', 'max' => 100],
                 ['key' => 'report_next_topic_3', 'label' => 'Chủ đề 3', 'type' => 'text', 'max' => 100],
-                ['key' => 'report_zalo_button', 'label' => 'Chữ nút Zalo', 'type' => 'text', 'max' => 40, 'hint' => 'Nút chỉ hiện khi đã nhập số Zalo ở "Logo, màu, hotline, chân trang".'],
+                ['key' => 'report_zalo_button', 'label' => 'Chữ nút Zalo', 'type' => 'text', 'max' => 40, 'hint' => 'Nút chỉ hiện khi đã nhập số Zalo ở "Thương hiệu & liên hệ".'],
                 ['key' => 'report_print_contact_title', 'label' => 'Tiêu đề khung liên hệ trên bản PDF', 'type' => 'text', 'max' => 60],
             ],
             'Lưu báo cáo (Tải PDF, Gửi email)' => [
@@ -236,13 +237,16 @@ return [
                 ['key' => 'report_pdf_button', 'label' => 'Chữ nút tải PDF', 'type' => 'text', 'max' => 30],
                 ['key' => 'report_pdf_hint', 'label' => 'Hướng dẫn lưu PDF', 'type' => 'text', 'max' => 160],
                 ['key' => 'report_email_button', 'label' => 'Chữ nút gửi email', 'type' => 'text', 'max' => 40],
-                ['key' => 'report_email_sent', 'label' => 'Báo đã gửi', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {email}: tự thay bằng email đã che bớt.'],
+                ['key' => 'report_email_sent', 'label' => 'Báo đã gửi', 'type' => 'text', 'max' => 200, 'hint' => 'Giữ {email}: tự thay bằng email đã che bớt.', 'vars' => ['{email}' => 'email đã che bớt']],
                 ['key' => 'report_email_limit', 'label' => 'Báo đã gửi quá số lần', 'type' => 'text', 'max' => 200],
                 ['key' => 'report_email_max', 'label' => 'Mỗi lượt làm bài gửi tối đa', 'type' => 'number', 'unit' => 'lần', 'min' => 1, 'max' => 10, 'required' => true],
             ],
             'Email gửi báo cáo' => [
-                ['key' => 'report_email_subject', 'label' => 'Tiêu đề email', 'type' => 'text', 'max' => 150, 'required' => true, 'hint' => 'Giữ {ma}, {nhom}: tự thay bằng mã và tên nhóm của khách.'],
-                ['key' => 'report_email_intro', 'label' => 'Câu mở đầu', 'type' => 'textarea', 'max' => 400],
+                ['key' => 'report_email_subject', 'label' => 'Tiêu đề email', 'type' => 'text', 'max' => 150, 'required' => true, 'hint' => 'Bấm nút "+ …" ở góc phải để chèn chỗ tự điền: {ma} mã Holland khách thấy, {nhom} tên các nhóm, {ngay_lam_bai} ngày làm bài.',
+                    'vars' => ['{ma}' => 'mã Holland khách thấy', '{nhom}' => 'tên các nhóm', '{ngay_lam_bai}' => 'ngày làm bài']],
+                ['key' => 'report_email_intro', 'label' => 'Câu mở đầu', 'type' => 'textarea', 'max' => 400,
+                    'hint' => 'Có thể chèn {ma}, {nhom}, {ngay_lam_bai} bằng nút "+ …" ở góc phải.',
+                    'vars' => ['{ma}' => 'mã Holland khách thấy', '{nhom}' => 'tên các nhóm', '{ngay_lam_bai}' => 'ngày làm bài']],
                 ['key' => 'report_email_outro', 'label' => 'Câu cuối email', 'type' => 'textarea', 'max' => 300],
             ],
             'Lưu ý cuối báo cáo, làm lại' => [
@@ -257,7 +261,7 @@ return [
     ],
 
     'counselor_layout' => [
-        'title' => 'Báo cáo tư vấn',
+        'title' => 'Mẫu báo cáo tư vấn',
         'menu' => 'counselor-layout',
         'group' => 'report',
         'sections' => [
@@ -265,7 +269,7 @@ return [
                 ['key' => 'counsel_opening_script', 'label' => 'Gợi ý câu mở đầu cuộc gọi', 'type' => 'textarea', 'max' => 600,
                     'hint' => 'Giữ {ten} (tên học sinh), {nhom1}, {nhom2} (2 nhóm nổi bật), {nganh} (2 ngành hợp nhất): tự thay theo từng học sinh.'],
                 ['key' => 'counsel_schools_per_major', 'label' => 'Số trường gợi ý mỗi ngành (Phần 3)', 'type' => 'number', 'min' => 0, 'max' => 15, 'default' => '8',
-                    'hint' => 'Lấy từ "Trường & vùng" > "Ngành của trường", trường đã kiểm tra xếp trước. 0 = không hiện trường.'],
+                    'hint' => 'Lấy từ "Trường đại học" > "Ngành của trường", trường đã kiểm tra xếp trước. 0 = không hiện trường.'],
             ],
             'R – Thực hành – Kỹ thuật' => [
                 ['key' => 'counsel_theme_R_interests', 'label' => 'Sở thích', 'type' => 'textarea', 'max' => 160, 'default' => CounselorReport::THEMES['R'][0]],
@@ -307,7 +311,7 @@ return [
     ],
 
     'seo' => [
-        'title' => 'Hiển thị trên Google',
+        'title' => 'SEO & chia sẻ',
         'menu' => 'seo',
         'group' => 'seo',
         'sections' => [
@@ -320,12 +324,12 @@ return [
     ],
 
     'system' => [
-        'title' => 'Cài đặt hệ thống',
+        'title' => 'Cài đặt chung',
         'menu' => 'system',
         'group' => 'system',
         'sections' => [
             'Nhật ký tự dọn (chạy mỗi đêm lúc 03:00)' => [
-                ['key' => 'logs_keep_months', 'label' => 'Lịch sử thao tác giữ', 'type' => 'number', 'unit' => 'tháng', 'min' => 1, 'max' => 120, 'required' => true, 'hint' => 'Ghi liên tục; dòng cũ hơn số tháng này tự xóa để không tràn dữ liệu. Thầy đề xuất 12 tháng.'],
+                ['key' => 'logs_keep_months', 'label' => 'Nhật ký hoạt động giữ', 'type' => 'number', 'unit' => 'tháng', 'min' => 1, 'max' => 120, 'required' => true, 'hint' => 'Ghi liên tục; dòng cũ hơn số tháng này tự xóa để không tràn dữ liệu. Thầy đề xuất 12 tháng.'],
                 ['key' => 'tracking_keep_months', 'label' => 'Hành vi khách (mở trang, bấm nút) giữ', 'type' => 'number', 'unit' => 'tháng', 'min' => 1, 'max' => 120, 'required' => true],
                 ['key' => 'crm_sent_keep_days', 'label' => 'Gói đã gửi CRM thành công giữ', 'type' => 'number', 'unit' => 'ngày', 'min' => 7, 'max' => 3650, 'required' => true, 'hint' => 'Gói lỗi, đang chờ thì không xóa. Khách vẫn còn nguyên ở CRM.'],
                 ['key' => 'app_log_keep_days', 'label' => 'File nhật ký lỗi của phần mềm giữ', 'type' => 'number', 'unit' => 'ngày', 'min' => 1, 'max' => 365, 'required' => true, 'hint' => 'storage/logs: mỗi ngày một file. Bị tấn công làm log tăng vọt thì ổ cũng không bị đầy.'],
@@ -335,18 +339,18 @@ return [
                 ['key' => 'backup_keep_weeks', 'label' => 'Giữ thêm mỗi tuần một bản trong', 'type' => 'number', 'unit' => 'tuần', 'min' => 0, 'max' => 260, 'required' => true, 'hint' => 'Bản cuối cùng của mỗi tuần được giữ lâu hơn để quay lại khi web bị phá mà phát hiện muộn. 0 = không giữ.'],
             ],
             'Chống truy cập bất thường' => [
-                ['key' => 'security_requests_per_minute', 'label' => 'Mỗi địa chỉ IP được gửi tối đa', 'type' => 'number', 'unit' => 'yêu cầu / phút', 'min' => 30, 'max' => 10000, 'required' => true, 'hint' => 'Người dùng bình thường dưới 100. Vượt nhiều lần trong 10 phút thì IP tự bị chặn; xem ở "IP bị chặn".'],
+                ['key' => 'security_requests_per_minute', 'label' => 'Mỗi địa chỉ IP được gửi tối đa', 'type' => 'number', 'unit' => 'yêu cầu / phút', 'min' => 30, 'max' => 10000, 'required' => true, 'hint' => 'Người dùng bình thường dưới 100. Vượt nhiều lần trong 10 phút thì IP tự bị chặn; xem ở "Chặn IP".'],
                 ['key' => 'security_block_minutes', 'label' => 'Tự chặn trong', 'type' => 'number', 'unit' => 'phút', 'min' => 1, 'max' => 10080, 'required' => true],
                 ['key' => 'security_allowlist', 'label' => 'IP không bao giờ bị chặn (văn phòng)', 'type' => 'textarea', 'hint' => 'Mỗi dòng một IP hoặc dải IP, ví dụ 113.161.10.20 hoặc 113.161.10.0/24.'],
             ],
-            'Khách cần liên lạc' => [
-                ['key' => 'contacts_days', 'label' => 'Nhân viên thấy khách của', 'type' => 'number', 'unit' => 'ngày gần nhất', 'min' => 1, 'max' => 365, 'required' => true, 'hint' => 'Không ghi ra trên trang của nhân viên.'],
+            'Khách hàng mới' => [
+                ['key' => 'contacts_days', 'label' => 'Nhân viên thấy được khách trong vòng', 'type' => 'number', 'unit' => 'ngày gần nhất', 'min' => 1, 'max' => 365, 'required' => true, 'hint' => 'Không ghi ra trên trang của nhân viên.'],
             ],
         ],
     ],
 
     'appearance' => [
-        'title' => 'Logo, màu, hotline, chân trang',
+        'title' => 'Thương hiệu & liên hệ',
         'menu' => 'appearance',
         'group' => 'general',
         'preview' => 'home',

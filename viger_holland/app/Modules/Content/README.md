@@ -6,11 +6,11 @@
 Kiểu ô: `text`, `textarea`, `rich` (có thể đặt `max` = số chữ tối đa), `toggle`, `sections` (danh sách phần kéo thả), `reads` (link bài viết), `image` (chọn trong Kho ảnh hoặc tải mới tại chỗ), `color`, `font`, `url` (tự thêm `https://`), `email`, `links`, `domains`.
 
 **Code:**
-- `app/Filament/Pages/ContentSettingsPage.php`: nền chung: form theo phần, "Lưu", "Xem trước" (mở thẻ mới, chưa lưu), bảng "Lịch sử thay đổi" có "Quay lại bản này".
+- `app/Filament/Pages/ContentSettingsPage.php`: nền chung: form theo phần, "Lưu", "Xem trước" (mở thẻ mới, chưa lưu), bảng "Lịch sử phiên bản" có "Khôi phục phiên bản này".
 - `Filament/Pages/`:
   - `IntroPage` (`/admin/trang-mo-dau`): thẻ Banner + thẻ Các khối nội dung (Builder: thêm, kéo thả thứ tự, bật / tắt, xóa); nút "Sửa trực tiếp trên trang";
-  - `ReportLayoutPage` (`/admin/bao-cao-khach`, "Báo cáo khách"): thứ tự, bật/tắt, tiêu đề các phần của báo cáo (`App\Modules\Assessment\Support\ReportLayout`), giới thiệu Holland + sơ đồ 6 nhóm, tên dài 6 nhóm, Đọc thêm, Tải PDF, email báo cáo; giới hạn số chữ; xem trước báo cáo thật gần nhất;
-  - `ReportTexts` (`/admin/chu-tren-bao-cao`, "Chữ trang làm bài & email mã"), `EmbedBox` (`/admin/o-gioi-thieu`, quản trị viên thấy thêm đoạn mã cho web chính), `Appearance` (`/admin/logo-mau-hotline`), `SeoSettings` (`/admin/hien-thi-tren-google`);
+  - `ReportLayoutPage` (`/admin/bao-cao-khach`, "Mẫu báo cáo khách hàng"): thứ tự, bật/tắt, tiêu đề các phần của báo cáo (`App\Modules\Assessment\Support\ReportLayout`), giới thiệu Holland + sơ đồ 6 nhóm, tên dài 6 nhóm, Đọc thêm, Tải PDF, email báo cáo; giới hạn số chữ; xem trước báo cáo thật gần nhất;
+  - `ReportTexts` (`/admin/chu-tren-bao-cao`, "Nội dung bài làm & email"), `EmbedBox` (`/admin/o-gioi-thieu`, quản trị viên thấy thêm đoạn mã cho web chính), `Appearance` (`/admin/logo-mau-hotline`), `SeoSettings` (`/admin/hien-thi-tren-google`);
   - `MediaLibrary` (`/admin/kho-anh`): tải nhiều ảnh, lưới ảnh, chép link, thùng rác.
 - `app/Filament/Support/ContentFields.php`: dựng ô Filament theo kiểu, ô "Chọn ảnh".
 - Kiểm tra và chuẩn hóa: `App\Support\ContentPages` (báo lỗi tiếng Việt), `App\Support\IntroBlocks::normalize` (khối).

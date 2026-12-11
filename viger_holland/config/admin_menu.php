@@ -7,7 +7,6 @@ use App\Modules\Access\Filament\Resources\Users\UserResource;
 use App\Modules\Api\Filament\Pages\ApiClients;
 use App\Modules\Assessment\Filament\Pages\HollandCodes;
 use App\Modules\Assessment\Filament\Pages\MajorsCatalog;
-use App\Modules\Assessment\Filament\Pages\OfficeTest;
 use App\Modules\Assessment\Filament\Pages\TestSettings;
 use App\Modules\Assessment\Filament\Pages\TestStats;
 use App\Modules\Assessment\Filament\Resources\Questions\QuestionResource;
@@ -44,47 +43,33 @@ use App\Modules\System\Filament\Pages\SystemSettings;
 |   'stage'      giai đoạn sẽ làm → hiện nhãn "Sắp có", bấm vào mở trang "Đang làm";
 |   'page'       trang Filament của mục (resource / page);
 |   'route' / 'params'  (dự phòng) trang không phải Filament;
-|   'shortcut'   true = hiện thành ô lối tắt ở Trang chủ quản trị (nếu người đó có quyền).
+|   'menu'       false = không có trên menu (chỉ dùng để kiểm tra quyền cho một nút / đường dẫn);
+|   'shortcut'   true = hiện thành ô lối tắt ở trang Tổng quan (nếu người đó có quyền).
 | Trang của tư vấn viên, nhân viên không ghi ra họ bị giới hạn gì (Vân chốt 17/11).
 |
 */
 
 return [
-    'groups' => ['Khách hàng', 'Bài trắc nghiệm', 'Trang khách xem', 'Quản lý hệ thống'],
+    'groups' => ['Khách hàng', 'Bài trắc nghiệm', 'Danh mục tư vấn', 'Nội dung website', 'Hệ thống'],
 
     'items' => [
         'home' => [
             'page' => Dashboard::class,
-            'label' => 'Trang chủ quản trị', 'icon' => 'heroicon-o-home', 'permission' => null,
+            'label' => 'Tổng quan', 'icon' => 'heroicon-o-home', 'permission' => null,
             'summary' => 'Bấm một ô bên dưới để bắt đầu việc cần làm.',
             'help' => [
                 'intro' => 'Đây là trang đầu tiên sau khi đăng nhập. Menu bên trái và các ô bên dưới chỉ hiện những việc bạn được làm.',
                 'steps' => [
                     ['Muốn làm một việc', 'bấm ô tương ứng ở giữa trang, hoặc bấm tên mục ở menu bên trái.'],
-                    ['Không biết một trang dùng để làm gì', 'bấm nút "?" màu vàng ở góc trên trang đó.'],
+                    ['Không biết một trang dùng để làm gì', 'bấm nút "Hướng dẫn" ở góc trên trang đó.'],
                     ['Mục có nhãn "Sắp có"', 'là phần đang được làm, bấm vào sẽ thấy giải thích.'],
                 ],
             ],
         ],
 
         // ---- Khách hàng ----
-        'lookup' => [
-            'group' => 'Khách hàng', 'label' => 'Tra cứu báo cáo khách', 'icon' => 'heroicon-o-magnifying-glass',
-            'permission' => 'reports.lookup', 'shortcut' => true,
-            'page' => LookupReports::class,
-            'summary' => 'Gõ số điện thoại, email hoặc mã báo cáo để đọc kết quả của một khách.',
-            'help' => [
-                'intro' => 'Dùng trước khi tư vấn: tìm đúng khách rồi đọc báo cáo đầy đủ (6 điểm, mã 3 chữ, ngành gợi ý, các câu khách đã trả lời).',
-                'steps' => [
-                    ['Tìm khách', 'gõ đúng số điện thoại (của học sinh hoặc phụ huynh), email hoặc mã báo cáo 8 ký tự (nhân viên thấy mã ở trang Khách cần liên lạc), rồi bấm "Tìm".'],
-                    ['Đọc báo cáo', 'bấm "Đọc báo cáo đầy đủ" ở dòng của khách.'],
-                    ['Khách làm bài nhiều lần', 'mỗi lần là một dòng, lần mới nhất ở trên. Báo cáo có phần so sánh với lần trước.'],
-                    ['Đọc nhanh', 'phần "Đọc trước khi tư vấn" tóm tắt điều cần biết: mã khách đang thấy, mã đầy đủ, điểm cần hỏi thêm.'],
-                ],
-            ],
-        ],
         'contacts' => [
-            'group' => 'Khách hàng', 'label' => 'Khách cần liên lạc', 'icon' => 'heroicon-o-identification',
+            'group' => 'Khách hàng', 'label' => 'Khách hàng mới', 'icon' => 'heroicon-o-identification',
             'permission' => 'contacts.view', 'shortcut' => true,
             'page' => ContactsToCall::class,
             'summary' => 'Khách mới để lại thông tin, mới nhất ở trên.',
@@ -97,24 +82,29 @@ return [
                 ],
             ],
         ],
-        'office-test' => [
-            'group' => 'Khách hàng', 'label' => 'Làm bài tại văn phòng', 'icon' => 'heroicon-o-building-office-2',
-            'permission' => 'tests.office', 'shortcut' => true,
-            'page' => OfficeTest::class,
-            'summary' => 'Mở bài trắc nghiệm cho khách đến trực tiếp: không giới hạn số lần, không cần mã email.',
+        'lookup' => [
+            'group' => 'Khách hàng', 'label' => 'Tra cứu báo cáo', 'icon' => 'heroicon-o-magnifying-glass',
+            'permission' => 'reports.lookup', 'shortcut' => true,
+            'page' => LookupReports::class,
+            'summary' => 'Gõ số điện thoại, email hoặc mã báo cáo để đọc kết quả của một khách.',
             'help' => [
-                'intro' => 'Dùng khi khách đến văn phòng và làm bài trên máy của trung tâm. Kết quả vẫn lưu và gửi sang CRM, kèm nhãn "Test".',
+                'intro' => 'Dùng trước khi tư vấn: tìm đúng khách rồi đọc báo cáo đầy đủ (6 điểm, mã 3 chữ, ngành gợi ý, các câu khách đã trả lời).',
                 'steps' => [
-                    ['Cho khách làm bài', 'bấm "Mở bài làm cho khách". Bài mở ở thẻ mới; đưa máy cho khách làm.'],
-                    ['Khách làm xong', 'khách điền thông tin rồi bấm "Xem báo cáo": báo cáo hiện ngay, không cần mã gửi về email.'],
-                    ['Khách tiếp theo', 'đóng thẻ báo cáo, quay lại trang này và bấm "Mở bài làm cho khách" lần nữa.'],
-                    ['Sau buổi tư vấn', 'trong CRM, khách có nhãn "Test": quản trị viên CRM chọn "Giữ làm khách thật" hoặc "Xóa khách test".'],
+                    ['Tìm khách', 'gõ đúng số điện thoại (của học sinh hoặc phụ huynh), email hoặc mã báo cáo 8 ký tự (nhân viên thấy mã ở trang Khách hàng mới), rồi bấm "Tìm".'],
+                    ['Xem báo cáo', 'bấm "Xem báo cáo" ở dòng của khách.'],
+                    ['Khách làm bài nhiều lần', 'mỗi lần là một dòng, lần mới nhất ở trên. Báo cáo có phần so sánh với lần trước.'],
+                    ['Đọc nhanh', 'phần "Đọc trước khi tư vấn" tóm tắt điều cần biết: mã khách đang thấy, mã đầy đủ, điểm cần hỏi thêm.'],
                 ],
-                'note' => 'Khách tự làm ở nhà vẫn đi đường bình thường (mã gửi về email).',
             ],
         ],
+        // Làm bài tại văn phòng (Thầy yêu cầu 04/12/2026): không còn mục menu riêng (Vân gộp 09/12/2026), nút
+        // "Mở bài làm cho khách" ở thanh trên. Mục này chỉ giữ quyền cho nút và đường dẫn (menu:office-test).
+        'office-test' => [
+            'menu' => false,
+            'label' => 'Mở bài làm cho khách', 'permission' => 'tests.office',
+        ],
         'customers' => [
-            'group' => 'Khách hàng', 'label' => 'Danh sách khách đã làm bài', 'icon' => 'heroicon-o-document-text',
+            'group' => 'Khách hàng', 'label' => 'Danh sách khách hàng', 'icon' => 'heroicon-o-document-text',
             'permission' => 'customers.list',
             'page' => CustomersList::class,
             'summary' => 'Mọi khách đã làm bài, lọc theo ngày, mã Holland, nguồn quảng cáo.',
@@ -123,13 +113,13 @@ return [
                 'steps' => [
                     ['Lọc khách', 'chọn khoảng ngày, mã Holland hoặc nguồn ở thanh lọc.'],
                     ['Tìm một khách', 'gõ đúng số điện thoại, email hoặc mã báo cáo vào ô tìm kiếm.'],
-                    ['Đọc báo cáo của khách', 'bấm "Đọc báo cáo" ở cuối dòng.'],
-                    ['Tải ra Excel', 'chọn bộ lọc rồi bấm "Tải ra Excel". Việc tải được ghi vào lịch sử thao tác.'],
+                    ['Xem báo cáo của khách', 'bấm "Xem báo cáo" ở cuối dòng.'],
+                    ['Xuất Excel', 'chọn bộ lọc rồi bấm "Xuất Excel". Việc tải được ghi vào lịch sử thao tác.'],
                 ],
             ],
         ],
         'stats' => [
-            'group' => 'Khách hàng', 'label' => 'Số liệu làm bài', 'icon' => 'heroicon-o-chart-bar',
+            'group' => 'Khách hàng', 'label' => 'Thống kê', 'icon' => 'heroicon-o-chart-bar',
             'permission' => 'stats.view', 'shortcut' => true,
             'page' => TestStats::class,
             'summary' => 'Bao nhiêu người làm bài, đến từ đâu, bỏ ngang ở bước nào.',
@@ -145,7 +135,7 @@ return [
 
         // ---- Bài trắc nghiệm ----
         'questions' => [
-            'group' => 'Bài trắc nghiệm', 'label' => 'Câu hỏi trắc nghiệm', 'icon' => 'heroicon-o-queue-list',
+            'group' => 'Bài trắc nghiệm', 'label' => 'Ngân hàng câu hỏi', 'icon' => 'heroicon-o-queue-list',
             'permission' => 'questions.manage', 'shortcut' => true,
             'page' => QuestionResource::class,
             'summary' => 'Kho 300 câu. Mỗi người làm bài được bốc ngẫu nhiên 36 câu đang dùng.',
@@ -160,7 +150,7 @@ return [
             ],
         ],
         'settings' => [
-            'group' => 'Bài trắc nghiệm', 'label' => 'Cách bốc đề & chấm điểm', 'icon' => 'heroicon-o-adjustments-horizontal',
+            'group' => 'Bài trắc nghiệm', 'label' => 'Cấu hình đề thi', 'icon' => 'heroicon-o-adjustments-horizontal',
             'permission' => 'test_settings.manage', 'shortcut' => true,
             'page' => TestSettings::class,
             'summary' => 'Đề có bao nhiêu câu, khi nào khách thấy mã 3 chữ, gợi ý bao nhiêu ngành.',
@@ -168,14 +158,14 @@ return [
                 'intro' => 'Các con số quyết định đề thi và cách đọc kết quả. Người làm bài sau khi lưu dùng cách mới; kết quả cũ giữ nguyên.',
                 'steps' => [
                     ['Đổi một con số', 'sửa ô cần đổi rồi bấm "Lưu" ở cuối trang.'],
-                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này" ở bản cũ.'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử phiên bản", bấm "Khôi phục phiên bản này" ở bản cũ.'],
                     ['Các ô ít dùng', 'nằm trong phần "Nâng cao", bấm để mở.'],
                 ],
                 'note' => 'Các con số hiện là mức thử nghiệm theo tài liệu của Thầy, sẽ chỉnh sau khi chạy thử.',
             ],
         ],
         'codes' => [
-            'group' => 'Bài trắc nghiệm', 'label' => 'Giải thích các mã Holland', 'icon' => 'heroicon-o-cube-transparent',
+            'group' => 'Danh mục tư vấn', 'label' => 'Mã Holland', 'icon' => 'heroicon-o-cube-transparent',
             'permission' => 'catalog.manage',
             'page' => HollandCodes::class,
             'summary' => 'Tên và lời giải thích của 6 nhóm, 15 cặp, chữ thứ ba mà khách đọc trong báo cáo.',
@@ -190,7 +180,7 @@ return [
             ],
         ],
         'majors' => [
-            'group' => 'Bài trắc nghiệm', 'label' => 'Ngành học & nghề gợi ý', 'icon' => 'heroicon-o-academic-cap',
+            'group' => 'Danh mục tư vấn', 'label' => 'Ngành & nghề', 'icon' => 'heroicon-o-academic-cap',
             'permission' => 'catalog.manage',
             'page' => MajorsCatalog::class,
             'summary' => 'Danh mục ngành học tại Đức và nghề tham khảo dùng để gợi ý trong báo cáo.',
@@ -202,13 +192,13 @@ return [
                     ['Không muốn gợi ý một ngành nữa', 'bấm "Sửa", tắt "Đang dùng". Ngành không bị xóa, lượt làm bài cũ vẫn đọc được.'],
                     ['Chọn nghề cho một ngành', 'bấm "Sửa" ở ngành, kéo xuống "Nghề liên quan", bấm "Thêm nghề", chọn nghề, bấm "Lưu". Nghề mới thì thêm ở thẻ "Nghề" trước.'],
                     ['Xem trường có ngành này', 'bấm con số ở cột "Số trường".'],
-                    ['Nhập nhiều ngành một lần', 'bấm "Tải file mẫu", điền vào file, rồi "Nhập từ Excel". Ngành đã có (cùng mã hoặc cùng tên Đức) được cập nhật, không tạo trùng.'],
+                    ['Nhập nhiều ngành một lần', 'bấm "Tải file mẫu", điền vào file, rồi "Nhập Excel". Ngành đã có (cùng mã hoặc cùng tên Đức) được cập nhật, không tạo trùng.'],
                     ['Sửa tên nghề', 'chọn thẻ "Nghề", bấm "Sửa".'],
                 ],
             ],
         ],
         'schools' => [
-            'group' => 'Bài trắc nghiệm', 'label' => 'Trường & vùng', 'icon' => 'heroicon-o-building-library',
+            'group' => 'Danh mục tư vấn', 'label' => 'Trường đại học', 'icon' => 'heroicon-o-building-library',
             'permission' => 'schools.view',
             'page' => SchoolsCatalog::class,
             'summary' => 'Trường đại học và bang ở Đức (thêm được nước khác) để tư vấn chọn trường.',
@@ -216,32 +206,32 @@ return [
                 'intro' => 'Danh mục trường để tư vấn viên tra nhanh: loại hình, công lập / tư thục, bang, thành phố, trang web.',
                 'steps' => [
                     ['Tìm trường', 'gõ tên, tên viết tắt hoặc thành phố vào ô tìm kiếm; lọc theo bang, loại hình.'],
-                    ['Xem trường đang ẩn', 'chọn bộ lọc "Trường đang ẩn" → "Chỉ trường đang ẩn" (ĐH Hành chính, ĐH Đặc thù ẩn sẵn).'],
-                    ['Nhập danh sách trường (quản trị viên)', 'bấm "Nhập từ Excel", chọn quốc gia và file, kiểm tra bước "Ghép cột" rồi bấm "Gửi". Trường đã có được cập nhật, không tạo trùng.'],
+                    ['Xem trường đang ẩn', 'chọn bộ lọc "Trạng thái" → "Đang ẩn" (ĐH Hành chính, ĐH Đặc thù ẩn sẵn).'],
+                    ['Nhập danh sách trường (quản trị viên)', 'bấm "Nhập Excel", chọn quốc gia và file, kiểm tra bước "Ghép cột" rồi bấm "Gửi". Trường đã có được cập nhật, không tạo trùng.'],
                     ['Xem ngành của một trường', 'bấm "Ngành" ở dòng trường.'],
                     ['Xem trường có một ngành', 'thẻ "Ngành của trường", chọn ngành ở bộ lọc "Ngành".'],
-                    ['Gắn ngành cho trường (quản trị viên)', 'thẻ "Ngành của trường": bấm "Thêm ngành cho trường"; hoặc bấm "Tải file mẫu", điền mỗi dòng một trường + một ngành, rồi "Nhập từ Excel". Dòng nào không tìm thấy trường / ngành sẽ được báo lại.'],
+                    ['Gắn ngành cho trường (quản trị viên)', 'thẻ "Ngành của trường": bấm "Thêm ngành cho trường"; hoặc bấm "Tải file mẫu", điền mỗi dòng một trường + một ngành, rồi "Nhập Excel". Dòng nào không tìm thấy trường / ngành sẽ được báo lại.'],
                     ['Thêm nước khác', 'thẻ "Quốc gia", bấm "Thêm quốc gia", rồi nhập file trường của nước đó.'],
                 ],
                 'note' => 'Trường có ngành gợi ý cũng hiện trong báo cáo nội bộ (chỉ quản trị viên và tư vấn viên thấy, khách không thấy).',
             ],
         ],
         'counselor-layout' => [
-            'group' => 'Bài trắc nghiệm', 'label' => 'Báo cáo tư vấn', 'icon' => 'heroicon-o-presentation-chart-bar',
+            'group' => 'Danh mục tư vấn', 'label' => 'Mẫu báo cáo tư vấn', 'icon' => 'heroicon-o-presentation-chart-bar',
             'permission' => 'catalog.manage',
             'page' => CounselorLayoutPage::class,
             'summary' => 'Chữ trong báo cáo dành cho tư vấn viên: mô tả 6 nhóm (sở thích, hoạt động, kỹ năng, giá trị), câu mở đầu cuộc gọi.',
             'help' => [
-                'intro' => 'Báo cáo tư vấn (theo khuôn mẫu Strong Interest Inventory) mở từ hồ sơ khách trong CRM hoặc nút "Mở báo cáo tư vấn" ở báo cáo nội bộ.',
+                'intro' => 'Báo cáo tư vấn (theo khuôn mẫu Strong Interest Inventory) mở từ hồ sơ khách trong CRM hoặc nút "Báo cáo tư vấn (PDF)" ở báo cáo nội bộ.',
                 'steps' => [
                     ['Sửa mô tả một nhóm', 'mở phần của nhóm đó, sửa 4 ô Sở thích / Hoạt động / Kỹ năng / Giá trị, bấm "Lưu".'],
                     ['Sửa câu mở đầu cuộc gọi', 'phần "Chuẩn bị buổi tư vấn"; giữ nguyên chữ trong ngoặc nhọn như {ten}, {nhom1}.'],
-                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử phiên bản", bấm "Khôi phục phiên bản này".'],
                 ],
             ],
         ],
         'form-fields' => [
-            'group' => 'Bài trắc nghiệm', 'label' => 'Form khách điền thông tin', 'icon' => 'heroicon-o-clipboard-document-list',
+            'group' => 'Bài trắc nghiệm', 'label' => 'Biểu mẫu thông tin', 'icon' => 'heroicon-o-clipboard-document-list',
             'permission' => 'form_fields.manage',
             'page' => FormFields::class,
             'summary' => 'Các ô khách điền để xem báo cáo: ô nào bắt buộc, ô nào gửi sang CRM.',
@@ -251,7 +241,7 @@ return [
                     ['Đổi chữ, bắt buộc, ẩn một ô', 'bấm "Sửa" ở dòng của ô, đổi rồi bấm "Lưu".'],
                     ['Đổi thứ tự', 'kéo biểu tượng ở đầu dòng lên / xuống.'],
                     ['Thêm câu hỏi mới (ví dụ "Học trường chuyên?")', 'bấm "Thêm ô", chọn kiểu ô, thêm lựa chọn nếu là ô chọn.'],
-                    ['Ô mới gửi sang CRM thế nào', 'để trống "Tên trường bên CRM" thì CRM nhận ở phần mở rộng; CRM tự tạo trường chờ duyệt.'],
+                    ['Ô mới gửi sang CRM thế nào', 'để trống "Mã dữ liệu CRM" thì CRM nhận ở phần mở rộng; CRM tự tạo trường chờ duyệt.'],
                 ],
                 'note' => 'Ô lõi (họ tên, ngày sinh, email, điện thoại, đối tượng) không xóa được. Ô Email luôn bắt buộc vì mã xác nhận gửi qua email.',
             ],
@@ -259,7 +249,7 @@ return [
 
         // ---- Trang khách xem ----
         'intro' => [
-            'group' => 'Trang khách xem', 'label' => 'Trang mở đầu', 'icon' => 'heroicon-o-pencil-square',
+            'group' => 'Nội dung website', 'label' => 'Trang giới thiệu', 'icon' => 'heroicon-o-pencil-square',
             'permission' => 'content.manage', 'shortcut' => true,
             'page' => IntroPage::class,
             'summary' => 'Sửa chữ, ảnh trang khách thấy đầu tiên: dạng biểu mẫu hoặc sửa thẳng trên trang.',
@@ -270,12 +260,12 @@ return [
                     ['Thêm, xóa, đổi thứ tự khối', 'thẻ "Các khối nội dung": bấm "Thêm khối", kéo biểu tượng ⋮⋮ để đổi thứ tự, bấm thùng rác để xóa, rồi bấm "Lưu các khối".'],
                     ['Ẩn / hiện một khối', 'mở khối, bật hoặc tắt "Hiện khối này trên trang mở đầu", bấm "Lưu các khối".'],
                     ['Sửa ngay trên trang', 'bấm "Sửa trực tiếp trên trang", bấm vào chữ có viền chấm rồi gõ, xong bấm "Lưu thay đổi" trên thanh đen.'],
-                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử phiên bản", bấm "Khôi phục phiên bản này".'],
                 ],
             ],
         ],
         'report-layout' => [
-            'group' => 'Trang khách xem', 'label' => 'Báo cáo khách', 'icon' => 'heroicon-o-document-chart-bar',
+            'group' => 'Nội dung website', 'label' => 'Mẫu báo cáo khách hàng', 'icon' => 'heroicon-o-document-chart-bar',
             'permission' => 'content.manage', 'shortcut' => true,
             'page' => ReportLayoutPage::class,
             'summary' => 'Sửa tiêu đề, mô tả từng phần của báo cáo kết quả (web, PDF, email), đổi thứ tự, ẩn / hiện từng phần.',
@@ -287,28 +277,28 @@ return [
                     ['Sửa đoạn giới thiệu Holland', 'phần "Giới thiệu Holland": sửa nội dung (đậm, nghiêng, link); sơ đồ 6 nhóm tự chèn sau đoạn thứ 2.'],
                     ['Gắn link bài viết', 'phần "Đọc thêm": bấm "Thêm bài viết", dán link; muốn bài chỉ hiện cho mã nào thì gõ chữ ở "Chỉ hiện cho mã có chữ" (ví dụ IS).'],
                     ['Xem trước', 'bấm "Xem trước": mở báo cáo của bài làm gần nhất với chữ đang gõ (chưa lưu). Bấm Ctrl + P ở trang đó để xem bản PDF.'],
-                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử phiên bản", bấm "Khôi phục phiên bản này".'],
                 ],
-                'note' => 'Mỗi ô có giới hạn số chữ để báo cáo không bị vỡ khi in. Lời giải thích 6 nhóm, 15 cặp sửa ở "Giải thích các mã Holland".',
+                'note' => 'Mỗi ô có giới hạn số chữ để báo cáo không bị vỡ khi in. Lời giải thích 6 nhóm, 15 cặp sửa ở "Mã Holland".',
             ],
         ],
         'report-pages' => [
-            'group' => 'Trang khách xem', 'label' => 'Chữ trang làm bài & email mã', 'icon' => 'heroicon-o-envelope',
+            'group' => 'Nội dung website', 'label' => 'Nội dung bài làm & email', 'icon' => 'heroicon-o-envelope',
             'permission' => 'content.manage',
             'page' => ReportTexts::class,
             'summary' => 'Chữ trên trang làm bài, kết quả sơ lược, form thông tin, mã xác nhận và email gửi mã.',
             'help' => [
-                'intro' => 'Câu chữ khách đọc từ lúc làm bài đến lúc nhập mã xác nhận. Chữ của báo cáo đầy đủ sửa ở "Báo cáo khách".',
+                'intro' => 'Câu chữ khách đọc từ lúc làm bài đến lúc nhập mã xác nhận. Chữ của báo cáo đầy đủ sửa ở "Mẫu báo cáo khách hàng".',
                 'steps' => [
                     ['Sửa một câu', 'tìm câu ở đúng phần (Trang làm bài, Kết quả sơ lược, Form thông tin, Mã xác nhận…), sửa rồi bấm "Lưu".'],
-                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử phiên bản", bấm "Khôi phục phiên bản này".'],
                     ['Chữ trong ngoặc nhọn như {email}, {phut}', 'giữ nguyên, phần mềm tự thay bằng email, số phút thật.'],
                 ],
-                'note' => 'Lời giải thích 6 nhóm, 15 cặp mã sửa ở "Giải thích các mã Holland".',
+                'note' => 'Lời giải thích 6 nhóm, 15 cặp mã sửa ở "Mã Holland".',
             ],
         ],
         'embed' => [
-            'group' => 'Trang khách xem', 'label' => 'Ô giới thiệu trên viger.edu.vn', 'icon' => 'heroicon-o-globe-alt',
+            'group' => 'Nội dung website', 'label' => 'Khung nhúng viger.edu.vn', 'icon' => 'heroicon-o-globe-alt',
             'permission' => 'content.manage',
             'page' => EmbedBox::class,
             'summary' => 'Ô mời khách làm bài trắc nghiệm hiện trên web chính viger.edu.vn.',
@@ -322,7 +312,7 @@ return [
             ],
         ],
         'media' => [
-            'group' => 'Trang khách xem', 'label' => 'Kho ảnh', 'icon' => 'heroicon-o-photo',
+            'group' => 'Nội dung website', 'label' => 'Thư viện ảnh', 'icon' => 'heroicon-o-photo',
             'permission' => 'content.manage', 'shortcut' => true,
             'page' => MediaLibrary::class,
             'summary' => 'Tải ảnh banner, ảnh minh họa lên để dùng ở các trang.',
@@ -337,7 +327,7 @@ return [
             ],
         ],
         'appearance' => [
-            'group' => 'Trang khách xem', 'label' => 'Logo, màu, hotline, chân trang', 'icon' => 'heroicon-o-swatch',
+            'group' => 'Nội dung website', 'label' => 'Thương hiệu & liên hệ', 'icon' => 'heroicon-o-swatch',
             'permission' => 'appearance.manage', 'shortcut' => true,
             'page' => Appearance::class,
             'summary' => 'Số hotline, địa chỉ, logo, màu hiện trên mọi trang khách xem.',
@@ -347,14 +337,14 @@ return [
                     ['Đổi hotline, địa chỉ, email', 'sửa ở phần "Chân trang", bấm "Xem trước" để xem, rồi bấm "Lưu".'],
                     ['Đổi logo', 'bấm vào ô "Logo" để chọn ảnh trong kho, hoặc bấm nút tải lên bên cạnh để tải logo mới.'],
                     ['Đổi màu', 'bấm vào ô màu để chọn trên bảng màu, hoặc gõ mã màu như #c1121f.'],
-                    ['Lưu nhầm', 'kéo xuống "Lịch sử thay đổi", bấm "Quay lại bản này".'],
+                    ['Lưu nhầm', 'kéo xuống "Lịch sử phiên bản", bấm "Khôi phục phiên bản này".'],
                 ],
             ],
         ],
 
-        // ---- Quản lý hệ thống ----
+        // ---- Hệ thống ----
         'crm' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'Gửi khách sang CRM', 'icon' => 'heroicon-o-link',
+            'group' => 'Hệ thống', 'label' => 'Kết nối CRM', 'icon' => 'heroicon-o-link',
             'permission' => 'crm.manage',
             'page' => CrmConnection::class,
             'summary' => 'Bật / tắt gửi khách sang CRM, kiểm tra kết nối, xem các lần gửi lỗi.',
@@ -362,28 +352,28 @@ return [
                 'intro' => 'Khách nhập đúng mã email là được gửi sang CRM để tư vấn viên chăm sóc. CRM lỗi hay đang tắt thì khách vẫn xem báo cáo bình thường, phần gửi nằm chờ ở hàng đợi.',
                 'steps' => [
                     ['Kết nối lần đầu', 'dán địa chỉ CRM và token kênh holland (CRM cấp), bấm "Lưu", rồi bấm "Kiểm tra kết nối".'],
-                    ['Bật gửi', 'bật "Gửi khách sang CRM" và bấm "Lưu". Khách đang chờ sẽ tự được gửi.'],
+                    ['Bật gửi', 'bật công tắc "Gửi khách sang CRM" và bấm "Lưu". Khách đang chờ sẽ tự được gửi.'],
                     ['Thấy dòng "Lỗi"', 'đọc cột "Lỗi gần nhất", sửa nguyên nhân (thường là sai token) rồi bấm "Gửi lại" hoặc "Gửi lại tất cả bản lỗi".'],
                 ],
                 'note' => 'Bảng chỉ hiện số điện thoại đã che. Gửi lại vẫn giữ nguyên mã gói nên CRM không tạo khách trùng.',
             ],
         ],
         'api' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'Kết nối API (chatbot)', 'icon' => 'heroicon-o-key',
+            'group' => 'Hệ thống', 'label' => 'Kết nối API', 'icon' => 'heroicon-o-key',
             'permission' => 'api.manage',
             'page' => ApiClients::class,
-            'summary' => 'Cấp mã cho chatbot, CRM đọc kết quả Holland (không có họ tên, liên lạc).',
+            'summary' => 'Cấp mã kết nối cho ứng dụng đọc kết quả Holland như CRM (không có họ tên, liên lạc).',
             'help' => [
-                'intro' => 'Chatbot và CRM đọc kết quả Holland qua API. Mỗi ứng dụng cần một mã kết nối riêng.',
+                'intro' => 'Ứng dụng khác (như CRM) đọc kết quả Holland qua API. Mỗi ứng dụng cần một mã kết nối riêng.',
                 'steps' => [
-                    ['Cấp mã cho chatbot', 'bấm "Cấp mã kết nối", đặt tên "Chatbot", bấm "Gửi", sao chép mã và gửi riêng cho người làm chatbot.'],
+                    ['Cấp mã cho một ứng dụng', 'bấm "Cấp mã kết nối", đặt tên ứng dụng (ví dụ "CRM"), bấm "Gửi", sao chép mã và gửi riêng cho người phụ trách ứng dụng đó.'],
                     ['Lỡ làm lộ mã', 'bấm "Thu hồi" ở dòng đó rồi cấp mã mới.'],
                 ],
                 'note' => 'Mã chỉ hiện một lần lúc cấp. Hướng dẫn cho người lập trình: docs/API_HOLLAND.md.',
             ],
         ],
         'seo' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'Hiển thị trên Google', 'icon' => 'heroicon-o-magnifying-glass-circle',
+            'group' => 'Nội dung website', 'label' => 'SEO & chia sẻ', 'icon' => 'heroicon-o-magnifying-glass-circle',
             'permission' => 'appearance.manage',
             'page' => SeoSettings::class,
             'summary' => 'Tiêu đề, mô tả trang khi hiện trên Google và khi chia sẻ link.',
@@ -396,7 +386,7 @@ return [
             ],
         ],
         'users' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'Tài khoản nhân sự', 'icon' => 'heroicon-o-users',
+            'group' => 'Hệ thống', 'label' => 'Người dùng', 'icon' => 'heroicon-o-users',
             'permission' => 'accounts.manage', 'shortcut' => true,
             'page' => UserResource::class,
             'summary' => 'Mỗi người một tài khoản. Người nghỉ việc: bấm "Khóa", đừng xóa.',
@@ -410,7 +400,7 @@ return [
             ],
         ],
         'roles' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'Phân quyền', 'icon' => 'heroicon-o-shield-check',
+            'group' => 'Hệ thống', 'label' => 'Vai trò & phân quyền', 'icon' => 'heroicon-o-shield-check',
             'permission' => 'accounts.manage',
             'page' => RoleResource::class,
             'summary' => 'Mỗi vai trò được làm những việc nào.',
@@ -424,7 +414,7 @@ return [
             ],
         ],
         'system' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'Cài đặt hệ thống', 'icon' => 'heroicon-o-cog-6-tooth',
+            'group' => 'Hệ thống', 'label' => 'Cài đặt chung', 'icon' => 'heroicon-o-cog-6-tooth',
             'permission' => 'system.manage',
             'page' => SystemSettings::class,
             'summary' => 'Nhật ký giữ bao lâu rồi tự dọn, sao lưu giữ bao lâu.',
@@ -433,13 +423,13 @@ return [
                 'steps' => [
                     ['Đổi thời gian giữ nhật ký', 'sửa số tháng / ngày ở phần "Nhật ký tự dọn", bấm "Lưu".'],
                     ['Đổi thời gian giữ bản sao lưu', 'sửa ở phần "Sao lưu", bấm "Lưu".'],
-                    ['Xem hệ thống đã dọn gì', 'mở "Lịch sử thao tác", tìm "Hệ thống tự dọn".'],
+                    ['Xem hệ thống đã dọn gì', 'mở "Nhật ký hoạt động", tìm "Hệ thống tự dọn".'],
                 ],
                 'note' => 'Dữ liệu khách và kết quả làm bài không bao giờ tự xóa.',
             ],
         ],
         'blocked-ips' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'IP bị chặn', 'icon' => 'heroicon-o-no-symbol',
+            'group' => 'Hệ thống', 'label' => 'Chặn IP', 'icon' => 'heroicon-o-no-symbol',
             'permission' => 'system.manage',
             'page' => BlockedIps::class,
             'summary' => 'Địa chỉ IP bị chặn vì truy cập dồn dập hoặc dò lỗ hổng; bỏ chặn, chặn tay.',
@@ -448,13 +438,13 @@ return [
                 'steps' => [
                     ['Khách báo không vào được web', 'hỏi IP của khách (gõ "my ip" trên Google), tìm trong bảng, bấm "Bỏ chặn".'],
                     ['Chặn một IP lạ', 'bấm "Chặn IP", nhập IP, lý do, số phút (0 = chặn đến khi bỏ chặn).'],
-                    ['Văn phòng không bao giờ bị chặn', 'thêm IP văn phòng vào ô "IP không bao giờ bị chặn" ở "Cài đặt hệ thống".'],
-                    ['Đổi mức chặn', '"Cài đặt hệ thống" → "Chống truy cập bất thường".'],
+                    ['Văn phòng không bao giờ bị chặn', 'thêm IP văn phòng vào ô "IP không bao giờ bị chặn" ở "Cài đặt chung".'],
+                    ['Đổi mức chặn', '"Cài đặt chung" → "Chống truy cập bất thường".'],
                 ],
             ],
         ],
         'logs' => [
-            'group' => 'Quản lý hệ thống', 'label' => 'Lịch sử thao tác', 'icon' => 'heroicon-o-clock',
+            'group' => 'Hệ thống', 'label' => 'Nhật ký hoạt động', 'icon' => 'heroicon-o-clock',
             'permission' => 'logs.view',
             'page' => ActivityLog::class,
             'summary' => 'Ai sửa gì, ai xem báo cáo của khách nào, lúc nào.',

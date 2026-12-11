@@ -20,7 +20,7 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 
 /**
- * Làm gì:   Trang "Kết nối API (chatbot)": cấp mã kết nối (token) cho ứng dụng đọc kết quả Holland (chatbot của Ý, CRM);
+ * Làm gì:   Trang "Kết nối API": cấp mã kết nối (token) cho ứng dụng đọc kết quả Holland (chatbot của Ý, CRM);
  *           token chỉ hiện MỘT lần lúc cấp (bảng chỉ giữ băm và 4 ký tự cuối); xem lần dùng gần nhất; thu hồi / bật lại.
  *           Mỗi lần cấp, thu hồi ghi lịch sử. Tài liệu API: docs/API_HOLLAND.md.
  * Ai gọi:   Filament (/admin/ket-noi-api). Quyền: api.manage (mặc định chỉ quản trị viên).
@@ -67,7 +67,7 @@ class ApiClients extends Page implements HasTable
             ->query(ApiClient::query())
             ->defaultSort('id', 'desc')
             ->emptyStateHeading('Chưa cấp mã kết nối nào')
-            ->emptyStateDescription('Bấm "Cấp mã kết nối" khi bạn làm chatbot cần đọc kết quả Holland.')
+            ->emptyStateDescription('Bấm "Cấp mã kết nối" khi một ứng dụng (như CRM) cần đọc kết quả Holland.')
             ->columns([
                 TextColumn::make('name')->label('Ứng dụng'),
                 TextColumn::make('token_last4')->label('Mã kết thúc bằng')->formatStateUsing(fn (string $state) => '…'.$state),
@@ -80,7 +80,7 @@ class ApiClients extends Page implements HasTable
                 Action::make('issue')->label('Cấp mã kết nối')->icon(Heroicon::OutlinedKey)->authorize($authorize)
                     ->modalHeading('Cấp mã kết nối cho một ứng dụng')
                     ->schema([
-                        TextInput::make('name')->label('Tên ứng dụng')->required()->maxLength(100)->placeholder('Chatbot tư vấn'),
+                        TextInput::make('name')->label('Tên ứng dụng')->required()->maxLength(100)->placeholder('CRM'),
                         CheckboxList::make('scopes')->label('Được làm')->options(ApiClient::SCOPES)->default(array_keys(ApiClient::SCOPES))->required(),
                     ])
                     ->action(function (array $data): void {

@@ -15,7 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 /**
- * Làm gì:   Trang "Tài khoản nhân sự": thêm, sửa, khóa tài khoản quản trị viên, tư vấn viên, nhân viên; đặt lại mật khẩu.
+ * Làm gì:   Trang "Người dùng": thêm, sửa, khóa tài khoản quản trị viên, tư vấn viên, nhân viên; đặt lại mật khẩu.
  * Ai gọi:   Filament (đường dẫn /admin/users). Quyền: accounts.manage (UserPolicy).
  * Dữ liệu:  bảng users, roles. Không ghi mật khẩu ra log.
  */
@@ -30,6 +30,15 @@ class UserResource extends Resource
     protected static string $menuKey = 'users';
 
     protected static ?string $modelLabel = 'tài khoản';
+
+    /** Tiêu đề kiểu câu thường ("Tạo vai trò"), không viết hoa mọi chữ. */
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    /** Breadcrumb dùng đúng tên trên menu (Filament mặc định viết hoa mọi chữ: "Câu Hỏi", "Vai Trò"). */
+    public static function getBreadcrumb(): string
+    {
+        return static::getNavigationLabel();
+    }
 
     protected static ?string $pluralModelLabel = 'tài khoản';
 

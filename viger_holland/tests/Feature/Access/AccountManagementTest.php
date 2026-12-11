@@ -115,7 +115,7 @@ class AccountManagementTest extends TestCase
         $id = fn (string $code) => Permission::where('code', $code)->value('id');
 
         $this->get(route('filament.admin.resources.roles.create'))->assertOk()
-            ->assertSeeInOrder(['Có thông tin cá nhân của khách', 'Không có thông tin cá nhân', 'Bài trắc nghiệm', 'Quản lý hệ thống'])
+            ->assertSeeInOrder(['Có thông tin cá nhân của khách', 'Không có thông tin cá nhân', 'Bài trắc nghiệm', 'Hệ thống'])
             ->assertSee('Được tra cứu và đọc báo cáo của từng khách')
             ->assertSee('Được tải dữ liệu khách ra Excel, sao lưu 🔒');
 

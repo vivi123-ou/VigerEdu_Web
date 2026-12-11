@@ -31,7 +31,7 @@ class SettingSeeder extends Seeder
                 'text_color' => '#141414',
                 'main_site_url' => 'https://viger.edu.vn',
                 'main_site_link_text' => 'Về trang chủ',
-                'crm_url' => '',
+                'crm_url' => 'https://crm.viger.edu.vn',
                 // Font theo mẫu giao diện đã chốt (Inter + Playfair Display); chọn lại được trong danh sách config('holland.fonts')
                 'font_body' => 'Inter',
                 'font_heading' => 'Playfair Display',
@@ -70,7 +70,7 @@ class SettingSeeder extends Seeder
                 'intro_sample_code' => 'IS',
                 'intro_sample_text' => 'Bạn có xu hướng thích tìm hiểu, phân tích vấn đề và dùng hiểu biết đó để hỗ trợ, phát triển con người.',
                 'intro_sample_majors_heading' => 'Ngành học tại Đức nên tìm hiểu',
-                // Khung ảnh bên phải tiêu đề (đổi ảnh, cỡ, tỉ lệ ở admin "Trang mở đầu")
+                // Khung ảnh bên phải tiêu đề (đổi ảnh, cỡ, tỉ lệ ở admin "Trang giới thiệu")
                 'banner_image' => self::PORTRAIT,
                 'banner_image_mobile' => '',
                 'banner_image_width' => '78',
@@ -180,7 +180,7 @@ class SettingSeeder extends Seeder
                 'report_retake' => 'Làm lại với câu hỏi mới',
                 'report_once_note' => 'Báo cáo chỉ xem được trên thẻ (tab) này. Đóng thẻ là báo cáo đóng.',
                 'report_loading' => 'Đang mở báo cáo…',
-                // Báo cáo khách – thiết kế mới (03/12/2026), sửa ở "Báo cáo khách"
+                // Báo cáo khách – thiết kế mới (03/12/2026), sửa ở "Mẫu báo cáo khách hàng"
                 'report_cover_title' => 'Báo cáo kết quả trắc nghiệm Holland',
                 'report_cover_subtitle' => 'VIGER EDU Career Map, định hướng ngành học tại Đức',
                 'report_cover_code_label' => 'Mã Holland của bạn',
@@ -206,7 +206,7 @@ class SettingSeeder extends Seeder
                 'report_email_subject' => 'Kết quả trắc nghiệm Holland của bạn: {ma} – {nhom}',
                 'report_email_intro' => 'Chào bạn, cảm ơn bạn đã làm trắc nghiệm Holland cùng VIGER EDU. Đây là kết quả của bạn:',
                 'report_email_outro' => 'Bạn nhận email này vì đã bấm "Gửi báo cáo vào email" trên trang trắc nghiệm Holland của VIGER EDU.',
-                'contacts_days' => '7', // "Khách cần liên lạc" hiện khách của bấy nhiêu ngày gần nhất (không ghi ra trên trang của nhân viên)
+                'contacts_days' => '7', // "Khách hàng mới" hiện khách của bấy nhiêu ngày gần nhất (không ghi ra trên trang của nhân viên)
                 // Trường tham khảo trong báo cáo khách và câu "chỉ mang tính tham khảo" (Thầy yêu cầu 03/12/2026)
                 'report_majors_note' => 'Các ngành và trường dưới đây chỉ mang tính chất tham khảo. Khi tư vấn, chuyên viên VIGER EDU sẽ phân tích kỹ và chọn lọc trường đa dạng hơn, phù hợp với năng lực và điều kiện của bạn.',
                 'report_schools_label' => 'Vài trường tham khảo',
@@ -229,14 +229,14 @@ class SettingSeeder extends Seeder
                 'report_closed_button' => 'Làm bài lại',
             ],
             'crm' => [
-                // Gửi khách sang CRM (H5); sửa ở "Gửi khách sang CRM". Token lưu mã hóa (crm_token), không có giá trị mặc định.
+                // Gửi khách sang CRM (H5); sửa ở "Kết nối CRM". Token lưu mã hóa (crm_token), không có giá trị mặc định.
                 'crm_enabled' => '0',
-                'crm_url' => '',
+                'crm_url' => 'https://crm.viger.edu.vn',
                 'crm_retry_minutes' => '1,5,30,120,360',
                 'crm_customer_url' => '',
             ],
             'system' => [
-                // Sửa ở "Cài đặt hệ thống" (config/admin_content.php, khóa 'system'). holland:prune dọn mỗi đêm, holland:backup sao lưu mỗi đêm.
+                // Sửa ở "Cài đặt chung" (config/admin_content.php, khóa 'system'). holland:prune dọn mỗi đêm, holland:backup sao lưu mỗi đêm.
                 'logs_keep_months' => '12',
                 'tracking_keep_months' => '12',
                 'crm_sent_keep_days' => '90',

@@ -144,7 +144,7 @@ final class IntroBlocks
     }
 
     /**
-     * Lưu danh sách khối và ghi nhật ký (có "Quay lại bản này").
+     * Lưu danh sách khối và ghi nhật ký (có "Khôi phục phiên bản này").
      *
      * @param  list<array<string, mixed>>  $blocks
      */
@@ -165,7 +165,7 @@ final class IntroBlocks
     /**
      * Nội dung mẫu khi cài mới (trang mở đầu dạng bài giới thiệu, Vân chốt 03/12/2026): Holland là ai, 6 nhóm và hình lục giác,
      * bài làm trông thế nào, cách làm bài, câu hỏi thường gặp, nút làm bài cuối trang. Đoạn của Thầy giữ nguyên chữ.
-     * Mọi khối sửa, ẩn, đổi thứ tự được ở admin "Trang mở đầu" > "Các khối nội dung".
+     * Mọi khối sửa, ẩn, đổi thứ tự được ở admin "Trang giới thiệu" > "Các khối nội dung".
      *
      * @return list<array{id: string, type: string, enabled: bool, data: array<string, mixed>}>
      */

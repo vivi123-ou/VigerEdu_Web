@@ -36,7 +36,7 @@ Mỗi việc một bộ đếm riêng (`AppServiceProvider`). Viết `throttle:5
 
 **Trang quản trị (H4b, `Filament/Pages`, nhật ký mỗi lần tra cứu / mở):**
 - `LookupReports` (`/admin/tra-cuu-bao-cao`, quyền `reports.lookup`): tìm đúng SĐT (học sinh / phụ huynh), email, mã báo cáo 8 ký tự (`Services/ReportLookup.php`, so bằng cột băm, không gợi ý); 30 lần / giờ / người.
-- `InternalReportPage` (`/admin/bao-cao-noi-bo?ma=…`, quyền `reports.lookup`): báo cáo nội bộ dựng bởi `Support/InternalReport.php`; quản trị viên thêm "In / PDF", "Sao chép cho AI" (JSON không có dữ liệu cá nhân).
+- `InternalReportPage` (`/admin/bao-cao-noi-bo?ma=…`, quyền `reports.lookup`): báo cáo nội bộ dựng bởi `Support/InternalReport.php`; nút "Báo cáo tư vấn (PDF)" (bản in theo mẫu); quản trị viên thêm "Sao chép cho AI" (JSON không có dữ liệu cá nhân).
 - `ContactsToCall` (`/admin/khach-can-lien-lac`, quyền `contacts.view`): khách nhập đúng mã trong `contacts_days` ngày; không kết quả, không tải; tìm kiếm sau khi giải mã.
 - CSS riêng: `public/css/admin-holland.css` (lớp `hz-`, có bản tối và bản in).
 

@@ -10,7 +10,7 @@ use Throwable;
  * Làm gì:   Cài đặt kết nối CRM: bật / tắt, địa chỉ, token, lịch gửi lại, mẫu link hồ sơ CRM.
  *           Địa chỉ và token trong .env (CRM_URL, CRM_TOKEN) được ưu tiên; không có thì lấy ở trang admin
  *           (token lưu mã hóa trong bảng settings, trang chỉ hiện 4 ký tự cuối).
- * Ai gọi:   CrmSync, SendToCrm, trang "Gửi khách sang CRM", báo cáo nội bộ.
+ * Ai gọi:   CrmSync, SendToCrm, trang "Kết nối CRM", báo cáo nội bộ.
  * Dữ liệu:  config services.crm, bảng settings (crm_*).
  */
 class CrmConfig

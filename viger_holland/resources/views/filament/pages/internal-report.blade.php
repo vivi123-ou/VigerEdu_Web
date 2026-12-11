@@ -1,6 +1,7 @@
 {{--
     Báo cáo nội bộ (H4b) theo mẫu admin-filament.html màn hình 3. Có dữ liệu cá nhân: chỉ trang đã đăng nhập, noindex.
-    Quản trị viên thấy thêm "In / PDF" và "Sao chép cho AI" (JSON không có họ tên, liên lạc).
+    Quản trị viên thấy thêm "Sao chép cho AI" (JSON không có họ tên, liên lạc). Không có nút in ở đây: bản in theo mẫu là
+    "Báo cáo tư vấn (PDF)" ở góc phải trên (Vân chốt 10/12, tránh hai bản PDF khác nhau).
 --}}
 @php
     $c = $r['customer'];
@@ -18,7 +19,6 @@
         @endif
         @if ($isAdmin)
             <div class="hz-row hz-noprint" x-data="{ copied: false }">
-                <x-filament::button color="gray" icon="heroicon-o-printer" x-on:click="window.print()">In / PDF</x-filament::button>
                 <x-filament::button color="gray" icon="heroicon-o-clipboard-document"
                     x-on:click="navigator.clipboard.writeText($refs.ai.value).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
                     <span x-text="copied ? 'Đã sao chép' : 'Sao chép cho AI'">Sao chép cho AI</span>
@@ -27,6 +27,7 @@
             </div>
         @endif
 
+        <p class="hz-muted hz-noprint" style="margin:0 0 12px">Trang này để tra cứu và gọi khách. Bản in theo mẫu là nút "Báo cáo tư vấn (PDF)" ở góc phải trên.</p>
         <x-filament::section>
             <div class="hz-head">
                 <div><small>Đối tượng</small><b>{{ $c['role'] ?? '—' }}</b></div>
@@ -34,7 +35,7 @@
                 @foreach ($c['extra'] as $label => $value)
                     <div><small>{{ $label }}</small><b>{{ $value }}</b></div>
                 @endforeach
-                <div>
+                <div class="hz-head__contact">
                     <small>Liên lạc</small>
                     @if ($c['parentPhone'])
                         <b><a class="hz-link" href="tel:{{ $c['parentPhone'] }}">{{ $c['parentPhone'] }}</a> <span class="hz-muted">(phụ huynh)</span></b>
@@ -42,7 +43,8 @@
                     @if ($c['phone'])
                         <b><a class="hz-link" href="tel:{{ $c['phone'] }}">{{ $c['phone'] }}</a> <span class="hz-muted">(học sinh)</span></b>
                     @endif
-                    <span class="hz-muted">{{ $c['email'] }}</span>
+                    {{-- Email dài chỉ xuống dòng trước dấu @, không bẻ giữa chữ. --}}
+                    <span class="hz-muted hz-email">{{ $c['email'] }}</span>
                 </div>
                 <div>
                     <small>Làm bài</small>
@@ -123,7 +125,7 @@
         <x-filament::section heading="Ngành gợi ý"
             description="Ngành nền của cặp 2 chữ đầu đứng trước, sau đó xếp theo mức khớp với mã {{ $r['code3'] }}. Khách chỉ thấy các ngành có nhãn, không thấy con số.">
             <div class="hz-scroll">
-                <table class="hz-table">
+                <div class="hz-scroll"><table class="hz-table">
                     <thead><tr><th>#</th><th>Ngành (Việt / Đức)</th><th>Mã ngành</th><th>Mức khớp (0–18)</th><th>Khách thấy</th><th>Hệ đào tạo</th><th>Nghề liên quan</th><th>Trường có ngành</th></tr></thead>
                     <tbody>
                         @foreach ($r['majors'] as $m)
@@ -147,14 +149,14 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
+                </table></div>
             </div>
         </x-filament::section>
 
         <div class="hz-two">
             @if ($r['previous'])
                 <x-filament::section heading="So sánh với lần làm trước">
-                    <table class="hz-table">
+                    <div class="hz-scroll"><table class="hz-table">
                         <thead><tr><th>Nhóm</th><th>{{ $r['previous']['date']?->format('d/m') }}</th><th>{{ $r['session']->verified_at?->format('d/m') }}</th><th>Thay đổi</th></tr></thead>
                         <tbody>
                             @foreach ($r['scores'] as $s)
@@ -166,7 +168,7 @@
                                 </tr>
                             @endforeach
                         </tbody>
-                    </table>
+                    </table></div>
                 </x-filament::section>
             @endif
             <x-filament::section heading="Diễn biến">
@@ -181,7 +183,7 @@
 
         <x-filament::section heading="{{ count($r['answers']) }} câu khách đã trả lời" collapsible collapsed>
             <div class="hz-scroll">
-                <table class="hz-table">
+                <div class="hz-scroll"><table class="hz-table">
                     <thead><tr><th>#</th><th>Mã</th><th>Chủ đề</th><th>Câu hỏi</th><th>Khách chọn</th><th>Giây</th></tr></thead>
                     <tbody>
                         @foreach ($r['answers'] as $a)
@@ -195,7 +197,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
+                </table></div>
             </div>
         </x-filament::section>
     </div>

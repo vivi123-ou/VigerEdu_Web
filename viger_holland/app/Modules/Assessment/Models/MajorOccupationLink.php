@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Làm gì:   Một dòng liên kết ngành – nghề (bảng major_occupation) để sửa trên admin: thêm nghề cho ngành, đổi loại liên kết.
  *           Dòng mới tự đặt mã LNK… kế tiếp (mã cũ giữ nguyên theo dữ liệu nạp).
- * Ai gọi:   trang "Ngành học & nghề gợi ý" (ô "Nghề liên quan" khi sửa ngành), test.
+ * Ai gọi:   trang "Ngành & nghề" (ô "Nghề liên quan" khi sửa ngành), test.
  * Dữ liệu:  bảng major_occupation.
  */
 #[Fillable(['code', 'major_id', 'occupation_id', 'link_type', 'routes', 'source', 'validation_status'])]

@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Làm gì:   Mở "Báo cáo tư vấn" (khuôn mẫu SII) bằng link có chữ ký (từ hồ sơ khách trong CRM, hoặc nút trên báo cáo nội bộ).
+ * Làm gì:   Mở "Mẫu báo cáo tư vấn" (khuôn mẫu SII) bằng link có chữ ký (từ hồ sơ khách trong CRM, hoặc nút trên báo cáo nội bộ).
  *           Sai chữ ký, link đã thu hồi, hay bài chưa nhập mã → 404 (không cho biết lý do). Ghi Lịch sử thao tác mỗi lần mở.
  *           Trang chỉ đọc, noindex, không lưu cache. Có họ tên, ngày sinh, trường; SĐT / email chỉ khi đã đăng nhập Holland.
  * Ai gọi:   route counselor.report (GET /bao-cao-tu-van/{ma}).

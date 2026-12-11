@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
 use RuntimeException;
 
 /**
- * Làm gì:   Trang "Kho ảnh": tải nhiều ảnh lên (tự thu nhỏ còn rộng 1920px, nén), xem dạng lưới, chép link,
+ * Làm gì:   Trang "Thư viện ảnh": tải nhiều ảnh lên (tự thu nhỏ còn rộng 1920px, nén), xem dạng lưới, chép link,
  *           xóa vào thùng rác và khôi phục. Trang nào đang dùng ảnh đã xóa vẫn hiện bình thường.
  * Ai gọi:   Filament (/admin/kho-anh). Quyền: content.manage.
  * Dữ liệu:  bảng media, file trong storage/app/public/media (qua App\Services\ImageUploader).

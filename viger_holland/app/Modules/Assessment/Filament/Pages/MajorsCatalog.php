@@ -24,7 +24,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Làm gì:   Trang "Ngành học & nghề gợi ý": thẻ Ngành (tên Việt / Đức, mã Holland của ngành, hệ đào tạo, link nguồn chính thức,
+ * Làm gì:   Trang "Ngành & nghề": thẻ Ngành (tên Việt / Đức, mã Holland của ngành, hệ đào tạo, link nguồn chính thức,
  *           dấu "Đã kiểm tra", đang dùng / ngừng dùng, nghề liên quan, số trường có ngành → bấm để xem trường) và thẻ Nghề
  *           (tên Việt / Đức / Anh). Thêm mới tự đặt mã (MAJ…, OCC…). Ngành nhập / cập nhật được từ Excel (có file mẫu).
  *           Không xóa: ngừng dùng thì không gợi ý nữa nhưng lượt làm bài cũ vẫn đọc được.
@@ -46,7 +46,7 @@ class MajorsCatalog extends TabbedTablePage
     public function tabs(): array
     {
         return [
-            'nganh' => ['Ngành học', 'Bật "Chỉ gợi ý ngành đã kiểm tra nguồn chính thức" ở "Cách bốc đề & chấm điểm" thì khách chỉ thấy ngành có dấu "Đã kiểm tra".'],
+            'nganh' => ['Ngành học', 'Bật "Chỉ gợi ý ngành đã kiểm tra nguồn chính thức" ở "Cấu hình đề thi" thì khách chỉ thấy ngành có dấu "Đã kiểm tra".'],
             'nghe' => ['Nghề', 'Tên nghề hiện ở báo cáo khách dạng "Tiếng Việt (Tiếng Đức)".'],
         ];
     }

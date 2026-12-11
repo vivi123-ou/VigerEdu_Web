@@ -16,7 +16,7 @@ use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
 /**
- * H6 – danh mục Trường & vùng: 16 bang, 390 trường (20 trường Hành chính / Đặc thù ẩn), tư vấn viên xem, quản trị viên sửa,
+ * H6 – danh mục Trường đại học: 16 bang, 390 trường (20 trường Hành chính / Đặc thù ẩn), tư vấn viên xem, quản trị viên sửa,
  * nhập Excel của nước khác có bước ghép cột (tự đoán), nhập lại không tạo trùng.
  */
 class SchoolsCatalogTest extends TestCase
@@ -50,7 +50,7 @@ class SchoolsCatalogTest extends TestCase
         $hidden = School::query()->where('is_hidden', true)->firstOrFail();
         $rwth = School::query()->where('short_name', 'Aachen TH')->firstOrFail();
 
-        $this->get(SchoolsCatalog::getUrl())->assertOk()->assertSee('Trường & vùng');
+        $this->get(SchoolsCatalog::getUrl())->assertOk()->assertSee('Trường đại học');
         Livewire::test(SchoolsCatalog::class)->searchTable('Aachen')
             ->assertCanSeeTableRecords([$rwth])->assertCanNotSeeTableRecords([$hidden])
             ->assertTableActionHidden('edit', $rwth)->assertTableActionHidden('import')->assertTableActionHidden('create');

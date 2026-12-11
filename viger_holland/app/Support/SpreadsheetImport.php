@@ -9,7 +9,7 @@ use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 
 /**
- * Làm gì:   Khung chung "Nhập từ Excel" có bước ghép cột cho mọi danh mục (trường, trường – ngành, ngành…):
+ * Làm gì:   Khung chung "Nhập Excel" có bước ghép cột cho mọi danh mục (trường, trường – ngành, ngành…):
  *           headers() đọc dòng tiêu đề; guess() tự đoán cột theo tên (bỏ dấu, Việt / Anh / Đức);
  *           import() đọc từng dòng → importRow() của lớp con trả 'created' / 'updated' / 'skipped' (kèm lý do);
  *           template() tạo file mẫu (.xlsx) để team điền đúng cột. Thêm loại nhập mới = một lớp con nhỏ.

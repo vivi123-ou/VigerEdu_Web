@@ -29,7 +29,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
  * Làm gì:   Khu quản trị /admin dựng bằng Filament: đăng nhập, menu (theo config/admin_menu.php), màu và logo,
- *           thanh trên (xem trang khách, web chính, CRM, tên và vai trò), các trang của từng module.
+ *           thanh menu trái kéo đổi độ rộng được, thanh trên (xem trang khách, web chính, CRM, tên và vai trò), các trang của từng module.
  *           Trang khách vẫn là Blade thuần, không dùng Filament.
  * Ai gọi:   Laravel (bootstrap/providers.php).
  * Dữ liệu:  logo, màu, tên đơn vị, địa chỉ web chính / CRM lấy từ bảng settings; quyền từ bảng roles / permissions.
@@ -62,11 +62,14 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(fn () => media_url(setting('favicon_path', 'img/favicon.png')))
             ->colors(fn () => ['primary' => self::brandPalette((string) setting('primary_color', '#c1121f'))])
             ->sidebarCollapsibleOnDesktop()
-            ->sidebarWidth('22rem')
+            ->sidebarWidth('clamp(16rem, 20vw, 22rem)')
             ->globalSearch(false)
             ->navigationGroups(collect(config('admin_menu.groups'))->map(fn (string $group) => NavigationGroup::make($group))->all())
             ->navigationItems($this->extraNavigationItems())
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.topbar-links'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.sidebar-resizer', ['part' => 'head']))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.admin-styles'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.sidebar-resizer', ['part' => 'body']))
             ->pages([Dashboard::class, ComingSoon::class, ActivityLog::class])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->middleware([
@@ -104,7 +107,7 @@ class AdminPanelProvider extends PanelProvider
     private function extraNavigationItems(): array
     {
         return AdminMenu::items()
-            ->filter(fn (array $item) => ! isset($item['page']))
+            ->filter(fn (array $item) => ! isset($item['page']) && ($item['menu'] ?? true))
             ->map(fn (array $item) => NavigationItem::make($item['label'])
                 ->group($item['group'])
                 ->icon($item['icon'])

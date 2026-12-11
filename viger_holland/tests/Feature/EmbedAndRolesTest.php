@@ -65,7 +65,7 @@ class EmbedAndRolesTest extends TestCase
         $this->actingAs($staff);
 
         $this->get(route('filament.admin.pages.dashboard'))->assertOk()
-            ->assertSee('Trang mở đầu')->assertSee('Kho ảnh')
+            ->assertSee('Trang giới thiệu')->assertSee('Thư viện ảnh')
             ->assertDontSee(route('filament.admin.resources.questions.index'), false)
             ->assertDontSee(route('filament.admin.pages.test-settings'), false)
             ->assertDontSee(route('filament.admin.resources.users.index'), false)

@@ -15,7 +15,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Trang mở đầu dạng bài giới thiệu (Vân chốt 03/12/2026): khung ảnh John L. Holland chỉnh cỡ ở admin,
+ * Trang giới thiệu dạng bài giới thiệu (Vân chốt 03/12/2026): khung ảnh John L. Holland chỉnh cỡ ở admin,
  * Holland là ai, 6 nhóm và lục giác kèm ngành tại Đức, bài làm mẫu, nút làm bài cuối trang; nâng cấp máy chủ đang chạy.
  */
 class LandingPageTest extends TestCase

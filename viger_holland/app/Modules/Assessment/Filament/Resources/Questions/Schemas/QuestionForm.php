@@ -19,7 +19,7 @@ use Filament\Support\Icons\Heroicon;
 /**
  * Làm gì:   Form thêm / sửa một câu hỏi, chữ viết cho người không làm IT, có chú thích cạnh từng ô.
  * Ai gọi:   QuestionResource::form() (trang Thêm câu hỏi, Sửa câu).
- * Dữ liệu:  bảng questions, question_facets; con số ưu tiên mặc định theo mức đọc từ "Cách bốc đề & chấm điểm".
+ * Dữ liệu:  bảng questions, question_facets; con số ưu tiên mặc định theo mức đọc từ "Cấu hình đề thi".
  */
 class QuestionForm
 {
@@ -72,7 +72,7 @@ class QuestionForm
                         ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, 'Số càng lớn càng hay được bốc. Đặt 0 thì câu gần như không được bốc.'),
                     Toggle::make('is_anchor')->label('Luôn có trong mọi đề')
                         ->inline(false)
-                        ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, 'Chỉ có tác dụng khi bật "Dùng câu luôn có trong mọi đề" ở trang "Cách bốc đề & chấm điểm". Dùng khi Thầy cần so sánh các đề.'),
+                        ->hintIcon(Heroicon::OutlinedQuestionMarkCircle, 'Chỉ có tác dụng khi bật "Dùng câu luôn có trong mọi đề" ở trang "Cấu hình đề thi". Dùng khi Thầy cần so sánh các đề.'),
                     TextInput::make('weight_change_reason')->label('Vì sao đổi con số ưu tiên?')
                         ->dehydrated(false)->maxLength(500)->columnSpanFull()
                         ->visible($weightChanged)

@@ -3,8 +3,8 @@
 **Làm gì:** giữ cho web chạy lâu dài, không tràn dữ liệu, chống truy cập bất thường (ý Thầy 18/11).
 
 **Trang quản trị** (quyền `system.manage`, mặc định chỉ quản trị viên):
-- `Filament/Pages/SystemSettings.php` – **Cài đặt hệ thống** (`/admin/cai-dat-he-thong`): nhật ký giữ bao lâu, sao lưu giữ bao lâu, mức chống truy cập bất thường, IP văn phòng, số ngày "Khách cần liên lạc". Ô khai báo ở `config/admin_content.php` (khóa `system`).
-- `Filament/Pages/BlockedIps.php` – **IP bị chặn** (`/admin/ip-bi-chan`): xem, bỏ chặn, chặn tay.
+- `Filament/Pages/SystemSettings.php` – **Cài đặt chung** (`/admin/cai-dat-he-thong`): nhật ký giữ bao lâu, sao lưu giữ bao lâu, mức chống truy cập bất thường, IP văn phòng, số ngày "Khách hàng mới". Ô khai báo ở `config/admin_content.php` (khóa `system`).
+- `Filament/Pages/BlockedIps.php` – **Chặn IP** (`/admin/ip-bi-chan`): xem, bỏ chặn, chặn tay.
 
 **Lệnh chạy nền** (`routes/console.php`, cần cron `* * * * * php artisan schedule:run`):
 

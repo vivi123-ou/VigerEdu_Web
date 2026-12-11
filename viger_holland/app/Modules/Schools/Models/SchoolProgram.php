@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Làm gì:   Một chương trình học của một trường, gắn với một ngành trong danh mục (trường ↔ ngành).
  *           Một trường có thể có cùng ngành ở nhiều bậc (Bachelor, Master) → mỗi bậc một dòng.
- * Ai gọi:   trang "Trường & vùng" (thẻ Ngành của trường), "Ngành học & nghề gợi ý" (Số trường), ProgramImport,
+ * Ai gọi:   trang "Trường đại học" (thẻ Ngành của trường), "Ngành & nghề" (Số trường), ProgramImport,
  *           báo cáo nội bộ (trường có ngành gợi ý), API danh mục.
  * Dữ liệu:  bảng school_programs.
  */

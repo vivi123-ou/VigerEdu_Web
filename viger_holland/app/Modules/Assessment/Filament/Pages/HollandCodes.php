@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 
 /**
- * Làm gì:   Trang "Giải thích các mã Holland": sửa tên và đoạn giải thích khách đọc trong báo cáo, theo 4 thẻ:
+ * Làm gì:   Trang "Mã Holland": sửa tên và đoạn giải thích khách đọc trong báo cáo, theo 4 thẻ:
  *           6 nhóm, 15 cặp (kèm ngành nền của cặp), 6 chữ thứ ba, mã 3 chữ có đoạn riêng (thêm / sửa / xóa).
  *           Mỗi lần lưu ghi vào lịch sử; báo cáo khách đọc ngay nội dung mới (báo cáo đã xem trước đó không đổi).
  * Ai gọi:   Filament (/admin/giai-thich-ma-holland). Quyền: catalog.manage.

@@ -18,7 +18,7 @@ use Tests\TestCase;
 
 /**
  * Ý Thầy 18/11: nhật ký ghi liên tục nhưng tự dọn sau một thời gian (mặc định 12 tháng) để không tràn dữ liệu;
- * số tháng / ngày giữ sửa ở "Cài đặt hệ thống" (chỉ quản trị viên). Dữ liệu khách không bao giờ tự xóa.
+ * số tháng / ngày giữ sửa ở "Cài đặt chung" (chỉ quản trị viên). Dữ liệu khách không bao giờ tự xóa.
  */
 class SystemMaintenanceTest extends TestCase
 {
@@ -74,7 +74,7 @@ class SystemMaintenanceTest extends TestCase
 
         Livewire::test(SystemSettings::class)
             ->fillForm(['logs_keep_months' => 0])->call('save')
-            ->assertHasFormErrors(['logs_keep_months' => 'Ô "Lịch sử thao tác giữ" nhỏ nhất là 1.']);
+            ->assertHasFormErrors(['logs_keep_months' => 'Ô "Nhật ký hoạt động giữ" nhỏ nhất là 1.']);
 
         Livewire::test(SystemSettings::class)->fillForm(['logs_keep_months' => 3])->call('save')->assertHasNoFormErrors();
         $this->assertSame('3', setting('logs_keep_months'));

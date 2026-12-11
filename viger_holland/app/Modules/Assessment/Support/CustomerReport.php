@@ -36,7 +36,7 @@ final class CustomerReport
         $groups = $result['groups'];
         $order = $result['order'];
         $types = RiasecType::query()->get()->keyBy('code');
-        // Tên dài của Thầy (ví dụ "Nghiên cứu – Khám phá"), chỉ dùng trong báo cáo; admin đổi ở "Báo cáo khách".
+        // Tên dài của Thầy (ví dụ "Nghiên cứu – Khám phá"), chỉ dùng trong báo cáo; admin đổi ở "Mẫu báo cáo khách hàng".
         $name = fn (string $g): string => ReportLayout::groupName($g);
         $pair = RiasecPair::query()->where('pair', RiasecPair::keyFor($letters[0], $letters[1]))->first();
         $distance = ScoringEngine::hexDistance($letters[0], $letters[1]);
@@ -150,7 +150,7 @@ final class CustomerReport
                     ? strtr((string) setting('report_why_pair', 'Ngành nền của cặp {cap}.'), ['{cap}' => $pairName])
                     : $fill(setting('report_why_catalog', 'Mã Holland của ngành gần với sở thích của bạn.')),
                 'occupations' => array_column($jobs, 'name'),
-                // Nghề kèm công việc điển hình (Thầy yêu cầu 08/12/2026); admin sửa ở "Ngành học & nghề gợi ý" > Nghề.
+                // Nghề kèm công việc điển hình (Thầy yêu cầu 08/12/2026); admin sửa ở "Ngành & nghề" > Nghề.
                 'jobs' => $jobs,
                 // Vài trường tham khảo (chỉ trường đã kiểm tra link ở "Ngành của trường"), Thầy yêu cầu 03/12/2026.
                 'schools' => $major && $schoolsPerMajor > 0

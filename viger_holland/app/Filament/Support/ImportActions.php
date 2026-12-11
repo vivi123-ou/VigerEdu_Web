@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Làm gì:   Hai nút dùng chung cho mọi danh mục nhập được từ Excel:
- *           "Nhập từ Excel" (2 bước: tải file → ghép cột, máy đoán sẵn; xong báo thêm / cập nhật / bỏ qua và dòng nào lỗi, ghi lịch sử)
+ *           "Nhập Excel" (2 bước: tải file → ghép cột, máy đoán sẵn; xong báo thêm / cập nhật / bỏ qua và dòng nào lỗi, ghi lịch sử)
  *           và "Tải file mẫu" (.xlsx đúng cột, có một dòng ví dụ). Thêm loại nhập mới chỉ cần một lớp SpreadsheetImport.
  * Ai gọi:   SchoolsCatalog (trường, trường – ngành), MajorsCatalog (ngành).
  * Dữ liệu:  file tải lên (đĩa local, xóa ngay sau khi nhập); admin_activities.
@@ -35,7 +35,7 @@ final class ImportActions
      */
     public static function import(string $name, string $what, string $importer, string $subject, array $contextFields = [], ?Closure $context = null): Action
     {
-        return Action::make($name)->label('Nhập từ Excel')->icon(Heroicon::OutlinedArrowUpTray)->color('gray')
+        return Action::make($name)->label('Nhập Excel')->icon(Heroicon::OutlinedArrowUpTray)->color('gray')
             ->modalHeading('Nhập '.$what.' từ Excel')
             ->steps([
                 Step::make('Tải file')->description('File Excel (.xlsx) hoặc .csv, dòng đầu là tên cột. Chưa có file: bấm "Tải file mẫu" để lấy file đúng cột.')->schema([

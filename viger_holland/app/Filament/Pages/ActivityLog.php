@@ -17,7 +17,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Làm gì:   Trang "Lịch sử thao tác" (chỉ đọc): ai sửa gì, ai tra cứu / mở báo cáo của khách nào, ai tải dữ liệu, lúc nào.
+ * Làm gì:   Trang "Nhật ký hoạt động" (chỉ đọc): ai sửa gì, ai tra cứu / mở báo cáo của khách nào, ai tải dữ liệu, lúc nào.
  *           Lọc theo người, loại việc, khoảng ngày. Không sửa / xóa được.
  * Ai gọi:   Filament (/admin/lich-su-thao-tac). Quyền: logs.view (mặc định chỉ quản trị viên).
  * Dữ liệu:  admin_activities (không chứa SĐT, email khách đã gõ).
@@ -47,7 +47,7 @@ class ActivityLog extends Page implements HasTable
 
     public function getSubheading(): string|Htmlable|null
     {
-        return (static::menuItem()['summary'] ?? '').' Ghi liên tục, tự xóa dòng cũ hơn '.max(1, (int) setting('logs_keep_months', '12')).' tháng (đổi ở "Cài đặt hệ thống").';
+        return (static::menuItem()['summary'] ?? '').' Ghi liên tục, tự xóa dòng cũ hơn '.max(1, (int) setting('logs_keep_months', '12')).' tháng (đổi ở "Cài đặt chung").';
     }
 
     protected function getHeaderActions(): array

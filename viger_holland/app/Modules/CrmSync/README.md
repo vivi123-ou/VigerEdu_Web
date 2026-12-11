@@ -10,7 +10,7 @@
 - `Jobs/SendToCrm.php`: 2xx → đã gửi (lưu mã khách); 422 → lỗi (chỉ ghi tên trường); 401 / 403 / 429 / 5xx / mất mạng → gửi lại theo `crm_retry_minutes` (1, 5, 30, 120, 360 phút), hết lượt → lỗi.
 - `Services/CrmConfig.php`: bật / tắt, địa chỉ, token (`.env` `CRM_URL`, `CRM_TOKEN` được ưu tiên; nhập ở admin thì lưu mã hóa).
 - `Console/RetryCrm.php` (`php artisan crm:retry`, lịch mỗi 5 phút trong `routes/console.php`), `Console/ShowCrmPayload.php` (`php artisan crm:payload {mã báo cáo}` in gói **đã che**).
-- `Filament/Pages/CrmConnection.php`: trang "Gửi khách sang CRM" (`/admin/gui-khach-sang-crm`, quyền `crm.manage`).
+- `Filament/Pages/CrmConnection.php`: trang "Kết nối CRM" (`/admin/gui-khach-sang-crm`, quyền `crm.manage`).
 
 **Chạy trên máy:** `php artisan queue:work` (gửi) và `php artisan schedule:work` (gửi lại). Chưa có CRM thì để tắt: gói nằm ở "Đang tắt kết nối".
 

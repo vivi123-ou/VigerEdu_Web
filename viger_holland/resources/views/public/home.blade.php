@@ -1,7 +1,7 @@
 {{--
     Trang bắt đầu: tiêu đề, lợi ích, nút "Bắt đầu làm bài", bên phải là khung ảnh (mặc định ảnh John L. Holland; để trống ảnh thì hiện "Báo cáo mẫu").
     Bên dưới là bài giới thiệu dạng các khối (Vân chốt 03/12/2026): Holland là ai, 6 nhóm và lục giác, bài làm trông thế nào, cách làm bài,
-    câu hỏi thường gặp, nút làm bài cuối trang. Mọi chữ, ảnh, cỡ ảnh sửa được ở "Trang mở đầu" (sửa trực tiếp hoặc biểu mẫu). Màu trắng, đen, đỏ, vàng như web chính.
+    câu hỏi thường gặp, nút làm bài cuối trang. Mọi chữ, ảnh, cỡ ảnh sửa được ở "Trang giới thiệu" (sửa trực tiếp hoặc biểu mẫu). Màu trắng, đen, đỏ, vàng như web chính.
 --}}
 @extends('layouts.public')
 
@@ -64,7 +64,7 @@
 
             @if ($bannerImage)
                 @php
-                    // Khung ảnh chỉnh ở admin "Trang mở đầu" > "Khung ảnh bên phải tiêu đề" (độ rộng, tỉ lệ, cắt ảnh, bo góc, viền).
+                    // Khung ảnh chỉnh ở admin "Trang giới thiệu" > "Khung ảnh bên phải tiêu đề" (độ rộng, tỉ lệ, cắt ảnh, bo góc, viền).
                     $frame = [
                         'width' => max(30, min(100, (int) setting('banner_image_width', 78))),
                         'ratio' => in_array(setting('banner_image_ratio'), ['1/1', '4/5', '3/4', '4/3', '16/9'], true) ? setting('banner_image_ratio') : 'auto',

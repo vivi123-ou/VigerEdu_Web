@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 /**
  * Làm gì:   Tìm báo cáo của MỘT khách theo đúng số điện thoại (của học sinh hoặc phụ huynh), email, hoặc mã báo cáo 8 ký tự.
  *           Chỉ khớp đúng (so bằng cột băm), gõ thiếu không ra gợi ý khách khác: tư vấn viên không dò được danh sách.
- * Ai gọi:   trang Filament "Tra cứu báo cáo khách".
+ * Ai gọi:   trang Filament "Tra cứu báo cáo".
  * Dữ liệu:  respondents (email_hash, phone_hash, parent_phone_hash), test_sessions (đã nhập đúng mã).
  */
 class ReportLookup

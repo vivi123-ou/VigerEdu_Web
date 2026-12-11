@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Làm gì:   Một gói chờ gửi / đã gửi sang CRM (lead/2 hoặc events/1). Nội dung gói mã hóa; event_id giữ nguyên khi gửi lại.
- * Ai gọi:   CrmSync (tạo), SendToCrm (gửi), trang "Gửi khách sang CRM" (xem, gửi lại), lệnh crm:retry.
+ * Ai gọi:   CrmSync (tạo), SendToCrm (gửi), trang "Kết nối CRM" (xem, gửi lại), lệnh crm:retry.
  * Dữ liệu:  bảng crm_outbox. last_error không chứa dữ liệu cá nhân.
  */
 #[Table('crm_outbox')]

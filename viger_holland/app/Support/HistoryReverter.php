@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Làm gì:   "Quay lại bản này" ở khung Lịch sử thay đổi của các trang nội dung: đặt lại giá trị trước lần sửa
+ * Làm gì:   "Khôi phục phiên bản này" ở khung Lịch sử thay đổi của các trang nội dung: đặt lại giá trị trước lần sửa
  *           (cài đặt hoặc bản ghi), ghi thêm một dòng lịch sử. Nhân viên chỉ quay lại được nội dung trang mình được vào.
  * Ai gọi:   App\Filament\Pages\ContentSettingsPage (bảng lịch sử).
  * Dữ liệu:  admin_activities, settings (hoặc model trong AdminActivity::MODELS).

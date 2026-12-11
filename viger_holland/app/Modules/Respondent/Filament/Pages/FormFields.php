@@ -5,6 +5,7 @@ namespace App\Modules\Respondent\Filament\Pages;
 use App\Filament\Pages\TabbedTablePage;
 use App\Modules\Respondent\Models\FormField;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -22,8 +23,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Làm gì:   Trang "Form khách điền thông tin": các ô của form nhận báo cáo (kéo để đổi thứ tự), sửa chữ, bắt buộc, ẩn / hiện,
- *           gửi CRM hay không, "Tên trường bên CRM" (chọn trong danh sách theo từ điển chung; không chọn thì đi vào extra_fields),
+ * Làm gì:   Trang "Biểu mẫu thông tin": các ô của form nhận báo cáo (kéo để đổi thứ tự), sửa chữ, bắt buộc, ẩn / hiện,
+ *           gửi CRM hay không, "Mã dữ liệu CRM" (chọn trong danh sách theo từ điển chung; không chọn thì đi vào extra_fields),
  *           lựa chọn của ô chọn. Thêm ô mới; ô lõi (họ tên, email, SĐT…) không xóa được; ô Email luôn bắt buộc vì mã xác nhận
  *           gửi qua email. Xóa ô thường thì vào thùng rác, khôi phục được; giá trị khách đã điền vẫn giữ.
  * Ai gọi:   Filament (/admin/form-khach-dien). Quyền: form_fields.manage.
@@ -59,7 +60,7 @@ class FormFields extends TabbedTablePage
             return $table
                 ->query(FormField::onlyTrashed())
                 ->columns([
-                    TextColumn::make('label')->label('Ô'),
+                    TextColumn::make('label')->label('Mục thông tin'),
                     TextColumn::make('deleted_at')->label('Xóa lúc')->dateTime('H:i d/m/Y'),
                 ])
                 ->recordActions([
@@ -78,12 +79,14 @@ class FormFields extends TabbedTablePage
             ->reorderable('sort_order')
             ->paginated(false)
             ->columns([
-                TextColumn::make('label')->label('Ô')->description(fn (FormField $f) => $f->help)->wrap(),
+                TextColumn::make('label')->label('Mục thông tin')->description(fn (FormField $f) => $f->help)->wrap(),
                 TextColumn::make('type')->label('Kiểu')->formatStateUsing(fn (string $state) => FormField::TYPES[$state] ?? $state),
                 IconColumn::make('is_required')->label('Bắt buộc')->boolean(),
                 IconColumn::make('is_visible')->label('Đang hiện')->boolean(),
                 IconColumn::make('to_crm')->label('Gửi CRM')->boolean(),
-                TextColumn::make('crm_key')->label('Tên trường bên CRM')->placeholder('Trường mở rộng'),
+                // Mã kỹ thuật (student_name, birth_date…) chỉ người làm IT cần: ẩn sẵn, bật ở nút cột nếu cần.
+                TextColumn::make('crm_key')->label('Mã dữ liệu CRM')->placeholder('Trường mở rộng')->color('gray')->fontFamily('mono')
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->headerActions([
                 CreateAction::make()->label('Thêm ô')->authorize($authorize)->modalHeading('Thêm ô vào form')
@@ -101,10 +104,16 @@ class FormFields extends TabbedTablePage
                     ->mutateDataUsing(fn (array $data, FormField $record) => in_array($record->key, self::LOCKED, true)
                         ? ['is_required' => true, 'is_visible' => true] + $data : $data)
                     ->after(fn (Model $record) => $this->logChange($record, 'ô "'.$record->label.'"')),
-                DeleteAction::make()->label('Xóa')->authorize($authorize)
-                    ->hidden(fn (FormField $record) => $record->is_system)
-                    ->modalHeading(fn (FormField $f) => 'Xóa ô "'.$f->label.'"?')
-                    ->modalDescription('Ô vào thùng rác, khôi phục được. Giá trị khách đã điền trước đây vẫn giữ.'),
+                // Xóa để riêng trong menu "⋮", xa nút "Sửa", tránh bấm nhầm.
+                ActionGroup::make([
+                    DeleteAction::make()->label('Xóa')->authorize($authorize)
+                        ->hidden(fn (FormField $record) => $record->is_system)
+                        ->modalHeading(fn (FormField $f) => 'Xóa ô "'.$f->label.'"?')
+                        ->modalDescription('Khách sẽ không thấy ô này trên form nữa. Ô vào thùng rác, khôi phục được ở thẻ "Thùng rác". Giá trị khách đã điền trước đây vẫn giữ.'),
+                    // Ô lõi: menu vẫn hiện (cột thao tác thẳng hàng) nhưng chỉ ghi lý do không xóa được.
+                    Action::make('systemField')->label('Ô lõi, không xóa được')->icon(Heroicon::OutlinedLockClosed)->disabled()
+                        ->visible(fn (FormField $record) => $record->is_system),
+                ])->tooltip('Thao tác khác')->icon(Heroicon::OutlinedEllipsisVertical)->color('gray'),
             ]);
     }
 
@@ -133,7 +142,7 @@ class FormFields extends TabbedTablePage
                 ->helperText($locked ? 'Mã xác nhận gửi qua email nên ô này luôn bắt buộc.' : null),
             Toggle::make('is_visible')->label('Hiện trên form')->default(true)->disabled($locked),
             Toggle::make('to_crm')->label('Gửi sang CRM')->default(true),
-            Select::make('crm_key')->label('Tên trường bên CRM')->options($crmKeys)->placeholder('Trường mở rộng (extra_fields)')
+            Select::make('crm_key')->label('Mã dữ liệu CRM')->options($crmKeys)->placeholder('Trường mở rộng (extra_fields)')
                 ->helperText('Theo từ điển dữ liệu chung. Không chọn thì CRM nhận ở extra_fields theo mã của ô.')
                 ->disabled($field?->is_system ?? false),
         ];

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Setting;
+use Closure;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -71,6 +72,30 @@ final class ContentPages
             // Giới hạn số chữ riêng (để chữ dài không làm vỡ trang PDF): báo đúng số chữ tối đa.
             if (isset($field['max']) && in_array($field['type'], ['text', 'textarea', 'rich'], true)) {
                 $messages["{$key}.max"] = 'Ô :attribute tối đa :max ký tự.';
+            }
+
+            // Ô có chỗ tự điền: chỉ nhận đúng các {…} đã khai báo, gõ sai (như {ma_khach}) thì báo ngay.
+            if (! empty($field['vars'])) {
+                $allowed = array_keys($field['vars']);
+                $rules[$key][] = function (string $attribute, mixed $value, Closure $fail) use ($allowed): void {
+                    $text = (string) $value;
+                    preg_match_all('/\{[^{}]*\}/u', $text, $found);
+                    $unknown = array_values(array_diff(array_unique($found[0]), $allowed));
+                    $hint = ' Chỉ dùng: '.implode(', ', $allowed).'. Cách dễ nhất: xóa chỗ sai rồi bấm nút "+ …" ở góc phải ô để chèn.';
+
+                    if ($unknown !== []) {
+                        $wrongCase = array_filter($unknown, fn (string $token) => in_array(mb_strtolower($token), $allowed, true));
+                        $fail('Ô :attribute có chỗ tự điền không đúng: '.implode(', ', $unknown).'.'
+                            .($wrongCase !== [] ? ' Chỗ tự điền phải viết chữ thường, ví dụ '.mb_strtolower(reset($wrongCase)).'.' : '').$hint);
+
+                        return;
+                    }
+
+                    // Còn dấu { hoặc } lẻ (gõ thiếu ngoặc như "{ma" hay "ma}"): khách sẽ thấy nguyên chữ đó.
+                    if (str_contains(preg_replace('/\{[^{}]*\}/u', '', $text), '{') || str_contains(preg_replace('/\{[^{}]*\}/u', '', $text), '}')) {
+                        $fail('Ô :attribute có dấu { hoặc } bị thiếu cặp (ví dụ gõ "{ma" thay vì "{ma}").'.$hint);
+                    }
+                };
             }
 
             if ($field['type'] === 'reads') {

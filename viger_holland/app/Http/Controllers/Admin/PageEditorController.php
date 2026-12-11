@@ -18,7 +18,7 @@ class PageEditorController extends Controller
 {
     /** Trang sửa được => [tên, mục menu (quyền), trang Filament dạng biểu mẫu tương ứng]. */
     public const PAGES = [
-        'trang-gioi-thieu' => ['Trang mở đầu', 'intro', IntroPage::class],
+        'trang-gioi-thieu' => ['Trang giới thiệu', 'intro', IntroPage::class],
     ];
 
     public function show(Request $request, string $page): Response

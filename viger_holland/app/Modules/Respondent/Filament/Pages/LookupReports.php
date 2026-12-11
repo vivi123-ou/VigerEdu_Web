@@ -13,8 +13,8 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Làm gì:   Trang "Tra cứu báo cáo khách" (mẫu admin-filament.html màn hình 2): gõ đúng số điện thoại (học sinh hoặc phụ huynh),
- *           email hoặc mã báo cáo → các lần làm bài của khách đó (mới nhất trên), bấm "Đọc báo cáo đầy đủ".
+ * Làm gì:   Trang "Tra cứu báo cáo" (mẫu admin-filament.html màn hình 2): gõ đúng số điện thoại (học sinh hoặc phụ huynh),
+ *           email hoặc mã báo cáo → các lần làm bài của khách đó (mới nhất trên), bấm "Xem báo cáo".
  *           Không có danh sách, gõ thiếu không gợi ý. Mỗi lần tra cứu ghi vào nhật ký (không lưu chữ đã gõ).
  *           Quá 30 lần / giờ thì báo chung chung. Trang không ghi ra các giới hạn này (Vân chốt 17/11).
  * Ai gọi:   Filament (/admin/tra-cuu-bao-cao). Quyền: reports.lookup.
@@ -81,7 +81,7 @@ class LookupReports extends Page
 
         ['type' => $type, 'sessions' => $sessions] = $lookup->find($this->search);
         AdminActivity::record(AdminActivity::ACTION_SEARCH, 'respondents', null,
-            'Tra cứu báo cáo khách'.($type ? ' theo '.['email' => 'email', 'phone' => 'số điện thoại', 'code' => 'mã báo cáo'][$type] : '').' – '.$sessions->count().' kết quả');
+            'Tra cứu báo cáo'.($type ? ' theo '.['email' => 'email', 'phone' => 'số điện thoại', 'code' => 'mã báo cáo'][$type] : '').' – '.$sessions->count().' kết quả');
 
         if ($sessions->isEmpty()) {
             $this->message = 'Không tìm thấy khách. Kiểm tra lại số điện thoại, email hoặc mã báo cáo.';

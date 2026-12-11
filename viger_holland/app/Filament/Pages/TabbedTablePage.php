@@ -14,7 +14,7 @@ use Livewire\Attributes\Url;
 
 /**
  * Làm gì:   Khung chung cho trang danh mục có các thẻ (ví dụ 6 nhóm / 15 cặp / chữ thứ ba): bấm thẻ thì bảng đổi theo,
- *           sửa trong hộp thoại, mỗi lần lưu ghi vào "Lịch sử thao tác". Lớp con khai báo thẻ, quyền và bảng của từng thẻ.
+ *           sửa trong hộp thoại, mỗi lần lưu ghi vào "Nhật ký hoạt động". Lớp con khai báo thẻ, quyền và bảng của từng thẻ.
  * Ai gọi:   HollandCodes, MajorsCatalog (app/Modules/Assessment/Filament/Pages).
  * Dữ liệu:  tùy lớp con; admin_activities.
  */

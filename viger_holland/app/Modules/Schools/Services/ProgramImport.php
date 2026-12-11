@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
  * Làm gì:   Nhập danh sách trường – ngành (chương trình học) từ Excel: mỗi dòng một trường + một ngành (+ bậc).
  *           Tìm trường theo mã / tên / tên viết tắt / tên thường dùng; tìm ngành theo mã / tên Việt / tên Đức (không phân biệt hoa thường).
  *           Đã có (cùng trường, ngành, bậc) thì cập nhật, chưa có thì thêm; không tìm thấy trường / ngành thì bỏ qua và báo dòng nào.
- * Ai gọi:   trang "Trường & vùng" (thẻ Ngành của trường → "Nhập từ Excel"), test.
+ * Ai gọi:   trang "Trường đại học" (thẻ Ngành của trường → "Nhập Excel"), test.
  * Dữ liệu:  schools, majors (chỉ đọc), school_programs.
  */
 class ProgramImport extends SpreadsheetImport
@@ -65,7 +65,7 @@ class ProgramImport extends SpreadsheetImport
         }
         $majorId = $this->majorLookup()->get(mb_strtolower($values['major']));
         if ($majorId === null) {
-            return ['skipped', 'không tìm thấy ngành "'.$values['major'].'" (thêm ngành ở "Ngành học & nghề gợi ý" trước)'];
+            return ['skipped', 'không tìm thấy ngành "'.$values['major'].'" (thêm ngành ở "Ngành & nghề" trước)'];
         }
         $url = $values['url'];
         if ($url !== null && ! preg_match('#^https?://#i', $url)) {

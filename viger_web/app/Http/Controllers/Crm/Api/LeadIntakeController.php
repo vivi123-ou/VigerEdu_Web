@@ -39,6 +39,15 @@ class LeadIntakeController extends Controller
             'contact.full_name' => ['nullable', 'string', 'max:255'],
             'contact.phone' => ['required_without:contact.email', 'nullable', 'regex:/^\+?\d{9,15}$/'],
             'contact.email' => ['required_without:contact.phone', 'nullable', 'email', 'max:255'],
+            // Holland (hợp đồng 2.1): contact = học sinh, guardian = phụ huynh (liên hệ chính của CRM)
+            'contact.birth_date' => ['nullable', 'date_format:Y-m-d'],
+            'contact.province' => ['nullable', 'string', 'max:255'],
+            'guardian' => ['nullable', 'array'],
+            'guardian.full_name' => ['nullable', 'string', 'max:255'],
+            'guardian.phone' => ['nullable', 'regex:/^\+?\d{9,15}$/'],
+            'profile' => ['nullable', 'array'],
+            'profile.current_school' => ['nullable', 'string', 'max:255'],
+            'profile.current_level' => ['nullable', 'string', 'max:100'],
             'extra_fields' => ['nullable', 'array'],
             'extra_fields.loi_nhan' => ['nullable', 'string', 'max:2000'],
             // Kết quả Holland (holland-result/3 — hợp đồng mục 3.2), không bắt buộc
@@ -80,16 +89,19 @@ class LeadIntakeController extends Controller
 
         return DB::transaction(function () use ($request, $channel, $eventId) {
             $contact = $request->input('contact');
-            $phone = self::localPhone($contact['phone'] ?? null);
             $email = $contact['email'] ?? null;
+            $people = self::people($request, $channel);
+            $phone = $people['phone'];
+            $phones = array_values(array_filter([$people['phone'], $people['student_phone']]));
             $message = $request->input('extra_fields.loi_nhan');
             $sourceLabel = Lead::SOURCES[self::CHANNEL_SOURCES[$channel] ?? 'other'];
 
-            // Khớp khách: customer_code → mã trong link CRM gửi khách (utm_content) → SĐT (cả dạng 0… và +84…) → email
+            // Khớp khách: customer_code → mã trong link CRM gửi khách (utm_content) → SĐT phụ huynh hoặc học sinh
+            // (cả dạng 0… và +84…) → email
             $lead = Lead::findByCode($request->input('customer_code'))
                 ?? Lead::findByInviteRef($request->input('utm.content'));
-            $lead ??= $phone
-                ? Lead::whereIn('phone', [$phone, '+84'.substr($phone, 1)])->first()
+            $lead ??= $phones
+                ? Lead::whereIn('phone', collect($phones)->flatMap(fn ($p) => [$p, '+84'.substr($p, 1)])->all())->first()
                 : null;
             $lead ??= $email ? Lead::where('email', $email)->first() : null;
 
@@ -99,9 +111,10 @@ class LeadIntakeController extends Controller
             if ($isNew) {
                 // Lead::created tự ghi "CRM tiếp nhận khách hàng từ nguồn …"
                 $lead = Lead::create([
-                    'full_name' => $contact['full_name'] ?? 'Khách chưa rõ tên',
+                    'full_name' => $people['full_name'] ?? 'Khách chưa rõ tên',
                     'phone' => $phone ?? 'chua-co-sdt-'.substr($eventId, 0, 8),
                     'email' => $email,
+                    ...$people['profile'],
                     'source' => self::CHANNEL_SOURCES[$channel] ?? 'other',
                     'status' => 'new',
                     'note' => $message,
@@ -121,10 +134,16 @@ class LeadIntakeController extends Controller
                 $lead->fill(array_filter([
                     'email' => $lead->email ? null : $email,
                     'note' => $lead->note ? null : $message,
+                    // Hồ sơ tạo khi chưa có SĐT / tên: bổ sung khi kênh gửi tới
+                    'phone' => $phone && str_starts_with((string) $lead->phone, 'chua-co-sdt-') ? $phone : null,
+                    'full_name' => $people['full_name'] && $lead->full_name === 'Khách chưa rõ tên' ? $people['full_name'] : null,
+                    ...array_filter($people['profile'], fn ($value, $field) => blank($lead->{$field}), ARRAY_FILTER_USE_BOTH),
                 ]))->save();
 
-                $nameNote = ! empty($contact['full_name']) && $contact['full_name'] !== $lead->full_name
-                    ? " (tên trên form: {$contact['full_name']})" : '';
+                $formName = $contact['full_name'] ?? null;
+                $known = [$lead->full_name, $lead->student_name];
+                $nameNote = ! empty($formName) && ! in_array($formName, $known, true)
+                    ? " (tên trên form: {$formName})" : '';
                 // Khách thật làm thêm bài tại văn phòng: giữ nguyên hồ sơ thật (không gắn nhãn Test), chỉ ghi lại.
                 $lead->log("Khách quay lại, gửi thông tin qua {$sourceLabel}{$nameNote}"
                     .($isTest ? ' (làm bài tại văn phòng).' : '.'));
@@ -132,6 +151,11 @@ class LeadIntakeController extends Controller
 
             if ($message) {
                 $lead->log($message, 'form');
+            }
+
+            // CRM chỉ có một ô SĐT (phụ huynh): SĐT riêng của học sinh ghi vào lịch sử để tư vấn viên vẫn thấy
+            if ($people['student_phone'] && $people['student_phone'] !== $lead->phone) {
+                $lead->log('Số điện thoại / Zalo của học sinh: '.$people['student_phone'].'.', 'form');
             }
 
             if ($url = $request->input('quiz.view_url')) {
@@ -156,9 +180,9 @@ class LeadIntakeController extends Controller
 
             // Phiên chat đã gửi trước khi có hồ sơ (cùng SĐT / email) => gắn vào khách này
             ChatSession::whereNull('lead_id')
-                ->where(fn ($q) => $q->when($phone, fn ($w) => $w->orWhere('contact_phone', $phone))
+                ->where(fn ($q) => $q->when($phones, fn ($w) => $w->orWhereIn('contact_phone', $phones))
                     ->when($email, fn ($w) => $w->orWhere('contact_email', $email)))
-                ->when(! $phone && ! $email, fn ($q) => $q->whereRaw('1 = 0'))
+                ->when(! $phones && ! $email, fn ($q) => $q->whereRaw('1 = 0'))
                 ->get()->each->linkLead();
 
             $lead->load('assignee');
@@ -201,6 +225,52 @@ class LeadIntakeController extends Controller
         }
 
         return count($events);
+    }
+
+    /** Lớp / trình độ Holland gửi (lua_chon_chuan.json "current_level") => lựa chọn "Trình độ học vấn" của CRM */
+    private const EDUCATION_LEVELS = [
+        'Lớp 9' => 'THCS', 'Lớp 10' => 'Đang học THPT', 'Lớp 11' => 'Đang học THPT', 'Lớp 12' => 'Đang học THPT',
+        'Đã tốt nghiệp THPT' => 'Tốt nghiệp THPT', 'SV năm 1' => 'Đại học', 'SV năm 2' => 'Đại học',
+        'SV năm 3' => 'Đại học', 'SV năm 4' => 'Đại học', 'Tốt nghiệp ĐH' => 'Đại học', 'Đi làm' => 'Khác',
+    ];
+
+    /**
+     * Ai là liên hệ chính, ai là học sinh. Hồ sơ CRM coi phụ huynh là liên hệ chính (full_name, phone),
+     * học sinh ở student_*. Holland gửi học sinh ở contact và phụ huynh ở guardian (hợp đồng 2.1), nên:
+     * có guardian.phone => phụ huynh là liên hệ chính; không có => học sinh tự liên hệ.
+     * Kênh khác (web, chatbot) không gửi guardian: giữ như cũ, contact là người liên hệ.
+     *
+     * @return array{full_name: ?string, phone: ?string, student_phone: ?string, student: bool, profile: array<string, mixed>}
+     */
+    private static function people(Request $request, ?string $channel): array
+    {
+        $contact = (array) $request->input('contact');
+        $guardianPhone = self::localPhone($request->input('guardian.phone'));
+        $guardianName = $request->input('guardian.full_name') ?: null;
+        $contactPhone = self::localPhone($contact['phone'] ?? null);
+        $isStudent = $channel === 'holland' || $guardianPhone !== null || filled($guardianName);
+
+        if (! $isStudent) {
+            return ['full_name' => $contact['full_name'] ?? null, 'phone' => $contactPhone, 'student_phone' => null, 'student' => false, 'profile' => []];
+        }
+
+        $studentName = $contact['full_name'] ?? null;
+        $hasGuardian = $guardianPhone !== null;
+
+        return [
+            'full_name' => $hasGuardian ? ($guardianName ?? ($studentName ? 'Phụ huynh của '.$studentName : null)) : $studentName,
+            'phone' => $guardianPhone ?? $contactPhone,
+            'student_phone' => $contactPhone,
+            'student' => true,
+            'profile' => array_filter([
+                'relationship' => $hasGuardian ? null : 'Học sinh tự liên hệ',
+                'student_name' => $studentName,
+                'student_dob' => $contact['birth_date'] ?? null,
+                'student_school' => $request->input('profile.current_school'),
+                'education_level' => self::EDUCATION_LEVELS[(string) $request->input('profile.current_level')] ?? null,
+                'address' => $contact['province'] ?? null,
+            ], fn ($value) => filled($value)),
+        ];
     }
 
     /** +84901234567 / 84901234567 / 0901234567 => 0901234567 (định dạng đang lưu trong leads) */

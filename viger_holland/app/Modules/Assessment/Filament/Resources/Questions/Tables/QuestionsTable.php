@@ -53,7 +53,7 @@ class QuestionsTable
                         Question::STATUS_SUSPENDED => 'warning',
                         default => 'gray',
                     }),
-                TextColumn::make('updated_at')->label('Sửa lần cuối')->dateTime('H:i d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->label('Cập nhật lần cuối')->dateTime('H:i d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('question_facet_id')->label('Chủ đề')->relationship('facet', 'name')->searchable()->preload(),

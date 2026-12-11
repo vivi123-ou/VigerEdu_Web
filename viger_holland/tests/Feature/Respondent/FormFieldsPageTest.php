@@ -12,7 +12,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * H6 – "Form khách điền thông tin": sửa ô, thêm ô mới hiện ngay trên form khách, ô Email luôn bắt buộc, ô lõi không xóa được.
+ * H6 – "Biểu mẫu thông tin": sửa ô, thêm ô mới hiện ngay trên form khách, ô Email luôn bắt buộc, ô lõi không xóa được.
  */
 class FormFieldsPageTest extends TestCase
 {
@@ -28,7 +28,8 @@ class FormFieldsPageTest extends TestCase
 
     public function test_admin_edits_and_adds_fields_that_show_on_the_customer_form(): void
     {
-        $this->get(FormFields::getUrl())->assertOk()->assertSee('Điện thoại / Zalo của phụ huynh')->assertSee('parent_phone');
+        $this->get(FormFields::getUrl())->assertOk()->assertSee('Điện thoại / Zalo của phụ huynh')
+            ->assertDontSee('parent_phone'); // mã CRM (kỹ thuật) ẩn sẵn, bật ở nút chọn cột khi cần
 
         $school = FormField::query()->where('key', 'truong')->firstOrFail();
         Livewire::test(FormFields::class)
