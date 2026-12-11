@@ -105,7 +105,7 @@ class Banner extends Model
                 }
 
                 if (Str::startsWith($this->image, ['http://', 'https://', '//'])) {
-                    return $this->image;
+                    return \App\Support\SecureUrl::upgrade($this->image);
                 }
 
                 if (Storage::disk('public')->exists($this->image)) {

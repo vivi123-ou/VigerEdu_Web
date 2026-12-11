@@ -70,6 +70,16 @@ class PageSeeder extends Seeder
                 'meta_description' => 'Quy trình tư vấn du học Đức từng bước chi tiết tại VIGER EDU.',
                 'is_published' => true,
             ],
+            [
+                'title' => 'Chương trình học',
+                'slug' => 'chuong-trinh-hoc',
+                'subtitle' => 'Hiểu ngành học – Khám phá trường đại học – Kiến tạo tương lai nghề nghiệp.',
+                'banner_image' => null,
+                'content' => '<p>Nội dung trang được quản trị ở trang riêng (bấm Sửa).</p>',
+                'sections' => [],
+                'meta_description' => 'Khám phá các nhóm ngành, trường đại học theo 16 bang, chương trình Cử nhân và Thạc sĩ tại Đức cùng VIGER EDU.',
+                'is_published' => true,
+            ],
         ];
 
         foreach ($pages as $page) {

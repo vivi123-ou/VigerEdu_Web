@@ -150,7 +150,7 @@ abstract class SiteContent
         }
 
         if (Str::startsWith($path, ['http://', 'https://', '//', '/'])) {
-            return $path;
+            return SecureUrl::upgrade($path);
         }
 
         if (Str::startsWith($path, 'img/')) {

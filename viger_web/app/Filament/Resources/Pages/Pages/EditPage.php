@@ -20,6 +20,7 @@ class EditPage extends EditRecord
         'giao-duc-tai-duc' => ManageEducationLandingPage::class,
         'tu-van' => ManageConsultLandingPage::class,
         'tu-van/quy-trinh-tu-van' => ManageConsultProcessPage::class,
+        'chuong-trinh-hoc' => \App\Filament\Pages\ManageStudyProgramsPage::class,
     ];
 
     public function mount(int|string $record): void

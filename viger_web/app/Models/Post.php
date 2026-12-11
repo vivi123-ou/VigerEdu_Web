@@ -64,7 +64,7 @@ class Post extends Model
                 }
 
                 if (Str::startsWith($this->featured_image, ['http://', 'https://', '//', '/'])) {
-                    return $this->featured_image;
+                    return \App\Support\SecureUrl::upgrade($this->featured_image);
                 }
 
                 if (Storage::disk('public')->exists($this->featured_image)) {

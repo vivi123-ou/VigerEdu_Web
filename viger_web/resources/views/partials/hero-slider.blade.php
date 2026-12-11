@@ -50,7 +50,7 @@
       return '';
     }
     if (\Illuminate\Support\Str::startsWith($p, ['http://', 'https://', '//', '/storage/'])) {
-      return $p;
+      return \App\Support\SecureUrl::upgrade($p);
     }
     return asset($p);
   };

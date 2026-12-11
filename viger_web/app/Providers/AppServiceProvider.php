@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
         Translatable::fallback(fallbackLocale: $supportedLocales[0], fallbackAny: true);
         Translatable::locales($supportedLocales);
 
-        if ($this->app->environment('production')) {
+        if (config('app.force_https')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 

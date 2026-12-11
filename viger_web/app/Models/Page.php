@@ -56,7 +56,7 @@ class Page extends Model
                 }
 
                 if (Str::startsWith($this->banner_image, ['http://', 'https://', '//'])) {
-                    return $this->banner_image;
+                    return \App\Support\SecureUrl::upgrade($this->banner_image);
                 }
 
                 if (Storage::disk('public')->exists($this->banner_image)) {

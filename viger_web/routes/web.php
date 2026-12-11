@@ -46,6 +46,7 @@ foreach (config('app.supported_locales') as $locale) {
             Route::view($path('/giao-duc-tai-duc'), 'education');
             Route::view($path('/tu-van'), 'consult');
             Route::view($path('/tu-van/quy-trinh-tu-van'), 'consult.consult-process');
+            Route::view($path('/chuong-trinh-hoc'), 'programs')->name('category.chuong-trinh-hoc');
 
             /*
             | Liên hệ
@@ -66,7 +67,6 @@ foreach (config('app.supported_locales') as $locale) {
                 '/giao-duc-tai-duc/co-hoi-nghe-nghiep' => ['co-hoi-nghe-nghiep', 'education.career-opportunities'],
                 '/tu-van/du-hoc-dai-hoc' => ['du-hoc-dai-hoc', 'consult.consult-bachelor'],        // CHƯA có view
                 '/tu-van/du-hoc-thac-si' => ['du-hoc-thac-si', 'consult.consult-master'],          // CHƯA có view
-                '/chuong-trinh-hoc' => ['chuong-trinh-hoc', 'programs'],
                 '/blog/hieu-ve-duc' => ['hieu-ve-duc', 'blog.understand-germany'],         // CHƯA có view
                 '/blog/cuoc-song-o-duc' => ['cuoc-song-o-duc', 'blog.life-in-germany'],            // CHƯA có view
             ];

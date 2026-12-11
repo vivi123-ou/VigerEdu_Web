@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Ép mọi link sinh ra là https:// và đổi link ảnh http:// sang https://
+    // (tránh mixed content sau Cloudflare). Mặc định bật ở production.
+    'force_https' => (bool) env('FORCE_HTTPS', env('APP_ENV') === 'production'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
