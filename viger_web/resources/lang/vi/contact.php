@@ -16,6 +16,7 @@ return [
         'email_invalid' => 'Email không hợp lệ.',
         'phone_required' => 'Vui lòng nhập số điện thoại.',
         'message_max' => 'Lời nhắn tối đa 2000 ký tự.',
+        'captcha_failed' => 'Không xác minh được bạn là người thật. Vui lòng tải lại trang và thử lại.',
     ],
 
     // Câu đồng ý gửi kèm sang CRM (HOP_DONG_KET_NOI: consent.text). Đổi câu => tăng CRM_CONSENT_VERSION.

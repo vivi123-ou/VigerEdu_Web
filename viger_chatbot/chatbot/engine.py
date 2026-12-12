@@ -23,6 +23,8 @@ Nguyên tắc:
 
 
 class ClaudeEngine:
+    billable = True  # mỗi lượt gọi API tốn tiền => tính vào trần CHATBOT_AI_DAILY_LIMIT
+
     def __init__(self, catalog: Catalog, client=None):
         import anthropic
         self.catalog = catalog

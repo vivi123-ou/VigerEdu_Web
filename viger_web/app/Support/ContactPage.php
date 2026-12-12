@@ -28,6 +28,9 @@ class ContactPage extends SiteContent
         'social_facebook' => 'https://www.facebook.com/duhocVIGER',
         'social_tiktok' => 'https://www.tiktok.com/@spn.invest',
         'social_youtube' => 'https://www.youtube.com/@SPN.Invest',
+        'social_zalo' => 'https://zalo.me/0819949968',
+        'float_show_zalo' => '1',
+        'float_show_chatbot' => '1',
 
         // Form đăng ký
         'contact_form_pretitle' => 'Bắt đầu hành trình của riêng bạn',

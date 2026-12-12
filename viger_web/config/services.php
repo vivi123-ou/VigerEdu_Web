@@ -45,6 +45,12 @@ return [
 
     // Dịch vụ chatbot (viger_chatbot): trình duyệt gọi POST {url}/chat. Không có token (API công khai,
     // giới hạn theo IP + CORS phía chatbot). Để trống => widget dùng câu trả lời soạn sẵn.
+    // Cloudflare Turnstile cho form nhận lead (/lien-he). Để trống => tắt (môi trường dev).
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     'chatbot' => [
         'url' => env('CHATBOT_API_URL'),
         // Chatbot đọc tri thức (Admin > Tri thức Chatbot) qua GET /api/v1/chatbot/knowledge.

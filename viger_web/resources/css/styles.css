@@ -1617,3 +1617,12 @@ body:has(#nav-open:checked) { overflow: hidden; }
   .brand-text { display: none !important; }
   .header-actions .cta-pill { display: none; }
 }
+
+/* Mục menu đang xem (trang hiện tại hoặc chuyên mục của bài viết đang đọc) */
+.menu > a.nav-active,
+.menu-dropdown > a.nav-active,
+.menu > a.nav-active span,
+.menu-dropdown > a.nav-active span {
+  color: var(--accent-main);
+}
+.menu-dropdown > a.nav-active .caret path { stroke: var(--accent-main); }

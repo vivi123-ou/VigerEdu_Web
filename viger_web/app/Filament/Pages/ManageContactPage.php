@@ -46,6 +46,9 @@ class ManageContactPage extends Page
         'social_facebook' => 'social',
         'social_tiktok' => 'social',
         'social_youtube' => 'social',
+        'social_zalo' => 'social',
+        'float_show_zalo' => 'social',
+        'float_show_chatbot' => 'social',
     ];
 
     private const LABELS = [
@@ -61,6 +64,9 @@ class ManageContactPage extends Page
         'social_facebook' => 'Link Facebook',
         'social_tiktok' => 'Link TikTok',
         'social_youtube' => 'Link YouTube',
+        'social_zalo' => 'Link Zalo (nút nổi góc phải dưới)',
+        'float_show_zalo' => 'Nút nổi: Hiện nút Zalo',
+        'float_show_chatbot' => 'Nút nổi: Hiện nút Chatbot',
         'contact_form_pretitle' => 'Liên hệ: Dòng nhỏ trên form',
         'contact_form_title' => 'Liên hệ: Tiêu đề form',
         'contact_form_description' => 'Liên hệ: Mô tả form',
@@ -89,7 +95,9 @@ class ManageContactPage extends Page
             $data[$key] = Setting::get($key);
         }
 
-        $data['contact_show_map'] = (bool) (int) $data['contact_show_map'];
+        foreach (['contact_show_map', 'float_show_zalo', 'float_show_chatbot'] as $key) {
+            $data[$key] = (bool) (int) $data[$key];
+        }
 
         $this->form->fill($data);
     }
@@ -167,7 +175,17 @@ class ManageContactPage extends Page
                         $this->shared(TextInput::make('social_facebook')->label('Facebook')->url()->maxLength(255)),
                         $this->shared(TextInput::make('social_tiktok')->label('TikTok')->url()->maxLength(255)),
                         $this->shared(TextInput::make('social_youtube')->label('YouTube')->url()->maxLength(255)),
+                        $this->shared(TextInput::make('social_zalo')->label('Zalo')->url()->maxLength(255)
+                            ->placeholder('https://zalo.me/0819949968')
+                            ->helperText('Link mở khi bấm nút Zalo nổi cạnh chatbot.')),
                     ])->columns(3),
+
+                Section::make('Nút nổi góc phải dưới')
+                    ->description('Bật/tắt các nút hiển thị ở góc phải dưới trên mọi trang.')
+                    ->schema([
+                        $this->shared(Toggle::make('float_show_zalo')->label('Hiện nút Zalo')),
+                        $this->shared(Toggle::make('float_show_chatbot')->label('Hiện nút Chatbot AI')),
+                    ])->columns(2),
 
                 Section::make('Form đăng ký tư vấn')
                     ->schema([
@@ -232,7 +250,9 @@ class ManageContactPage extends Page
             return;
         }
 
-        $data['contact_show_map'] = ! empty($data['contact_show_map']) ? '1' : '0';
+        foreach (['contact_show_map', 'float_show_zalo', 'float_show_chatbot'] as $key) {
+            $data[$key] = ! empty($data[$key]) ? '1' : '0';
+        }
 
         if (filled($data['contact_map_url'] ?? null)) {
             $data['contact_map_url'] = ContactPage::mapSrc($data['contact_map_url']);

@@ -130,6 +130,17 @@
             @error('message')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
           </div>
 
+          @if (\App\Rules\Turnstile::enabled())
+            {{-- Cloudflare Turnstile chống bot; token được kiểm tra lại ở ContactController --}}
+            @push('scripts')
+              <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+            @endpush
+            <div style="margin-bottom: 1rem; text-align: center">
+              <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="{{ app()->getLocale() }}" data-theme="dark"></div>
+              @error('cf-turnstile-response')<small style="color: #ffb4b4">{{ $message }}</small>@enderror
+            </div>
+          @endif
+
           <div style="text-align: center; margin-top: 2rem">
             <button type="submit" class="btn-red" style="width: 100%; padding: 14px 40px; font-size: 1.05rem">
               {{ $c['contact_form_button'] }}

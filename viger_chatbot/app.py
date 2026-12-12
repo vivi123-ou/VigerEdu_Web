@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import time
+from datetime import date
 from collections import defaultdict, deque
 
 from dotenv import load_dotenv
@@ -34,6 +35,13 @@ SESSION_TTL = 2 * 3600      # giây
 RATE_PER_MIN = int(os.getenv("CHATBOT_RATE_PER_MIN", "20"))
 POLL_PER_MIN = 40           # khung chat hỏi tin tư vấn viên ~4 giây/lần khi đang mở
 AGENT_CACHE = 3             # giây: giữ trạng thái tiếp quản để không hỏi CRM dồn dập
+# Trần số lượt gọi AI trả phí mỗi ngày (cả trang). Hết lượt => trả lời mẫu, không gọi AI. 0 = không giới hạn.
+# Nên đặt thêm hạn mức chi tiêu ở trang quản lý của nhà cung cấp AI làm lớp chặn cuối.
+AI_DAILY_LIMIT = int(os.getenv("CHATBOT_AI_DAILY_LIMIT", "1500"))
+AI_LIMIT_TEXT = ("Hôm nay trợ lý đang quá tải. Bạn để lại **số điện thoại** hoặc email, "
+                 "tư vấn viên Viger sẽ liên hệ lại sớm nhất nhé.")
+# Proxy đứng trước chatbot (Nginx, cloudflared trên cùng máy). Chỉ tin header IP khách khi request đến từ đây.
+TRUSTED_PROXIES = {p.strip() for p in os.getenv("CHATBOT_TRUSTED_PROXIES", "127.0.0.1,::1").split(",") if p.strip()}
 HANDOFF_WAIT = 180          # giây: khách xin gặp người thật mà chưa ai nhận => bot xin SĐT để gọi lại
 
 # Khách xin gặp người thật (so trên câu đã bỏ dấu, chữ thường)
@@ -55,6 +63,7 @@ TIMEOUT_TEXT_HAS_PHONE ="Hiện tư vấn viên đang bận. Tư vấn viên Vig
 _sessions: dict[str, dict] = {}
 _hits: dict[str, deque] = defaultdict(deque)
 _poll_hits: dict[str, deque] = defaultdict(deque)
+_ai_usage = {"day": "", "count": 0}
 _engine = None
 _catalog_source = None
 
@@ -106,6 +115,36 @@ def _rate_limited(ip: str, hits: dict[str, deque] | None = None, limit: int | No
     return len(q) > (RATE_PER_MIN if limit is None else limit)
 
 
+def _client_ip(request) -> str:
+    """IP thật của khách. Sau Cloudflare/Nginx, request.client.host là IP proxy (mọi khách giống nhau),
+    nên đọc CF-Connecting-IP / X-Forwarded-For, nhưng chỉ khi request đến từ proxy tin cậy (tránh giả IP)."""
+    host = request.client.host if request.client else "?"
+    if host not in TRUSTED_PROXIES:
+        return host
+    cf = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cf:
+        return cf
+    fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    return fwd or host
+
+
+def _today() -> str:
+    return date.today().isoformat()
+
+
+def _ai_quota_left() -> bool:
+    """Còn lượt gọi AI hôm nay không; còn thì trừ 1 lượt."""
+    if AI_DAILY_LIMIT <= 0:
+        return True
+    day = _today()
+    if _ai_usage["day"] != day:
+        _ai_usage.update(day=day, count=0)
+    if _ai_usage["count"] >= AI_DAILY_LIMIT:
+        return False
+    _ai_usage["count"] += 1
+    return True
+
+
 def _agent_state(code: str, sess: dict) -> dict:
     """Trạng thái tiếp quản của phiên (đệm AGENT_CACHE giây). Tin tư vấn viên mới được nối vào sess["agent_msgs"]
     và vào lịch sử để bot hiểu ngữ cảnh khi được trả lại."""
@@ -153,7 +192,7 @@ def health():
 
 @app.post("/chat", response_model=ChatOut)
 def chat(body: ChatIn, request: Request, background: BackgroundTasks):
-    ip = request.client.host if request.client else "?"
+    ip = _client_ip(request)
     if _rate_limited(ip):
         raise HTTPException(429, "Bạn gửi quá nhanh, thử lại sau ít phút.")
 
@@ -201,7 +240,11 @@ def chat(body: ChatIn, request: Request, background: BackgroundTasks):
     while sess["history"] and sess["history"][0]["role"] != "user":
         sess["history"].pop(0)
     try:
-        result = engine().reply(sess["history"])
+        eng = engine()
+        if getattr(eng, "billable", False) and not _ai_quota_left():
+            result = Reply(AI_LIMIT_TEXT, [], "limit")
+        else:
+            result = eng.reply(sess["history"])
     except Exception:
         result = Reply(FALLBACK, DEFAULT_SUGGESTIONS, "error")
     reply = result.text
@@ -240,7 +283,7 @@ def _handoff_timeout(code: str, sess: dict, background: BackgroundTasks) -> list
 @app.get("/chat/updates", response_model=UpdatesOut)
 def chat_updates(request: Request, background: BackgroundTasks, session_code: str = "", after_id: int = 0):
     """Khung chat hỏi vài giây một lần: phiên có đang do tư vấn viên trả lời không, có tin mới không."""
-    ip = request.client.host if request.client else "?"
+    ip = _client_ip(request)
     if _rate_limited(ip, _poll_hits, POLL_PER_MIN):
         raise HTTPException(429, "Hỏi quá nhanh.")
     sess = _sessions.get(session_code)

@@ -13,6 +13,7 @@ return [
     'input_label' => 'Nhập câu hỏi',
     'send' => 'Gửi',
     'open' => 'Mở Chatbot AI',
+    'zalo' => 'Chat qua Zalo',
     'close_bot' => 'Đóng Chatbot AI',
     // Tư vấn viên CRM tiếp quản cuộc chat
     'agent_joined' => 'Tư vấn viên :name đã vào trò chuyện cùng bạn.',

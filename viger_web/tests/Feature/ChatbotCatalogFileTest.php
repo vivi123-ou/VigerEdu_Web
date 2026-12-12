@@ -165,4 +165,21 @@ class ChatbotCatalogFileTest extends TestCase
 
         $this->withToken(self::TOKEN)->withHeader('If-None-Match', '"'.$file->sha256.'"')->get($url)->assertStatus(304);
     }
+
+    public function test_template_download_is_valid_and_prefers_active_file(): void
+    {
+        // Bản mẫu đi kèm web đúng định dạng file tải lên
+        $this->assertSame(['regions' => 16, 'schools' => 390],
+            ChatbotCatalogInspector::inspect(resource_path(ListChatbotCatalogFiles::TEMPLATE)));
+
+        $this->actingAsAdmin();
+        Livewire::test(ListChatbotCatalogFiles::class)->callAction('template')
+            ->assertFileDownloaded('mau_du_lieu_bang_truong.xlsx');
+
+        Storage::disk(ChatbotCatalogFile::DISK)->put('chatbot-catalog/dang-dung.xlsx', 'x');
+        ChatbotCatalogFile::create(['original_name' => 'dang-dung.xlsx', 'path' => 'chatbot-catalog/dang-dung.xlsx', 'size' => 1,
+            'sha256' => str_repeat('b', 64), 'region_count' => 16, 'school_count' => 390, 'is_active' => true]);
+        Livewire::test(ListChatbotCatalogFiles::class)->callAction('template')
+            ->assertFileDownloaded('du_lieu_bang_truong_dang_dung.xlsx');
+    }
 }

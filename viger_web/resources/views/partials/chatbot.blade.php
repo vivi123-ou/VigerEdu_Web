@@ -3,7 +3,28 @@
   // Chatbot Python hiện chỉ trả lời tiếng Việt -> trang tiếng Anh dùng câu trả lời soạn sẵn
   $chatbotEndpoint = app()->getLocale() === 'vi' && config('services.chatbot.url')
       ? rtrim(config('services.chatbot.url'), '/') . '/chat' : '';
+
+  // Bật/tắt và link nút Zalo, nút Chatbot: quản trị ở trang Liên hệ
+  try {
+    $showChatbot = \App\Support\ContactPage::get('float_show_chatbot') !== '0';
+    $zaloUrl = \App\Support\ContactPage::get('float_show_zalo') !== '0' ? \App\Support\ContactPage::get('social_zalo') : null;
+  } catch (\Throwable) {
+    $showChatbot = true;
+    $zaloUrl = null;
+  }
 @endphp
+
+@if (! $showChatbot)
+  @if (filled($zaloUrl))
+    <div class="chatbot">
+      <div class="chatbot-buttons">
+        <a class="zalo-float" href="{{ $zaloUrl }}" target="_blank" rel="noopener" aria-label="{{ __('chatbot.zalo') }}" title="{{ __('chatbot.zalo') }}">
+          <span aria-hidden="true">Zalo</span>
+        </a>
+      </div>
+    </div>
+  @endif
+@else
 <div class="chatbot" id="chatbot" data-i18n='@json(__("chatbot"))' data-endpoint="{{ $chatbotEndpoint }}">
   <div
     class="chatbot-window"
@@ -79,6 +100,12 @@
     </form>
   </div>
 
+  <div class="chatbot-buttons">
+  @if (filled($zaloUrl))
+    <a class="zalo-float" href="{{ $zaloUrl }}" target="_blank" rel="noopener" aria-label="{{ __('chatbot.zalo') }}" title="{{ __('chatbot.zalo') }}">
+      <span aria-hidden="true">Zalo</span>
+    </a>
+  @endif
   <button
     type="button"
     class="chatbot-toggle"
@@ -97,3 +124,5 @@
 
   </button>
 </div>
+</div>
+@endif

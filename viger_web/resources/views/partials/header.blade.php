@@ -22,6 +22,42 @@
     $blogCategories = collect();
     $mainMenuItems = collect();
   }
+
+  // Đánh dấu mục menu đang xem: trang hiện tại, hoặc chuyên mục (và chuyên mục cha) của bài viết đang đọc
+  $navKey = function (?string $url): string {
+    $parts = parse_url((string) $url);
+    $path = '/'.trim($parts['path'] ?? '', '/');
+    return isset($parts['query']) ? $path.'?'.$parts['query'] : $path;
+  };
+  $activeUrls = [$navKey(request()->getRequestUri()), $navKey(request()->path())];
+  try {
+    $navCategory = isset($post) && $post instanceof \App\Models\Post ? $post->category : null;
+    if ($navCategory?->translationOf) {
+      $navCategory = $navCategory->translationOf;
+    }
+    for ($c = $navCategory, $depth = 0; $c && $depth < 4; $c = $c->parent, $depth++) {
+      $activeUrls[] = $navKey($c->menuUrl());
+      $activeUrls[] = $navKey($c->pageUrl());
+      if (isset(\App\Models\Category::GROUP_PREFIXES[(string) $c->menu_group])) {
+        $activeUrls[] = $navKey(localized_url(\App\Models\Category::GROUP_PREFIXES[$c->menu_group]));
+      }
+    }
+  } catch (\Throwable) {
+  }
+  $activeUrls = array_unique($activeUrls);
+  $currentPath = $navKey(request()->path());
+  $isActive = function (string $url, iterable $children = []) use ($navKey, $activeUrls, $currentPath): bool {
+    $key = $navKey($url);
+    if (in_array($key, $activeUrls, true) || ($key !== '/' && ! str_contains($key, '?') && str_starts_with($currentPath, $key.'/'))) {
+      return true;
+    }
+    foreach ($children as $child) {
+      if (in_array($navKey($child), $activeUrls, true)) {
+        return true;
+      }
+    }
+    return false;
+  };
 @endphp
 
 <header class="bar">
@@ -49,10 +85,10 @@
   </label>
 
   <nav class="navpanel menu">
-    <a href="{{ localized_url('/ve-chung-toi') }}"><span id="nav-home">{{ __('messages.about_us') }}</span></a>
+    <a href="{{ localized_url('/ve-chung-toi') }}" @class(['nav-active' => $isActive(localized_url('/ve-chung-toi'))])><span id="nav-home">{{ __('messages.about_us') }}</span></a>
 
     <div class="menu-dropdown">
-      <a href="{{ localized_url('/giao-duc-tai-duc') }}"
+      <a href="{{ localized_url('/giao-duc-tai-duc') }}" @class(['nav-active' => $isActive(localized_url('/giao-duc-tai-duc'), $eduCategories->map->menuUrl())])
         ><span id="nav-about">{{ __('messages.education') }}</span>
         <svg class="caret" viewBox="0 0 9 6" aria-hidden="true">
           <path d="M0.7 1.1 L4.5 4.6 L8.3 1.1" />
@@ -74,7 +110,7 @@
     </div>
 
     <div class="menu-dropdown">
-      <a href="{{ localized_url('/tu-van') }}"
+      <a href="{{ localized_url('/tu-van') }}" @class(['nav-active' => $isActive(localized_url('/tu-van'), $consultCategories->map->menuUrl())])
         ><span id="nav-consult">{{ __('messages.consulting') }}</span>
         <svg class="caret" viewBox="0 0 9 6" aria-hidden="true">
           <path d="M0.7 1.1 L4.5 4.6 L8.3 1.1" />
@@ -98,7 +134,7 @@
     @foreach ($mainMenuItems as $item)
       @if ($item->children->isNotEmpty())
         <div class="menu-dropdown">
-          <a href="{{ $item->menuUrl() }}"
+          <a href="{{ $item->menuUrl() }}" @class(['nav-active' => $isActive($item->menuUrl(), $item->children->map->menuUrl())])
             ><span>{{ $item->displayName() }}</span>
             <svg class="caret" viewBox="0 0 9 6" aria-hidden="true">
               <path d="M0.7 1.1 L4.5 4.6 L8.3 1.1" />
@@ -111,12 +147,12 @@
           </div>
         </div>
       @else
-        <a href="{{ $item->menuUrl() }}"><span>{{ $item->displayName() }}</span></a>
+        <a href="{{ $item->menuUrl() }}" @class(['nav-active' => $isActive($item->menuUrl())])><span>{{ $item->displayName() }}</span></a>
       @endif
     @endforeach
 
     <div class="menu-dropdown">
-      <a href="{{ localized_url('/blog') }}"
+      <a href="{{ localized_url('/blog') }}" @class(['nav-active' => $isActive(localized_url('/blog'), $blogCategories->map->menuUrl())])
         ><span id="nav-blog">{{ __('messages.blog') }}</span>
         <svg class="caret" viewBox="0 0 9 6" aria-hidden="true">
           <path d="M0.7 1.1 L4.5 4.6 L8.3 1.1" />
