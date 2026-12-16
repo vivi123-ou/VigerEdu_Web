@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Observers\UserAccountObserver;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Translatable\Facades\Translatable;
@@ -21,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Nhật ký tài khoản quản trị (đăng nhập/đăng xuất: App\Listeners\LogAuthAttempts, Laravel tự đăng ký)
+        User::observe(UserAccountObserver::class);
+
         $supportedLocales = config('app.supported_locales');
 
         // Nội dung chưa dịch (vd. bài viết chưa có bản tiếng Anh) => hiển thị bản tiếng Việt,
@@ -29,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         Translatable::locales($supportedLocales);
 
         if (config('app.force_https')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         // CRM tạm chạy trong viger_web: view nằm ở thư mục viger_crm/, gọi bằng "crm::..."

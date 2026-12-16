@@ -77,9 +77,14 @@
     </div>
 
     <div class="chatbot-suggestions" id="chatbot-suggestions">
-      @foreach (__('chatbot.chips') as $chip)
+      @foreach (\App\Support\ChatbotChips::for(app()->getLocale()) as $chip)
         <button type="button" class="chatbot-chip">{{ $chip }}</button>
       @endforeach
+    </div>
+
+    {{-- Nút cố định: không mất sau mỗi câu trả lời (khác nút gợi ý ở trên) --}}
+    <div class="chatbot-pinned" id="chatbot-pinned">
+      <button type="button" class="chatbot-chip chatbot-chip-live" id="chatbot-live">{{ __('chatbot.live_chat') }}</button>
     </div>
 
     <form class="chatbot-form" id="chatbot-form" autocomplete="off">

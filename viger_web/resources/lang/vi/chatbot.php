@@ -8,7 +8,10 @@ return [
     'collapse' => 'Thu nhỏ khung chat',
     'resize' => 'Kéo để đổi kích thước',
     'greeting' => 'Xin chào! 👋 Mình là trợ lý AI của VIGER. Bạn cần tư vấn gì về du học Đức?',
-    'chips' => ['Học phí ở Đức', 'Trường ở Berlin', 'Hồ sơ visa du học'],
+    // Nút gợi ý khi mở khung chat: sửa ở Admin > Tri thức Chatbot > "Nút gợi ý mở đầu" (mặc định không có)
+    'chips' => [],
+    // Nút cố định, luôn hiện trên ô nhập: gặp tư vấn viên
+    'live_chat' => 'Tư vấn trực tiếp',
     'placeholder' => 'Nhập câu hỏi của bạn...',
     'input_label' => 'Nhập câu hỏi',
     'send' => 'Gửi',

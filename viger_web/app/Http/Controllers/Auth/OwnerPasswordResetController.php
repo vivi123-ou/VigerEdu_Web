@@ -33,6 +33,15 @@ class OwnerPasswordResetController extends Controller
     {
         $identifier = trim((string) $request->validate(['identifier' => ['required', 'string', 'max:255']])['identifier']);
         $isEmail = str_contains($identifier, '@');
+
+        // Kênh gửi chưa cấu hình trên máy chủ => báo ngay (trước khi tìm tài khoản, để không lộ email/SĐT nào khớp).
+        // Không bao giờ "gửi" mã vào log.
+        if (! ($isEmail ? self::mailConfigured() : $sms->isConfigured())) {
+            Log::warning('Khôi phục mật khẩu: chưa cấu hình kênh gửi '.($isEmail ? 'email' : 'SMS').' trên máy chủ.');
+
+            return back()->withInput()->withErrors(['identifier' => 'Máy chủ chưa cấu hình gửi '.($isEmail ? 'email' : 'SMS').'. Vui lòng dùng cách còn lại (email / số điện thoại) hoặc liên hệ bộ phận kỹ thuật.']);
+        }
+
         $owner = $this->findOwner($identifier, $isEmail);
 
         if ($owner) {
@@ -97,6 +106,14 @@ class OwnerPasswordResetController extends Controller
         $request->session()->forget('owner_reset_user');
 
         return redirect('/admin/login')->with('status', 'Đã đặt mật khẩu mới. Vui lòng đăng nhập.');
+    }
+
+    /** Email thật được cấu hình: mailer không phải "log" (ghi thư, kể cả mã, vào file log). */
+    public static function mailConfigured(): bool
+    {
+        $mailer = (string) config('mail.default');
+
+        return $mailer !== 'log' && config("mail.mailers.{$mailer}.transport") !== 'log';
     }
 
     private function findOwner(string $identifier, bool $isEmail): ?User

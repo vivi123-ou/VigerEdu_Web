@@ -2,7 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
+use App\Http\Middleware\RequireOwnerTwoFactor;
+use App\Http\Middleware\RequireTwoFactorSession;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,6 +31,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
+            ->profile(EditProfile::class, isSimple: false)
+            // Xác thực hai lớp bằng ứng dụng (Google Authenticator, Microsoft Authenticator...) + mã khôi phục.
+            // Bắt buộc chỉ với tài khoản chính: middleware riêng thay cho middleware mặc định (áp cho tất cả).
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable()->brandName('VIGER EDU Admin'),
+            ], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireOwnerTwoFactor::class)
             ->brandName('VIGER EDU Admin')
             ->colors([
                 'primary' => '#c1121f',
@@ -55,7 +66,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ])
+                RequireTwoFactorSession::class,
+            ], isPersistent: true)
             // Link quên mật khẩu (tài khoản chính) + thông báo sau khi đặt lại mật khẩu
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,

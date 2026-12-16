@@ -6,6 +6,7 @@ use App\Filament\Resources\ChatbotKnowledge\Pages\CreateChatbotKnowledge;
 use App\Filament\Resources\ChatbotKnowledge\Pages\ListChatbotKnowledge;
 use App\Models\ChatbotKnowledge;
 use App\Models\User;
+use App\Support\ChatbotChips;
 use Database\Seeders\ChatbotKnowledgeSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -87,5 +88,31 @@ class ChatbotKnowledgeTest extends TestCase
             ->assertJsonCount(2, 'items')
             ->assertJsonPath('items.0', ['id' => 'a', 'keywords' => ['visa'], 'answer' => 'Trả lời A', 'suggestions' => ['Tư vấn trực tiếp']])
             ->assertJsonPath('items.1.id', 'b');
+    }
+
+    public function test_admin_edits_opening_chips_shown_in_chat_widget(): void
+    {
+        // Mặc định: không có nút gợi ý, chỉ có nút cố định "Tư vấn trực tiếp"
+        $this->get('/lien-he')->assertOk()->assertSee('id="chatbot-live"', false)->assertSee('Tư vấn trực tiếp')
+            ->assertDontSee('class="chatbot-chip">', false);
+
+        $this->actingAsAdmin();
+        Livewire::test(ListChatbotKnowledge::class)
+            ->callAction('chips', ['vi' => ['Học bổng DAAD', ' ', 'Du học nghề'], 'en' => []])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(['Học bổng DAAD', 'Du học nghề'], ChatbotChips::saved('vi'));  // bỏ ô rỗng
+        $this->get('/lien-he')->assertSee('Học bổng DAAD')->assertSee('Du học nghề')->assertSee('Tư vấn trực tiếp');
+        Livewire::test(ListChatbotKnowledge::class)->assertSee('Học bổng DAAD · Du học nghề');
+
+        // Quá 3 nút => báo lỗi, không lưu
+        Livewire::test(ListChatbotKnowledge::class)
+            ->callAction('chips', ['vi' => ['a', 'b', 'c', 'd']])
+            ->assertHasActionErrors(['vi']);
+        $this->assertSame(['Học bổng DAAD', 'Du học nghề'], ChatbotChips::saved('vi'));
+
+        // Để trống => không còn nút gợi ý, nút "Tư vấn trực tiếp" vẫn còn
+        Livewire::test(ListChatbotKnowledge::class)->callAction('chips', ['vi' => [], 'en' => []]);
+        $this->get('/lien-he')->assertDontSee('Học bổng DAAD')->assertSee('Tư vấn trực tiếp');
     }
 }

@@ -274,6 +274,25 @@
 .chatbot-suggestions:empty {
   display: none;
 }
+/* Nút "Tư vấn trực tiếp" luôn hiện */
+.chatbot-pinned {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.25rem 1rem 0.5rem;
+  background: #fdfbf7;
+}
+.chatbot-pinned[hidden] {
+  display: none;
+}
+.chatbot-chip.chatbot-chip-live {
+  background: #c1121f;
+  color: #fff;
+  font-weight: 600;
+}
+.chatbot-chip.chatbot-chip-live:hover {
+  background: #9b0e19;
+  color: #fff;
+}
 .chatbot-chip {
   padding: 0.35rem 0.75rem;
   border: 1px solid #c1121f;

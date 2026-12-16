@@ -110,7 +110,7 @@
 
         {{-- HTML từ CKEditor (không escape, tương đương th:utext) --}}
         <div class="ck-content">
-            {!! $post->content !!}
+            {!! \App\Support\SafeHtml::clean($post->content) !!}
         </div>
     </article>
 </div>

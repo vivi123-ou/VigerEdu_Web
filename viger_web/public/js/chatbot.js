@@ -10,6 +10,8 @@
     var input = document.getElementById('chatbot-input');
     var messages = document.getElementById('chatbot-messages');
     var suggestions = document.getElementById('chatbot-suggestions');
+    var pinned = document.getElementById('chatbot-pinned');
+    var liveBtn = document.getElementById('chatbot-live');
 
     // Chữ giao diện + câu trả lời theo ngôn ngữ đang chọn (từ resources/lang/*/chatbot.php)
     var t = {};
@@ -205,7 +207,11 @@
 
     function renderSuggestions(list) {
         suggestions.innerHTML = '';
-        (list || []).slice(0, 4).forEach(function (label) {
+        // Bỏ nút trùng với nút cố định "Tư vấn trực tiếp" (đã luôn hiện bên dưới)
+        var liveText = liveBtn ? liveBtn.textContent.trim().toLowerCase() : '';
+        (list || []).filter(function (label) {
+            return String(label).trim().toLowerCase() !== liveText;
+        }).slice(0, 4).forEach(function (label) {
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'chatbot-chip';
@@ -267,6 +273,8 @@
         }
         agentMode = on;
         agentName = name;
+        // Đã có tư vấn viên thì ẩn nút "Tư vấn trực tiếp"
+        if (pinned) pinned.hidden = on;
     }
 
     function applyUpdates(data) {
@@ -334,6 +342,10 @@
         e.preventDefault();
         send(input.value);
     });
+
+    if (liveBtn) {
+        liveBtn.addEventListener('click', function () { send(liveBtn.textContent); });
+    }
 
     suggestions.addEventListener('click', function (e) {
         if (e.target.classList.contains('chatbot-chip')) {

@@ -36,7 +36,7 @@
       <div class="page-container" style="max-width: 900px; margin: 0 auto;">
         @if ($page->content)
           <div class="prose" style="font-size: 1.1rem; line-height: 1.8; color: var(--text-primary);">
-            {!! $page->content !!}
+            {!! \App\Support\SafeHtml::clean($page->content) !!}
           </div>
         @endif
 

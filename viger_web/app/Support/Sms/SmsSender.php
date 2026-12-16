@@ -3,24 +3,30 @@
 namespace App\Support\Sms;
 
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
  * Gửi tin nhắn SMS theo config('admin.sms.driver'):
- *  - log:      chỉ ghi log (chưa ký hợp đồng nhà cung cấp SMS)
  *  - speedsms: SpeedSMS.vn, xác thực Basic bằng SMS_API_TOKEN
+ *  - log (mặc định): CHƯA cấu hình => không gửi, báo lỗi. Không bao giờ ghi nội dung tin
+ *    (có thể chứa mã khôi phục mật khẩu) vào log.
  */
 class SmsSender
 {
-    public function send(string $phone, string $message): void
+    public function isConfigured(): bool
     {
         $config = config('admin.sms');
 
-        match ($config['driver']) {
-            'speedsms' => $this->sendViaSpeedSms($phone, $message, $config),
-            default => Log::info('[SMS] '.$phone.': '.$message),
-        };
+        return $config['driver'] === 'speedsms' && filled($config['token']);
+    }
+
+    public function send(string $phone, string $message): void
+    {
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('Chưa cấu hình nhà cung cấp SMS (SMS_DRIVER=speedsms, SMS_API_TOKEN).');
+        }
+
+        $this->sendViaSpeedSms($phone, $message, config('admin.sms'));
     }
 
     private function sendViaSpeedSms(string $phone, string $message, array $config): void
@@ -35,7 +41,8 @@ class SmsSender
             ]));
 
         if (! $response->successful() || $response->json('status') !== 'success') {
-            throw new RuntimeException('Gửi SMS thất bại: '.$response->body());
+            // Chỉ ghi mã lỗi / thông báo của nhà cung cấp, không ghi nội dung tin
+            throw new RuntimeException('Gửi SMS thất bại (HTTP '.$response->status().'): '.mb_substr((string) $response->json('message', 'không rõ lỗi'), 0, 200));
         }
     }
 }

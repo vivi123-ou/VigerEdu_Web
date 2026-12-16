@@ -14,7 +14,8 @@ class ChatbotLocalizationTest extends TestCase
         $this->get('/lien-he')
             ->assertOk()
             ->assertSee('Trợ lý VIGER AI')
-            ->assertSee('Hồ sơ visa du học')
+            ->assertSee('Tư vấn trực tiếp')
+            ->assertDontSee('Hồ sơ visa du học')
             ->assertSee('placeholder="Nhập câu hỏi của bạn..."', false)
             ->assertDontSee('VIGER AI Assistant');
     }

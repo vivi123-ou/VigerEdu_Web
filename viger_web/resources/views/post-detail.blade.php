@@ -552,7 +552,7 @@
 
             {{-- Nội dung HTML từ CKEditor (tương đương th:utext, KHÔNG escape) --}}
             <div class="article-content ck-content">
-              {!! $post->content !!}
+              {!! \App\Support\SafeHtml::clean($post->content) !!}
             </div>
 
             @include('partials.share-bar', ['shareUrl' => url()->current(), 'shareTitle' => $post->title])
