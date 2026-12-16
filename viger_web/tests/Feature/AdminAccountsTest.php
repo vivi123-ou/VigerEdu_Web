@@ -76,13 +76,20 @@ class AdminAccountsTest extends TestCase
     public function test_owner_resets_password_with_email_code(): void
     {
         Mail::fake();
-        $code = null;
-        Mail::shouldReceive('raw')->once()->andReturnUsing(function ($text) use (&$code) {
-            preg_match('/\d{6}/', $text, $m);
-            $code = $m[0];
-        });
 
         $this->post('/quen-mat-khau', ['identifier' => 'INFO@spn.com.vn'])->assertRedirect(route('owner-reset.confirm'));
+
+        $code = null;
+        Mail::assertSent(\App\Mail\OwnerResetCodeMail::class, function ($mail) use (&$code) {
+            $code = $mail->code;
+            $html = $mail->render();
+            $this->assertStringContainsString($mail->code, $html);
+            $this->assertStringContainsString('10 phút', $html);
+            $this->assertStringContainsString($mail->code, $mail->envelope()->subject);
+
+            return $mail->hasTo('info@spn.com.vn');
+        });
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
 
         $this->post('/quen-mat-khau/xac-nhan', ['code' => '000000', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])
             ->assertSessionHasErrors('code');
@@ -130,10 +137,11 @@ class AdminAccountsTest extends TestCase
     public function test_log_mailer_counts_as_unconfigured(): void
     {
         config(['mail.default' => 'log']);
-        Mail::shouldReceive('raw')->never();
+        Mail::fake();
 
         $this->from('/quen-mat-khau')->post('/quen-mat-khau', ['identifier' => $this->owner->email])
             ->assertSessionHasErrors('identifier');
+        Mail::assertNothingSent();
     }
 
     private function fakeSms(): object
@@ -160,16 +168,64 @@ class AdminAccountsTest extends TestCase
     public function test_non_owner_gets_no_code(): void
     {
         User::factory()->create(['email' => 'staff@spn.com.vn', 'role' => 'ADMIN', 'active' => true]);
-        Mail::shouldReceive('raw')->never();
+        Mail::fake();
 
         $this->post('/quen-mat-khau', ['identifier' => 'staff@spn.com.vn'])->assertRedirect(route('owner-reset.confirm'));
         $this->post('/quen-mat-khau/xac-nhan', ['code' => '123456', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])
             ->assertRedirect(route('owner-reset.request'));
+        Mail::assertNothingSent();
     }
 
     public function test_login_pages_link_to_forgot_password(): void
     {
         $this->get('/admin/login')->assertSee('Quên mật khẩu?');
         $this->get('/login')->assertSee('Quên mật khẩu?');
+    }
+
+    public function test_resend_waits_60_seconds_and_hourly_limit(): void
+    {
+        Mail::fake();
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class); // giới hạn theo IP kiểm tra riêng
+
+        $this->post('/quen-mat-khau', ['identifier' => 'info@spn.com.vn']);
+        $this->post('/quen-mat-khau', ['identifier' => 'info@spn.com.vn'])->assertRedirect(route('owner-reset.confirm'));
+        Mail::assertSentCount(1); // bấm lại ngay: không gửi mã mới, thông báo vẫn như cũ
+
+        for ($i = 0; $i < 6; $i++) {
+            $this->travel(61)->seconds();
+            $this->post('/quen-mat-khau', ['identifier' => 'info@spn.com.vn']);
+        }
+        Mail::assertSentCount(5); // tối đa 5 mã mỗi giờ
+    }
+
+    public function test_five_wrong_codes_lock_for_30_minutes_even_with_new_code(): void
+    {
+        Mail::fake();
+        $this->post('/quen-mat-khau', ['identifier' => 'info@spn.com.vn']);
+
+        $right = null;
+        Mail::assertSent(\App\Mail\OwnerResetCodeMail::class, function ($mail) use (&$right) {
+            $right = $mail->code;
+
+            return true;
+        });
+        $wrong = $right === '111111' ? '222222' : '111111';
+        $form = fn ($code) => ['code' => $code, 'password' => 'newpass123', 'password_confirmation' => 'newpass123'];
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/quen-mat-khau/xac-nhan')->post('/quen-mat-khau/xac-nhan', $form($wrong))->assertSessionHasErrors('code');
+        }
+
+        // Đang khoá: mã đúng cũng không dùng được, gửi lại cũng không có mã mới
+        $this->travel(2)->minutes();
+        $this->post('/quen-mat-khau', ['identifier' => 'info@spn.com.vn']);
+        Mail::assertSentCount(1);
+        $this->from('/quen-mat-khau/xac-nhan')->post('/quen-mat-khau/xac-nhan', $form($right))->assertSessionHasErrors('code');
+        $this->assertTrue(Hash::check('oldpassword', $this->owner->fresh()->password));
+
+        // Hết 30 phút: gửi được mã mới
+        $this->travel(31)->minutes();
+        $this->post('/quen-mat-khau', ['identifier' => 'info@spn.com.vn']);
+        Mail::assertSentCount(2);
     }
 }

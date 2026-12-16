@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OwnerResetCodeMail;
 use App\Models\User;
 use App\Support\Sms\SmsSender;
 use Illuminate\Http\Request;
@@ -22,7 +23,32 @@ use Illuminate\Validation\Rules\Password;
  */
 class OwnerPasswordResetController extends Controller
 {
-    private const MAX_ATTEMPTS = 5;
+    // Cùng cơ chế mã xác nhận của Holland (OtpService)
+    private const MAX_ATTEMPTS = 5;      // sai quá số lần này => khoá
+
+    private const LOCK_MINUTES = 30;     // thời gian khoá
+
+    private const RESEND_SECONDS = 60;   // chờ trước khi gửi lại mã
+
+    private const MAX_PER_HOUR = 5;      // số mã tối đa mỗi giờ (chống gửi thư rác)
+
+    /** Đang khoá đến lúc nào (null = không khoá). */
+    private function locked(User $owner): ?\Illuminate\Support\Carbon
+    {
+        $ts = Cache::get($this->cacheKey($owner).':lock');
+
+        return $ts && $ts > now()->timestamp ? \Illuminate\Support\Carbon::createFromTimestamp($ts) : null;
+    }
+
+    private function tooSoon(User $owner): bool
+    {
+        return Cache::has($this->cacheKey($owner).':last');
+    }
+
+    private function hourlyLimitReached(User $owner): bool
+    {
+        return (int) Cache::get($this->cacheKey($owner).':hour', 0) >= self::MAX_PER_HOUR;
+    }
 
     public function show()
     {
@@ -44,22 +70,32 @@ class OwnerPasswordResetController extends Controller
 
         $owner = $this->findOwner($identifier, $isEmail);
 
-        if ($owner) {
-            $code = (string) random_int(100000, 999999);
+        // Đang khoá / vừa gửi / quá số mã trong giờ => không gửi mã mới (giữ nguyên thông báo chung, không lộ tài khoản).
+        // Phiên vẫn trỏ tới tài khoản để trang nhập mã báo đúng tình trạng khoá.
+        if ($owner && ! $this->locked($owner) && ! $this->tooSoon($owner) && ! $this->hourlyLimitReached($owner)) {
+            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $minutes = (int) config('admin.reset_code_minutes');
             Cache::put($this->cacheKey($owner), ['hash' => Hash::make($code), 'attempts' => 0], now()->addMinutes($minutes));
-            $message = "Ma khoi phuc mat khau VIGER: {$code}. Hieu luc {$minutes} phut. Khong chia se ma nay.";
 
             try {
                 $isEmail
-                    ? Mail::raw($message, fn ($m) => $m->to($owner->email)->subject('Mã khôi phục mật khẩu VIGER'))
-                    : $sms->send($owner->phone, $message);
+                    ? Mail::to($owner->email)->send(new OwnerResetCodeMail($code, $minutes))
+                    : $sms->send($owner->phone, "Ma khoi phuc mat khau VIGER: {$code}. Hieu luc {$minutes} phut. Khong chia se ma nay.");
             } catch (\Throwable $e) {
-                Log::error('Gửi mã khôi phục mật khẩu thất bại', ['error' => $e->getMessage()]);
+                Cache::forget($this->cacheKey($owner));
+                Log::error('Gửi mã khôi phục mật khẩu thất bại', ['error' => class_basename($e).': '.mb_substr($e->getMessage(), 0, 200)]);
 
                 return back()->withInput()->withErrors(['identifier' => 'Không gửi được mã lúc này. Vui lòng thử lại sau hoặc dùng cách còn lại (email / số điện thoại).']);
             }
 
+            // Đếm lượt gửi: chờ RESEND_SECONDS mới gửi lại, tối đa MAX_PER_HOUR mã mỗi giờ
+            Cache::put($this->cacheKey($owner).':last', now()->timestamp, now()->addSeconds(self::RESEND_SECONDS));
+            $hourKey = $this->cacheKey($owner).':hour';
+            Cache::add($hourKey, 0, now()->addHour());
+            Cache::increment($hourKey);
+
+            $request->session()->put('owner_reset_user', $owner->id);
+        } elseif ($owner) {
             $request->session()->put('owner_reset_user', $owner->id);
         } else {
             $request->session()->forget('owner_reset_user');
@@ -67,7 +103,8 @@ class OwnerPasswordResetController extends Controller
 
         // Cùng một thông báo dù khớp hay không, để không lộ thông tin tài khoản.
         return redirect()->route('owner-reset.confirm')
-            ->with('status', 'Nếu thông tin khớp với tài khoản chính, mã 6 số đã được gửi '.($isEmail ? 'tới email' : 'qua SMS').'.');
+            ->with('status', 'Nếu thông tin khớp với tài khoản chính, mã 6 số đã được gửi '.($isEmail ? 'tới email' : 'qua SMS').'. '
+                .'Chưa nhận được thì xem mục Spam, hoặc chờ '.self::RESEND_SECONDS.' giây rồi gửi lại.');
     }
 
     public function confirmForm(Request $request)
@@ -83,6 +120,11 @@ class OwnerPasswordResetController extends Controller
         ]);
 
         $owner = User::where('is_owner', true)->find($request->session()->get('owner_reset_user'));
+
+        if ($owner && ($until = $this->locked($owner))) {
+            return back()->withErrors(['code' => 'Nhập sai mã quá nhiều lần. Vui lòng thử lại sau '.max(1, (int) ceil(now()->diffInMinutes($until))).' phút.']);
+        }
+
         $entry = $owner ? Cache::get($this->cacheKey($owner)) : null;
 
         if (! $entry) {
@@ -92,13 +134,15 @@ class OwnerPasswordResetController extends Controller
         if (! Hash::check($data['code'], $entry['hash'])) {
             $entry['attempts']++;
             if ($entry['attempts'] >= self::MAX_ATTEMPTS) {
+                // Huỷ mã và khoá LOCK_MINUTES phút (gửi lại mã mới cũng không mở khoá sớm được)
                 Cache::forget($this->cacheKey($owner));
+                Cache::put($this->cacheKey($owner).':lock', now()->addMinutes(self::LOCK_MINUTES)->timestamp, now()->addMinutes(self::LOCK_MINUTES));
 
-                return redirect()->route('owner-reset.request')->withErrors(['identifier' => 'Nhập sai mã quá nhiều lần. Vui lòng gửi lại mã mới.']);
+                return back()->withErrors(['code' => 'Nhập sai mã quá nhiều lần. Vui lòng thử lại sau '.self::LOCK_MINUTES.' phút.']);
             }
             Cache::put($this->cacheKey($owner), $entry, now()->addMinutes((int) config('admin.reset_code_minutes')));
 
-            return back()->withErrors(['code' => 'Mã không đúng.']);
+            return back()->withErrors(['code' => 'Mã không đúng. Còn '.(self::MAX_ATTEMPTS - $entry['attempts']).' lần thử.']);
         }
 
         $owner->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
