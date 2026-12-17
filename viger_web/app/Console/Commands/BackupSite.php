@@ -51,6 +51,7 @@ class BackupSite extends Command
             return self::FAILURE;
         }
 
+        $uploadFailed = false;
         if (filled($disk = config('backup.disk'))) {
             foreach ($files as $file) {
                 try {
@@ -60,6 +61,7 @@ class BackupSite extends Command
                 } catch (Throwable $e) {
                     $this->warn('Không chép được '.basename($file).' sang ổ "'.$disk.'": '.$e->getMessage());
                     report($e);
+                    $uploadFailed = true;
                 }
             }
         }
@@ -67,7 +69,8 @@ class BackupSite extends Command
         $keepDays = max(1, (int) config('backup.keep_days', 14));
         $keepWeeks = max(0, (int) config('backup.keep_weeks', 8));
         $removed = $this->prune($dir, $keepDays, $keepWeeks);
-        if (filled($disk)) {
+        // Chép lên ổ ngoài lỗi => giữ nguyên các bản cũ trên đó
+        if (filled($disk) && ! $uploadFailed) {
             $removed += $this->pruneRemote((string) $disk, $keepDays, $keepWeeks);
         }
 
@@ -225,6 +228,12 @@ class BackupSite extends Command
     private function expired(array $times, int $keepDays, int $keepWeeks): array
     {
         arsort($times);
+
+        // Chỉ giữ bản mới nhất (BACKUP_KEEP_ONLY_LATEST=true): bản mới thay thế bản cũ
+        if (config('backup.keep_only_latest')) {
+            return array_slice(array_keys($times), 1);
+        }
+
         $dailyLimit = now()->subDays($keepDays)->getTimestamp();
         $weeklyLimit = now()->subWeeks($keepWeeks)->getTimestamp();
         $weeksKept = [];

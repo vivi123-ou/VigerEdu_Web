@@ -19,6 +19,9 @@ return [
     // Đường dẫn chương trình mysqldump (trên Windows/Herd có thể cần đường dẫn đầy đủ).
     'mysqldump' => env('BACKUP_MYSQLDUMP', 'mysqldump'),
 
+    // true = mỗi lần sao lưu chỉ giữ bản mới nhất (thay thế bản cũ, trên máy chủ và ổ ngoài); bỏ qua keep_days/keep_weeks.
+    'keep_only_latest' => (bool) env('BACKUP_KEEP_ONLY_LATEST', true),
+
     // Giữ mọi bản trong N ngày; cũ hơn thì giữ mỗi tuần một bản trong N tuần (0 = không giữ).
     'keep_days' => (int) env('BACKUP_KEEP_DAYS', 14),
     'keep_weeks' => (int) env('BACKUP_KEEP_WEEKS', 8),

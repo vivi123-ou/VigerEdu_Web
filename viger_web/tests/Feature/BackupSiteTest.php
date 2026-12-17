@@ -18,6 +18,7 @@ class BackupSiteTest extends TestCase
         $this->db = storage_path('framework/testing-backup.sqlite');
         file_put_contents($this->db, 'SQLite format 3 test');
         config([
+            'backup.keep_only_latest' => false,
             'database.connections.backup_test' => ['driver' => 'sqlite', 'database' => $this->db],
             'database.default' => 'backup_test',
         ]);
@@ -104,5 +105,23 @@ class BackupSiteTest extends TestCase
         $remote->assertMissing('viger-web/viger-db-old.sql.gz');
         $remote->assertExists('viger-web/ghi-chu.txt');
         $this->assertCount(1, glob($remote->path('viger-web').'/viger-db-*.sql.gz'));
+    }
+
+    public function test_keep_only_latest_replaces_previous_backups(): void
+    {
+        $remote = Storage::fake('backup_remote');
+        config(['backup.disk' => 'backup_remote', 'backup.keep_only_latest' => true]);
+        @mkdir($this->dir, 0700, true);
+        file_put_contents($this->dir.'/viger-db-20200101-000000.sql.gz', 'x');
+        touch($this->dir.'/viger-db-20200101-000000.sql.gz', now()->subHour()->getTimestamp());
+        $remote->put('viger-web/viger-db-20200101-000000.sql.gz', 'x');
+        touch($remote->path('viger-web/viger-db-20200101-000000.sql.gz'), now()->subHour()->getTimestamp());
+
+        $this->artisan('viger:backup', ['--no-uploads' => true])->assertSuccessful();
+
+        $this->assertCount(1, glob($this->dir.'/viger-db-*.sql.gz'));
+        $this->assertFileDoesNotExist($this->dir.'/viger-db-20200101-000000.sql.gz');
+        $this->assertCount(1, glob($remote->path('viger-web').'/viger-db-*.sql.gz'));
+        $remote->assertMissing('viger-web/viger-db-20200101-000000.sql.gz');
     }
 }
