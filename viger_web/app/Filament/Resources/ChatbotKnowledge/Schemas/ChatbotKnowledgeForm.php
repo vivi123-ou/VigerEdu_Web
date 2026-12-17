@@ -23,13 +23,13 @@ class ChatbotKnowledgeForm
                         TextInput::make('title')
                             ->label('Câu hỏi tiêu biểu')
                             ->placeholder('Ví dụ: Học phí ở Đức')
-                            ->helperText('Để quản trị viên dễ nhận ra mục này; chatbot không dùng câu này để so khớp.')
+                            ->helperText('Chatbot cũng dùng câu này như một từ khóa: khách hỏi đúng câu này là khớp.')
                             ->required()
                             ->maxLength(255),
                         TagsInput::make('keywords')
                             ->label('Từ khóa')
                             ->placeholder('Gõ từ khóa rồi nhấn Enter')
-                            ->helperText('Mỗi từ khóa là một cụm khách hay dùng, ví dụ: "hoc phi", "tien hoc", "tuition". Cụm càng dài càng được ưu tiên.')
+                            ->helperText('Mỗi từ khóa là một cụm khách hay dùng, ví dụ: "hoc phi", "tien hoc", "tuition". Nên dùng cụm ngắn 2-3 từ, mỗi cách nói một cụm. Khách hỏi có đủ các từ của cụm (không cần đúng thứ tự) là khớp; cụm dài, cụ thể hơn được ưu tiên.')
                             ->required(),
                     ]),
 

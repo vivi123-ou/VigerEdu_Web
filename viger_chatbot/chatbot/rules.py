@@ -57,6 +57,19 @@ def _has(q: str, phrase: str) -> bool:
     return re.search(rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", q) is not None
 
 
+def _word_score(words: set[str], phrase: str) -> int:
+    """Khớp từ khóa theo từ, không cần đúng thứ tự ("du hoc duc co loi ich gi" khớp "loi ich du hoc duc").
+    Từ khóa ngắn (<= 3 từ) cần đủ mọi từ; dài (>= 4 từ) được thiếu 1 từ ("vi sao" thay "tai sao").
+    Điểm = độ dài các từ khớp (luôn thấp hơn khớp nguyên cụm cùng từ khóa)."""
+    kw = phrase.split()
+    if len(kw) < 2:
+        return 0  # từ đơn đã xét ở bước khớp nguyên cụm
+    hit = [w for w in kw if w in words]
+    if len(kw) - len(hit) > (1 if len(kw) >= 4 else 0):
+        return 0
+    return sum(len(w) for w in hit)
+
+
 def load_faq(path: Path | str | None = None) -> list[dict]:
     p = Path(path or os.getenv("CHATBOT_FAQ_FILE") or FAQ_FILE)
     if not p.exists():
@@ -134,11 +147,21 @@ class RuleEngine:
         return ""
 
     def _faq(self, q: str) -> tuple[dict | None, int]:
+        """Chọn mục tri thức khớp nhất.
+        1) Từ khóa có nguyên cụm trong câu hỏi: điểm = độ dài từ khóa (cách cũ, ưu tiên).
+        2) Không mục nào khớp nguyên cụm => khớp theo từ, không cần đúng thứ tự (_word_score)."""
         best, score = None, 0
-        for it in self.faq:  # đọc 1 lần mỗi câu hỏi
+        faq = self.faq  # đọc 1 lần mỗi câu hỏi
+        for it in faq:
             s = sum(len(k) for k in it["_kw"] if _has(q, k))
             if s > score:
                 best, score = it, s
+        if best is None:
+            words = {w.strip(".+-") for w in q.split()}
+            for it in faq:
+                s = sum(_word_score(words, k) for k in it["_kw"])
+                if s > score:
+                    best, score = it, s
         return best, score
 
     # ---------- trả lời ----------

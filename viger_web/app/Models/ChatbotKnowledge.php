@@ -62,11 +62,16 @@ class ChatbotKnowledge extends Model
         return $query->where('is_active', true)->orderBy('sort_order')->orderBy('id');
     }
 
-    /** @return array{id: string, keywords: list<string>, answer: string, suggestions: list<string>} */
+    /**
+     * title: chatbot dùng câu hỏi tiêu biểu như một từ khóa (khách hỏi đúng câu đó là khớp).
+     *
+     * @return array{id: string, title: string, keywords: list<string>, answer: string, suggestions: list<string>}
+     */
     public function toChatbotItem(): array
     {
         return [
             'id' => $this->code,
+            'title' => $this->title,
             'keywords' => array_values($this->keywords ?? []),
             'answer' => $this->answer,
             'suggestions' => array_values($this->suggestions ?? []),

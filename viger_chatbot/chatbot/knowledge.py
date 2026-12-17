@@ -7,6 +7,7 @@ Web lỗi / chưa cấu hình => dùng bản đọc được gần nhất, chưa
 from __future__ import annotations
 
 import logging
+import re
 import os
 import time
 from typing import Callable
@@ -18,14 +19,23 @@ from .data import norm
 log = logging.getLogger(__name__)
 
 
+def clean(text) -> str:
+    """Chuẩn hóa giống câu hỏi của khách (rules.reply): bỏ dấu, chữ thường, bỏ dấu câu, gộp khoảng trắng."""
+    s = re.sub(r"[^\w\s@.+-]", " ", norm(text))
+    s = re.sub(r"[.?!,;:]+(\s|$)", r"\1", s)  # dấu chấm / hỏi ở cuối từ
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def prepare(items: list[dict]) -> list[dict]:
-    """Thêm _kw (từ khóa đã chuẩn hóa) cho mỗi mục; bỏ mục thiếu câu trả lời."""
+    """Thêm _kw (từ khóa đã chuẩn hóa) cho mỗi mục; bỏ mục thiếu câu trả lời.
+    Câu hỏi tiêu biểu (title, nếu có) cũng là một từ khóa: khách hỏi đúng câu đó là khớp."""
     out = []
     for it in items:
         if not isinstance(it, dict) or not it.get("answer"):
             continue
         it = dict(it)
-        it["_kw"] = [norm(k) for k in it.get("keywords") or [] if k]
+        kws = [clean(k) for k in [*(it.get("keywords") or []), it.get("title")] if k]
+        it["_kw"] = list(dict.fromkeys(k for k in kws if k))
         it["suggestions"] = list(it.get("suggestions") or [])
         out.append(it)
     return out

@@ -86,7 +86,7 @@ class ChatbotKnowledgeTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['version', 'items'])
             ->assertJsonCount(2, 'items')
-            ->assertJsonPath('items.0', ['id' => 'a', 'keywords' => ['visa'], 'answer' => 'Trả lời A', 'suggestions' => ['Tư vấn trực tiếp']])
+            ->assertJsonPath('items.0', ['id' => 'a', 'title' => 'A', 'keywords' => ['visa'], 'answer' => 'Trả lời A', 'suggestions' => ['Tư vấn trực tiếp']])
             ->assertJsonPath('items.1.id', 'b');
     }
 
