@@ -33,7 +33,9 @@ class AppServiceProvider extends ServiceProvider
 
             $adapter = new \Masbug\Flysystem\GoogleDriveAdapter(
                 new \Google\Service\Drive($client),
-                (string) ($config['folder'] ?? '') ?: '/',
+                null,
+                // GOOGLE_DRIVE_FOLDER_ID là ID thư mục (đoạn cuối URL), không phải tên => dùng làm thư mục gốc theo ID
+                filled($config['folder'] ?? null) ? ['sharedFolderId' => (string) $config['folder']] : [],
             );
 
             return new \Illuminate\Filesystem\FilesystemAdapter(new \League\Flysystem\Filesystem($adapter, $config), $adapter, $config);
