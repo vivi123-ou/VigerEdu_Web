@@ -99,3 +99,8 @@ Artisan::command('admin:test-notify {--email=} {--phone=}', function (\App\Suppo
 
     return $failed ? 1 : 0;
 })->purpose('Gửi email / SMS thử để kiểm tra cấu hình khôi phục mật khẩu');
+
+/*
+| Sao lưu database + ảnh tải lên mỗi đêm 02:00 (xem config/backup.php). Chạy tay: php artisan viger:backup
+*/
+Schedule::command('viger:backup')->dailyAt('02:00')->withoutOverlapping();

@@ -24,6 +24,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Ổ Google Drive cho sao lưu (config/filesystems.php => 'google')
+        \Illuminate\Support\Facades\Storage::extend('google', function ($app, array $config) {
+            $client = new \Google\Client;
+            $client->setClientId((string) $config['clientId']);
+            $client->setClientSecret((string) $config['clientSecret']);
+            $client->refreshToken((string) $config['refreshToken']);
+
+            $adapter = new \Masbug\Flysystem\GoogleDriveAdapter(
+                new \Google\Service\Drive($client),
+                (string) ($config['folder'] ?? '') ?: '/',
+            );
+
+            return new \Illuminate\Filesystem\FilesystemAdapter(new \League\Flysystem\Filesystem($adapter, $config), $adapter, $config);
+        });
+
         // Nhật ký tài khoản quản trị (đăng nhập/đăng xuất: App\Listeners\LogAuthAttempts, Laravel tự đăng ký)
         User::observe(UserAccountObserver::class);
 

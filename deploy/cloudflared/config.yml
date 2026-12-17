@@ -1,0 +1,26 @@
+# Cloudflare Tunnel (Invisible Origin) - đặt ở /etc/cloudflared/config.yml trên máy chủ.
+# cloudflared tự kết nối RA Cloudflare, nên máy chủ không cần mở cổng 80/443 ra Internet.
+#
+# Thay <TUNNEL_ID> bằng ID in ra khi chạy: cloudflared tunnel create viger
+# Tên miền chatbot (chat.viger.edu.vn) là giả định: đổi theo CHATBOT_API_URL thật.
+
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  # Web chính + CRM (cùng app viger_web), Holland: qua Nginx chỉ nghe ở 127.0.0.1:80
+  - hostname: viger.edu.vn
+    service: http://127.0.0.1:80
+  - hostname: www.viger.edu.vn
+    service: http://127.0.0.1:80
+  - hostname: crm.viger.edu.vn
+    service: http://127.0.0.1:80
+  - hostname: holland.viger.edu.vn
+    service: http://127.0.0.1:80
+
+  # Chatbot (uvicorn): đi thẳng, chatbot tin 127.0.0.1 và đọc CF-Connecting-IP (CHATBOT_TRUSTED_PROXIES)
+  - hostname: chat.viger.edu.vn
+    service: http://127.0.0.1:8100
+
+  # Mọi tên miền khác: từ chối
+  - service: http_status:404

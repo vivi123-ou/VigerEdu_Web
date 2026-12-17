@@ -61,6 +61,16 @@ return [
             'report' => false,
         ],
 
+        // Google Drive (dùng cho sao lưu: BACKUP_DISK=google). Lấy client id/secret/refresh token: xem config/backup.php.
+        'google' => [
+            'driver' => 'google',
+            'clientId' => env('GOOGLE_DRIVE_CLIENT_ID'),
+            'clientSecret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),
+            'refreshToken' => env('GOOGLE_DRIVE_REFRESH_TOKEN'),
+            'folder' => env('GOOGLE_DRIVE_FOLDER_ID'), // ID thư mục trên Drive (đoạn cuối URL của thư mục)
+            'throw' => true,
+        ],
+
     ],
 
     /*
