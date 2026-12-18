@@ -13,7 +13,7 @@ use SensitiveParameter;
 
 /**
  * Đăng nhập Filament bằng tên đăng nhập (username) thay cho email,
- * giống trang /login tự tạo (App\Http\Controllers\Auth\LoginController).
+ * (/login của website chuyển hướng về đây).
  */
 class Login extends BaseLogin
 {

@@ -44,6 +44,7 @@
 
     {{-- CSS riêng của từng trang --}}
     @stack('styles')
+    @include('partials.google-analytics')
   </head>
 
   <body>

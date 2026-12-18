@@ -118,8 +118,8 @@ foreach (config('app.supported_locales') as $locale) {
 | Đăng nhập / đăng xuất
 |--------------------------------------------------------------------------
 */
-Route::get('/login', [LoginController::class, 'show'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
+// Trang đăng nhập duy nhất là của Filament (/admin/login: có xác thực hai lớp)
+Route::redirect('/login', '/admin/login')->name('login');
 Route::post('/logout', [LoginController::class, 'logout']);
 
 // Quên mật khẩu: chỉ tài khoản chính, nhận mã qua email hoặc SMS
@@ -170,3 +170,12 @@ Route::get('/lang/{locale}', function (string $locale) {
 
     return redirect(LocalizedUrl::switchTo($locale, $previousUrl));
 })->name('switch.language');
+
+// Kết nối Google Analytics bằng tài khoản Google (Dashboard admin) — chỉ tài khoản chính
+Route::middleware(['auth', \App\Http\Middleware\RequireTwoFactorSession::class])
+    ->prefix('admin/google-analytics')
+    ->name('admin.google-analytics.')
+    ->group(function () {
+        Route::get('/connect', [\App\Http\Controllers\Admin\GoogleAnalyticsOAuthController::class, 'connect'])->name('connect');
+        Route::get('/callback', [\App\Http\Controllers\Admin\GoogleAnalyticsOAuthController::class, 'callback'])->name('callback');
+    });

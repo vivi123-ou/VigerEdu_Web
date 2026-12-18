@@ -34,6 +34,8 @@ class AccountLog extends Model
         'two_factor_enabled' => 'Bật xác thực hai lớp',
         'two_factor_disabled' => 'Tắt xác thực hai lớp',
         'two_factor_reset' => 'Gỡ xác thực hai lớp (khẩn cấp)',
+        'ga_connected' => 'Kết nối Google Analytics',
+        'ga_disconnected' => 'Ngắt kết nối Google Analytics',
     ];
 
     /** Ghi một dòng nhật ký; người thực hiện mặc định = người đang đăng nhập. */

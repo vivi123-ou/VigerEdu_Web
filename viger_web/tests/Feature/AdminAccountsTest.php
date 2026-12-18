@@ -179,7 +179,7 @@ class AdminAccountsTest extends TestCase
     public function test_login_pages_link_to_forgot_password(): void
     {
         $this->get('/admin/login')->assertSee('Quên mật khẩu?');
-        $this->get('/login')->assertSee('Quên mật khẩu?');
+        $this->get('/login')->assertRedirect('/admin/login');
     }
 
     public function test_resend_waits_60_seconds_and_hourly_limit(): void

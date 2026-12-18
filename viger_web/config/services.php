@@ -58,4 +58,15 @@ return [
         'knowledge_token_hash' => env('CHATBOT_KNOWLEDGE_TOKEN_HASH'),
     ],
 
+
+    // Google Analytics 4 (gắn ở layouts/app.blade.php qua partials/google-analytics). Để trống => tắt.
+    'google_analytics' => [
+        'id' => env('GA_MEASUREMENT_ID', 'G-N8Y60RZ9SJ'),
+        // Đọc số liệu cho Dashboard admin (App\Support\GoogleAnalytics)
+        'property_id' => env('GA_PROPERTY_ID'),
+        'credentials' => env('GA_CREDENTIALS', 'storage/app/private/google-analytics.json'),
+        // Hoặc kết nối bằng tài khoản Google (trang Kết nối Google Analytics). Trống => dùng client của Google Drive.
+        'oauth_client_id' => env('GA_OAUTH_CLIENT_ID'),
+        'oauth_client_secret' => env('GA_OAUTH_CLIENT_SECRET'),
+    ],
 ];

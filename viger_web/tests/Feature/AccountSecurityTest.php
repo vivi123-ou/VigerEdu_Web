@@ -109,8 +109,14 @@ class AccountSecurityTest extends TestCase
     {
         $this->staff()->forceFill(['password' => 'MatKhau12345'])->save();
 
-        $this->post('/login', ['username' => 'nhansu', 'password' => 'sai-mat-khau']);
-        $this->post('/login', ['username' => 'nhansu', 'password' => 'MatKhau12345'])->assertRedirect('/admin');
+        $this->get('/login')->assertRedirect('/admin/login');
+
+        Livewire::test(\App\Filament\Pages\Auth\Login::class)
+            ->fillForm(['username' => 'nhansu', 'password' => 'sai-mat-khau'])->call('authenticate');
+        $this->assertGuest();
+        Livewire::test(\App\Filament\Pages\Auth\Login::class)
+            ->fillForm(['username' => 'nhansu', 'password' => 'MatKhau12345'])->call('authenticate');
+        $this->assertAuthenticated();
 
         $failed = AccountLog::where('action', 'login_failed')->first();
         $this->assertNotNull($failed);

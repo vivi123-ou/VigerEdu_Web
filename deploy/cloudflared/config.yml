@@ -1,26 +1,36 @@
 # Cloudflare Tunnel (Invisible Origin) - đặt ở /etc/cloudflared/config.yml trên máy chủ.
 # cloudflared tự kết nối RA Cloudflare, nên máy chủ không cần mở cổng 80/443 ra Internet.
 #
-# Thay <TUNNEL_ID> bằng ID in ra khi chạy: cloudflared tunnel create viger
-# Tên miền chatbot (chat.viger.edu.vn) là giả định: đổi theo CHATBOT_API_URL thật.
+# Thay 1a482c3f-dd3f-4b19-9713-9f6d0b32582a bằng ID in ra khi chạy: cloudflared tunnel create viger
+#
+# Máy chủ dùng CloudPanel: mỗi site có vhost 443 (SSL) -> proxy sang vhost 8080 (PHP).
+# Tunnel đi vào cổng 443 sẵn có nên KHÔNG phải sửa vhost nào; chatbot đã nằm trong
+# viger.edu.vn (location proxy_pass 127.0.0.1:8100) nên không cần tên miền riêng.
+# noTLSVerify: đoạn cloudflared -> Nginx nằm trong máy, chứng chỉ hết hạn/không khớp không sao.
 
-tunnel: <TUNNEL_ID>
-credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+tunnel: 1a482c3f-dd3f-4b19-9713-9f6d0b32582a
+credentials-file: /etc/cloudflared/1a482c3f-dd3f-4b19-9713-9f6d0b32582a.json
+
+originRequest:
+  noTLSVerify: true
 
 ingress:
-  # Web chính + CRM (cùng app viger_web), Holland: qua Nginx chỉ nghe ở 127.0.0.1:80
   - hostname: viger.edu.vn
-    service: http://127.0.0.1:80
+    service: https://127.0.0.1:443
+    originRequest:
+      originServerName: viger.edu.vn
   - hostname: www.viger.edu.vn
-    service: http://127.0.0.1:80
+    service: https://127.0.0.1:443
+    originRequest:
+      originServerName: www.viger.edu.vn
   - hostname: crm.viger.edu.vn
-    service: http://127.0.0.1:80
+    service: https://127.0.0.1:443
+    originRequest:
+      originServerName: crm.viger.edu.vn
   - hostname: holland.viger.edu.vn
-    service: http://127.0.0.1:80
-
-  # Chatbot (uvicorn): đi thẳng, chatbot tin 127.0.0.1 và đọc CF-Connecting-IP (CHATBOT_TRUSTED_PROXIES)
-  - hostname: chat.viger.edu.vn
-    service: http://127.0.0.1:8100
+    service: https://127.0.0.1:443
+    originRequest:
+      originServerName: holland.viger.edu.vn
 
   # Mọi tên miền khác: từ chối
   - service: http_status:404

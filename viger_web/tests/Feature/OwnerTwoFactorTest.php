@@ -89,7 +89,8 @@ class OwnerTwoFactorTest extends TestCase
     {
         $this->owner(with2fa: true);
 
-        // /login của website: không đăng nhập, chuyển sang /admin/login
+        // /login của website chỉ chuyển sang /admin/login (không còn form đăng nhập riêng)
+        $this->get('/login')->assertRedirect('/admin/login');
         $this->post('/login', ['username' => 'chuweb', 'password' => 'MatKhau12345'])->assertRedirect('/admin/login');
         $this->assertGuest();
 
