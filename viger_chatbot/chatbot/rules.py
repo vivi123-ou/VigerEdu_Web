@@ -57,15 +57,28 @@ def _has(q: str, phrase: str) -> bool:
     return re.search(rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", q) is not None
 
 
+# Âm tiết quá phổ biến trong câu hỏi du học: không dùng để quyết định khớp (chỉ "phi", "bong", "visa"... mới quyết định)
+STOP_SYLLABLES = {
+    "o", "la", "gi", "co", "khong", "cho", "minh", "ban", "em", "a", "nao", "the", "va", "voi", "cua", "thi",
+    "ve", "nhu", "duoc", "can", "nen", "di", "du", "hoc", "duc", "nuoc", "mot", "cac", "nhung", "bao", "nhieu",
+    "khi", "sau", "truoc", "trong", "ngoai", "lai", "roi", "chua", "nhe", "vay", "oi", "hay",
+}
+
+
 def _word_score(words: set[str], phrase: str) -> int:
-    """Khớp từ khóa theo từ, không cần đúng thứ tự ("du hoc duc co loi ich gi" khớp "loi ich du hoc duc").
-    Từ khóa ngắn (<= 3 từ) cần đủ mọi từ; dài (>= 4 từ) được thiếu 1 từ ("vi sao" thay "tai sao").
-    Điểm = độ dài các từ khớp (luôn thấp hơn khớp nguyên cụm cùng từ khóa)."""
+    """Khớp từ khóa theo âm tiết, không cần đúng thứ tự ("du hoc duc co loi ich gi" khớp "loi ich du hoc duc").
+    Tiếng Việt một từ gồm nhiều âm tiết nên phải chặt, tránh "chuan bi" khớp "du bi", "thac si o duc" khớp "hoc phi o duc":
+      - từ khóa 1-2 âm tiết ("du bi", "hoc phi"): chỉ khớp nguyên cụm (bước trước), không xét ở đây;
+      - cần >= 2 âm tiết mang nghĩa (không thuộc STOP_SYLLABLES), phải có đủ; được thiếu 1 khi có >= 3.
+    Điểm = độ dài các âm tiết mang nghĩa khớp (luôn thấp hơn khớp nguyên cụm cùng từ khóa)."""
     kw = phrase.split()
-    if len(kw) < 2:
-        return 0  # từ đơn đã xét ở bước khớp nguyên cụm
-    hit = [w for w in kw if w in words]
-    if len(kw) - len(hit) > (1 if len(kw) >= 4 else 0):
+    if len(kw) < 3:
+        return 0
+    content = [w for w in kw if w not in STOP_SYLLABLES]
+    if len(content) < 2:
+        return 0  # chỉ 1 âm tiết mang nghĩa ("hoc du bi" -> "bi") dễ khớp nhầm => chỉ khớp nguyên cụm
+    hit = [w for w in content if w in words]
+    if not hit or len(content) - len(hit) > (1 if len(content) >= 3 else 0):
         return 0
     return sum(len(w) for w in hit)
 

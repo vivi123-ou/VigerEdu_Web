@@ -34,6 +34,20 @@ def test_no_false_match():
     assert ask(eng, "xin visa du học Đức").intent == "faq:visa"
 
 
+def test_vietnamese_syllables_do_not_cause_wrong_topic():
+    fee = {"id": "hoc_phi", "title": "Học phí ở Đức", "keywords": ["hoc phi", "hoc phi o duc"], "answer": "Miễn phí.", "suggestions": []}
+    prep = {"id": "du_bi", "title": "Dự bị đại học", "keywords": ["du bi", "hoc du bi"], "answer": "Studienkolleg.", "suggestions": []}
+    eng = engine([fee, prep, WHY])
+    # "thạc sĩ ở Đức" thiếu đúng chữ mang nghĩa "phí" => không được ra học phí
+    assert ask(eng, "du học thạc sĩ ở Đức").intent != "faq:hoc_phi"
+    assert ask(eng, "học ở Đức mấy năm").intent != "faq:hoc_phi"
+    # "chuẩn bị" không phải "dự bị"
+    assert ask(eng, "du học Đức cần chuẩn bị gì").intent != "faq:du_bi"
+    # Vẫn trả lời đúng khi có đủ chữ mang nghĩa, dù đảo thứ tự
+    assert ask(eng, "ở Đức học phí thế nào").intent == "faq:hoc_phi"
+    assert ask(eng, "học dự bị ở đâu").intent == "faq:du_bi"
+
+
 def test_bundled_faq_still_answers_as_before():
     eng = RuleEngine(Catalog.from_excel(), faq=load_faq())
     assert ask(eng, "Học phí ở Đức").intent.startswith("faq:")

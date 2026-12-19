@@ -29,7 +29,9 @@ class ChatbotKnowledgeForm
                         TagsInput::make('keywords')
                             ->label('Từ khóa')
                             ->placeholder('Gõ từ khóa rồi nhấn Enter')
-                            ->helperText('Mỗi từ khóa là một cụm khách hay dùng, ví dụ: "hoc phi", "tien hoc", "tuition". Nên dùng cụm ngắn 2-3 từ, mỗi cách nói một cụm. Khách hỏi có đủ các từ của cụm (không cần đúng thứ tự) là khớp; cụm dài, cụ thể hơn được ưu tiên.')
+                            ->helperText('Mỗi cách nói của khách là một cụm ngắn 2-4 chữ, nên có 5-10 cụm, ví dụ: "hoc phi", "tien hoc", "tuition". '
+                                .'Cụm phải có chữ mang nghĩa (phí, bổng, visa...); đừng dùng một mình "du hoc", "duc", "truong", "bao nhieu". '
+                                .'Xem hướng dẫn đầy đủ: viger_web/docs/HUONG_DAN_TRI_THUC_CHATBOT.md')
                             ->required(),
                     ]),
 
