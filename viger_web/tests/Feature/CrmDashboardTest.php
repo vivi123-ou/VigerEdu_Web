@@ -83,7 +83,9 @@ class CrmDashboardTest extends TestCase
 
     public function test_main_site_is_not_affected(): void
     {
-        $this->get('http://localhost/login')->assertOk()->assertDontSee('Viger CRM');
+        // Trang đăng nhập web chính là của Filament (/login chuyển sang /admin/login)
+        $this->get('http://localhost/login')->assertRedirect('/admin/login');
+        $this->get('http://localhost/admin/login')->assertOk()->assertDontSee('Viger CRM');
         $this->get('http://localhost/crm')->assertNotFound();
     }
 }
