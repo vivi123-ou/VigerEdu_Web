@@ -41,6 +41,7 @@ class Post extends Model
     {
         return [
             'status' => PostStatus::class,
+            'views' => 'integer',
         ];
     }
 

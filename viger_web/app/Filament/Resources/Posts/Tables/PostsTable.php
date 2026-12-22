@@ -39,6 +39,10 @@ class PostsTable
                     ->badge()
                     ->formatStateUsing(fn ($state) => $state instanceof PostStatus ? ($state === PostStatus::Published ? 'Đã xuất bản' : 'Bản nháp') : ($state === 'PUBLISHED' ? 'Đã xuất bản' : 'Bản nháp'))
                     ->color(fn ($state) => ($state instanceof PostStatus ? $state->value : $state) === 'PUBLISHED' ? 'success' : 'gray'),
+                TextColumn::make('views')
+                    ->label('Lượt xem')
+                    ->numeric(decimalSeparator: ',', thousandsSeparator: '.')
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Ngày tạo')
                     ->dateTime('d/m/Y H:i')

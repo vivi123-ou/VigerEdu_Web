@@ -10,6 +10,9 @@ use Illuminate\Http\Request;
 
 class BlogController extends Controller
 {
+    /** Chuyên mục đã chuyển thành trang tĩnh: không hiện trong thẻ lọc của trang /blog. */
+    private const STATIC_PAGE_CATEGORIES = ['chuong-trinh-hoc'];
+
     /** Bài đã xuất bản, viết bằng ngôn ngữ đang chọn trên website. */
     private function visiblePosts(): Builder
     {
@@ -88,6 +91,14 @@ class BlogController extends Controller
             return redirect($post->pageUrl(), 301);
         }
 
+        // Lượt xem: mỗi phiên trình duyệt chỉ tính 1 lần/bài (tải lại trang không tăng); bỏ qua bot và quản trị viên đang đăng nhập
+        $seen = (array) session('viewed_posts', []);
+        if (! in_array($post->id, $seen, true) && ! auth()->check() && ! preg_match('/bot|crawl|spider|slurp|facebookexternalhit|preview/i', (string) request()->userAgent())) {
+            Post::whereKey($post->id)->toBase()->increment('views'); // không đổi updated_at
+            $post->views = (int) $post->views + 1;
+            session(['viewed_posts' => array_slice([...$seen, $post->id], -200)]);
+        }
+
         // Bài liên quan: cùng chuyên mục, không có thì lấy bài khác (số lượng cấu hình trong admin)
         $relatedCount = PostDetailPage::relatedCount();
         $relatedPosts = collect();
@@ -129,7 +140,12 @@ class BlogController extends Controller
         return view('blog', [
             'featured' => $featured,
             'posts' => $posts,
-            'categories' => Category::all(),
+            // Bỏ các chuyên mục nay là trang tĩnh (vd. Chương trình học) và bản tiếng Anh của chúng; mục con vẫn giữ
+            'categories' => Category::query()
+                ->whereNotIn('slug', self::STATIC_PAGE_CATEGORIES)
+                ->where(fn ($q) => $q->whereNull('translation_of_id')
+                    ->orWhereNotIn('translation_of_id', Category::whereIn('slug', self::STATIC_PAGE_CATEGORIES)->select('id')))
+                ->get(),
             'activeCategory' => $categoryId,
             'q' => $keyword,
             'latestPosts' => $this->latestPosts(),

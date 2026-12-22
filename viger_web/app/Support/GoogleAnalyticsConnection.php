@@ -80,7 +80,7 @@ class GoogleAnalyticsConnection
 
     public static function authUrl(string $state): string
     {
-        return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
             'client_id' => static::clientId(),
             'redirect_uri' => static::redirectUri(),
             'response_type' => 'code',
@@ -104,7 +104,13 @@ class GoogleAnalyticsConnection
         ]);
 
         if (! $response->successful() || blank($response->json('refresh_token'))) {
-            throw new \RuntimeException('Google không cấp quyền: '.($response->json('error_description') ?? $response->json('error') ?? 'thiếu refresh token'));
+            throw new \RuntimeException('Google không cấp quyền: ' . ($response->json('error_description') ?? $response->json('error') ?? 'thiếu refresh token'));
+        }
+
+        // Màn hình đồng ý của Google cho bỏ tích từng quyền => thiếu quyền Analytics thì báo ngay, không lưu kết nối
+        $granted = preg_split('/\s+/', (string) $response->json('scope'), -1, PREG_SPLIT_NO_EMPTY);
+        if ($granted !== [] && ! in_array(self::SCOPES[0], $granted, true)) {
+            throw new \RuntimeException('Chưa cấp quyền xem Google Analytics. Bấm Kết nối lại và tích ô "Xem dữ liệu Google Analytics" ở màn hình của Google.');
         }
 
         $email = null;
@@ -127,7 +133,7 @@ class GoogleAnalyticsConnection
         ]);
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Kết nối Google đã hết hiệu lực ('.($response->json('error') ?? $response->status()).'). Vào "Kết nối Google Analytics" để kết nối lại.');
+            throw new \RuntimeException('Kết nối Google đã hết hiệu lực (' . ($response->json('error') ?? $response->status()) . '). Vào "Kết nối Google Analytics" để kết nối lại.');
         }
 
         return (string) $response->json('access_token');
@@ -152,7 +158,7 @@ class GoogleAnalyticsConnection
             foreach ($response->json('accountSummaries') ?? [] as $account) {
                 foreach ($account['propertySummaries'] ?? [] as $property) {
                     $id = Str::after((string) $property['property'], 'properties/');
-                    $out[$id] = ($account['displayName'] ?? '').' › '.($property['displayName'] ?? $id)." ({$id})";
+                    $out[$id] = ($account['displayName'] ?? '') . ' › ' . ($property['displayName'] ?? $id) . " ({$id})";
                 }
             }
 

@@ -141,4 +141,19 @@ class GoogleAnalyticsConnectTest extends TestCase
             ->assertSee('Cần cấu hình trước khi kết nối')
             ->assertSee(route('admin.google-analytics.callback'));
     }
+
+    public function test_connection_without_analytics_permission_is_rejected(): void
+    {
+        Http::fake(['oauth2.googleapis.com/token' => Http::response([
+            'access_token' => 'at-1', 'refresh_token' => 'rt-secret',
+            'scope' => 'openid https://www.googleapis.com/auth/userinfo.email',
+        ])]);
+        $this->actingAs(User::factory()->create(['role' => 'ADMIN', 'active' => true, 'is_owner' => true]));
+
+        $this->get(route('admin.google-analytics.connect'));
+        $this->get(route('admin.google-analytics.callback', ['code' => 'abc', 'state' => session('ga_oauth_state')]))
+            ->assertRedirect(ManageGoogleAnalytics::getUrl());
+
+        $this->assertFalse(GoogleAnalyticsConnection::connected());
+    }
 }
