@@ -156,7 +156,7 @@ class ManageContactPage extends Page
                     ->schema([
                         TextInput::make('contact_heading')->label('Tiêu đề')->maxLength(255),
                         TextInput::make('contact_heading_highlight')->label('Tiêu đề (dòng tô màu)')->maxLength(255),
-                        $this->shared(TextInput::make('contact_phone')->label('Điện thoại')->tel()->maxLength(50)),
+                        $this->shared(TextInput::make('contact_phone')->label('Điện thoại')->maxLength(100)->helperText('Nhiều số thì ngăn cách bằng " - " hoặc dấu phẩy, VD: (028) 38181XXX - (081) 9949XXX')),
                         $this->shared(TextInput::make('contact_email')
                             ->label('Email')
                             ->email()
