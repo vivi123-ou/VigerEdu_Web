@@ -19,6 +19,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
         "laravel/boost": "^2.10",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
@@ -97,6 +98,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "openspout chi bi loi o bo DOC file ODS/XLSX; viger_web khong doc file bang openspout (Filament chi dung de xuat file). Bo khi Filament ho tro openspout 5.17+."
+                }
+            }
         }
     },
     "minimum-stability": "stable",

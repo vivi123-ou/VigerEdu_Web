@@ -1,0 +1,829 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageAboutPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageAboutPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:image\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageAboutPage.php
+
+		-
+			message: '#^Offset ''about_values_items'' on array\{about_values_items\: array\{''title'', ''body''\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageAboutPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageCategoryHeroPages\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageCategoryHeroPages.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageConsultLandingPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageConsultLandingPage.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Filament/Pages/ManageConsultLandingPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:image\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageConsultLandingPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:options\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageConsultLandingPage.php
+
+		-
+			message: '#^Offset ''consult_landing…'' on array\{consult_landing_steps\: array\{''title'', ''body''\}, consult_landing_requirements\: array\{''title'', ''body''\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageConsultLandingPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageConsultProcessPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageConsultProcessPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:image\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageConsultProcessPage.php
+
+		-
+			message: '#^Offset ''consult_process…'' on array\{consult_process_hero_links\: array\{''label''\}, consult_process_intake\: array\{''title'', ''items'', ''link_label''\}, consult_process_pathways\: array\{''title'', ''subtitle'', ''audience'', ''slogan'', ''steps''\}, consult_process_steps\: array\{''title'', ''items''\}, consult_process_services\: array\{''title'', ''body''\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageConsultProcessPage.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Pages/ManageConsultProcessPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageContactPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageContactPage.php
+
+		-
+			message: '#^Offset ''contact_address''\|''contact_email''\|''contact_form_button''\|''contact_form…''\|''contact_form_title''\|''contact_heading''\|''contact_heading…''\|''contact_hero…''\|''contact_hero_image''\|''contact_hero_title''\|''contact_map_url''\|''contact_phone''\|''contact_show_map''\|''contact_success…''\|''float_show_chatbot''\|''float_show_zalo''\|''social_facebook''\|''social_tiktok''\|''social_youtube''\|''social_zalo'' on array\{contact_hero_pretitle\: ''Liên hệ\: Dòng nhỏ…'', contact_hero_title\: ''Liên hệ\: Tiêu đề…'', contact_hero_description\: ''Liên hệ\: Mô tả…'', contact_hero_image\: ''Liên hệ\: Ảnh nền…'', contact_heading\: ''Liên hệ\: Tiêu đề…'', contact_heading_highlight\: ''Liên hệ\: Tiêu đề…'', contact_phone\: ''Số điện thoại liên…'', contact_email\: ''Email liên hệ'', \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageContactPage.php
+
+		-
+			message: '#^Offset ''contact_address''\|''contact_form_button''\|''contact_form…''\|''contact_form_title''\|''contact_heading''\|''contact_heading…''\|''contact_hero…''\|''contact_hero_title''\|''contact_success…'' on array\{contact_hero_pretitle\: ''Liên hệ\: Dòng nhỏ…'', contact_hero_title\: ''Liên hệ\: Tiêu đề…'', contact_hero_description\: ''Liên hệ\: Mô tả…'', contact_hero_image\: ''Liên hệ\: Ảnh nền…'', contact_heading\: ''Liên hệ\: Tiêu đề…'', contact_heading_highlight\: ''Liên hệ\: Tiêu đề…'', contact_phone\: ''Số điện thoại liên…'', contact_email\: ''Email liên hệ'', \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageContactPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageCtaSection\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageCtaSection.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageEducationLandingPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageEducationLandingPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:image\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageEducationLandingPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:options\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageEducationLandingPage.php
+
+		-
+			message: '#^Offset ''edu_landing_features'' on array\{edu_landing_features\: array\{''title'', ''body''\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageEducationLandingPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageGoogleAnalytics\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageGoogleAnalytics.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageHomePage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageHomePage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:image\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Filament/Pages/ManageHomePage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:maxLength\(\)\.$#'
+			identifier: method.notFound
+			count: 5
+			path: app/Filament/Pages/ManageHomePage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:numeric\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageHomePage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:placeholder\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageHomePage.php
+
+		-
+			message: '#^Offset ''home_hero_stats''\|''home_process_steps''\|''home_testimonials'' on array\{home_hero_stats\: array\{''label''\}, home_process_steps\: array\{''title'', ''description''\}, home_testimonials\: array\{''content''\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageHomePage.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageHomeRedirect\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageHomeRedirect.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManagePostDetailPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManagePostDetailPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ManageStudyProgramsPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/ManageStudyProgramsPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:image\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageStudyProgramsPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:maxLength\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Filament/Pages/ManageStudyProgramsPage.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:options\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Pages/ManageStudyProgramsPage.php
+
+		-
+			message: '#^Offset ''sp_criteria''\|''sp_journey_steps''\|''sp_services''\|''sp_tiles'' on array\{sp_tiles\: array\{''title'', ''subtitle'', ''body'', ''link_label''\}, sp_criteria\: array\{''label''\}, sp_journey_steps\: array\{''label''\}, sp_services\: array\{''title'', ''body'', ''link_label''\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Pages/ManageStudyProgramsPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Banner\:\:\$imageUrl\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Banners/Tables/BannersTable.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$region_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/ChatbotCatalogFiles/Pages/CreateChatbotCatalogFile.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$school_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/ChatbotCatalogFiles/Pages/CreateChatbotCatalogFile.php
+
+		-
+			message: '#^Variable \$counts might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Filament/Resources/ChatbotCatalogFiles/Pages/CreateChatbotCatalogFile.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Pages/Pages/EditPage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Page\:\:\$bannerImageUrl\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Pages/Tables/PagesTable.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Post\:\:\$featured_image_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Posts/Tables/PostsTable.php
+
+		-
+			message: '#^Cannot access property \$is_owner on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Resources/Users/Pages/EditUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_owner\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/BlogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/BlogController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/ActivityController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/Crm/ActivityController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/Api/ChatAgentFeedController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/Api/ChatAgentFeedController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/Api/ChatAgentFeedController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Crm/Api/ChatAgentFeedController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:code\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/Api/ChatSessionIntakeController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/Api/LeadIntakeController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assigned_to\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$full_name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:overdue\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:upcoming\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:log\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Parameter \#1 \$groupBy of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:groupBy\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: string\)\|list\<Closure\|string\>\|string, Closure\(App\\Models\\Appointment\)\: string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>assigned_to" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Crm/AppointmentController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/Crm/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ChatSession\:\:\$last_question\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$full_name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$text\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Cannot call method diffForHumans\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\ChatSession\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\ChatSession\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int, role\: string, label\: string, text\: string, at\: string\}, Closure\(App\\Models\\ChatMessage\)\: array\{id\: int, role\: string, label\: string, text\: string, at\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>full_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Crm/ChatController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Lead\:\:\$converted_log_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/ConvertedController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/Crm/ConvertedController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Crm\\ConvertedController\:\:convertedAt\(\) should return Illuminate\\Support\\Carbon but returns Carbon\\Carbon\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Crm/ConvertedController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/Crm/DashboardController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Crm/LeadController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/NoteController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:code\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Crm/NoteController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/NotificationController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/Crm/ReportController.php
+
+		-
+			message: '#^Parameter \#1 \$d of closure expects Illuminate\\Support\\Carbon, Carbon\\Carbon\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Crm/ReportController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/SourceController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Crm/SourceController.php
+
+		-
+			message: '#^Offset ''chatbot''\|''holland''\|''other''\|''website'' on array\{website\: ''Khách để lại thông…'', holland\: ''Khách làm trắc…'', chatbot\: ''Khách trò chuyện…'', other\: ''Khách nhập tay,…''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Crm/SourceController.php
+
+		-
+			message: '#^Offset ''reliability'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Crm/SourceController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Banner.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$englishVersion\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:pageUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Method App\\Models\\Category\:\:localized\(\) should return App\\Models\\Category but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assigned_to\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ChatSession.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/ChatSession.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/ChatSession.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ChatSession.php
+
+		-
+			message: '#^Method App\\Models\\ChatSession\:\:addAgentMessage\(\) should return App\\Models\\ChatMessage but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/ChatSession.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\|string\) to function array_values is empty, call has no effect\.$#'
+			identifier: arrayValues.empty
+			count: 2
+			path: app/Models/ChatbotKnowledge.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Models/ChatbotKnowledge.php
+
+		-
+			message: '#^Property App\\Models\\ChatbotKnowledge\:\:\$keywords \(string\) does not accept list\<string\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/ChatbotKnowledge.php
+
+		-
+			message: '#^Property App\\Models\\ChatbotKnowledge\:\:\$suggestions \(string\|null\) does not accept list\<string\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/ChatbotKnowledge.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/CrmAuditLog.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Lead\:\:\$holland_a\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Lead\:\:\$holland_c\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Lead\:\:\$holland_e\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Lead\:\:\$holland_i\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Lead\:\:\$holland_r\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Lead\:\:\$holland_s\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Call to function is_numeric\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Method App\\Models\\Lead\:\:log\(\) should return App\\Models\\LeadActivity but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Offset ''scores'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Property App\\Models\\Lead\:\:\$holland_result \(string\|null\) does not accept array\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/Lead.php
+
+		-
+			message: '#^Method App\\Models\\Post\:\:findByUrlSlug\(\) should return App\\Models\\Post\|null but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Method App\\Models\\Post\:\:findByUrlSlug\(\) should return App\\Models\\Post\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:first\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Post\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Post.php
+
+		-
+			message: '#^Method App\\Models\\Setting\:\:set\(\) should return static\(App\\Models\\Setting\) but returns App\\Models\\Setting\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Setting.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Setting.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:getAppAuthenticationRecoveryCodes\(\) should return array\<string\>\|null but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$app_authentication_recovery_codes \(string\|null\) does not accept array\<string\>\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>scope" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/ChatbotChips.php
+
+		-
+			message: '#^Unsafe call to private method App\\Support\\GoogleAnalytics\:\:accessToken\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 1
+			path: app/Support/GoogleAnalytics.php
+
+		-
+			message: '#^Unsafe call to private method App\\Support\\GoogleAnalytics\:\:remember\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 5
+			path: app/Support/GoogleAnalytics.php
+
+		-
+			message: '#^Unsafe call to private method App\\Support\\GoogleAnalytics\:\:report\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 4
+			path: app/Support/GoogleAnalytics.php
+
+		-
+			message: '#^Unsafe call to private method App\\Support\\GoogleAnalytics\:\:request\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Support/GoogleAnalytics.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Support/LocalizedUrl.php
+
+		-
+			message: '#^Unsafe call to private method App\\Support\\LocalizedUrl\:\:internalPath\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Support/LocalizedUrl.php
+
+		-
+			message: '#^Unsafe call to private method App\\Support\\LocalizedUrl\:\:splitSuffix\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 2
+			path: app/Support/LocalizedUrl.php
+
+		-
+			message: '#^Parameter \#1 \$lead of closure expects App\\Models\\Lead\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: routes/crm.php

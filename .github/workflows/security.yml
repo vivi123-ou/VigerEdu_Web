@@ -1,0 +1,73 @@
+# Bước 5 – Tự động kiểm tra bảo mật
+# Chạy khi push / mở PR vào main, và mỗi sáng thứ Hai (lỗ hổng mới được công bố mỗi ngày,
+# kể cả khi không ai sửa code). Lỗi => GitHub gửi email cho người push / chủ repo.
+#
+# - composer audit: thư viện PHP dính lỗ hổng đã công bố (CVE / GHSA)
+# - PHPStan (Larastan, mức 5): lỗi code; lỗi cũ nằm trong phpstan-baseline.neon, chỉ chặn lỗi MỚI
+# - pip-audit: thư viện Python của chatbot dính lỗ hổng
+
+name: Kiểm tra bảo mật
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * 1'   # 07:00 thứ Hai giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [viger_web, viger_holland]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, zip, pdo_sqlite, bcmath
+          coverage: none
+
+      - name: Cài thư viện
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Thư viện PHP có lỗ hổng không (composer audit)
+        run: composer audit
+
+      - name: Phân tích code (PHPStan)
+        run: |
+          if [ ! -f phpstan.neon ]; then
+            echo "Chưa cấu hình PHPStan cho ${{ matrix.app }}, bỏ qua."
+            exit 0
+          fi
+          vendor/bin/phpstan analyse --memory-limit=2G --no-progress --error-format=github
+
+  chatbot:
+    name: viger_chatbot
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: viger_chatbot
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Thư viện Python có lỗ hổng không (pip-audit)
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
