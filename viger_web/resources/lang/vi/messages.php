@@ -7,6 +7,8 @@ return [
     'education' => 'Giáo dục tại Đức',
     'consulting' => 'Tư vấn',
     'programs' => 'Chương trình học',
+    'previous' => 'Trước',
+    'next' => 'Tiếp',
     'views' => 'lượt xem',
     'blog' => 'Blog',
     'start_now' => 'Bắt đầu ngay',

@@ -7,6 +7,8 @@ return [
     'education' => 'Study in Germany',
     'consulting' => 'Consultancy',
     'programs' => 'Study Programs',
+    'previous' => 'Previous',
+    'next' => 'Next',
     'views' => 'views',
     'blog' => 'Blog',
     'start_now' => 'Get Started',

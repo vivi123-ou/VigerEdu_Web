@@ -49,13 +49,27 @@ class AboutPage extends SiteContent
         'about_history_heading' => 'Di Sản Kiến Tạo Tương Lai Qua Đường Giáo Dục',
         'about_history_description' => "Kể từ khi thành lập, VIGER EDU luôn cống hiến hết mình để định hướng cho học viên Việt Nam đạt được những thành tựu học thuật xuất sắc và các cơ hội nghề nghiệp quốc tế giá trị.\n\nVới nhiều năm kinh nghiệm, chúng tôi đã khẳng định uy tín vững chắc trong việc đồng hành cùng học viên suốt chặng đường, mang lại vô số kết quả nhập học thành công tại Đức và Châu Âu.",
         'about_history_image' => null,
+
+        // Khối chứng nhận đủ điều kiện (danh sách trống => ẩn khối). Mỗi mục: image (ảnh upload), title
+        'about_cert_label' => 'Uy tín và pháp lý',
+        'about_cert_heading' => 'CHỨNG NHẬN ĐỦ ĐIỀU KIỆN',
+        'about_cert_items' => [],
+
+        // Khối đội ngũ chuyên gia (danh sách trống => ẩn khối)
+        'about_team_label' => 'ĐỘI NGŨ CHUYÊN GIA',
+        'about_team_heading' => 'Những Người Đồng Hành Cùng Bạn',
+        'about_team_description' => 'Bấm vào từng chuyên gia để xem thông tin chi tiết.',
+        // Mỗi người: name, role, avatar (ảnh upload), bio (cách dòng trống để tách đoạn)
+        'about_team_members' => [],
     ];
 
-    public const JSON_KEYS = ['about_values_items'];
+    public const JSON_KEYS = ['about_values_items', 'about_team_members', 'about_cert_items'];
 
     /** Trường cần dịch trong mỗi mục của accordion giá trị. */
     public const TRANSLATABLE_ITEM_FIELDS = [
         'about_values_items' => ['title', 'body'],
+        'about_team_members' => ['role', 'bio'],
+        'about_cert_items' => ['title'],
     ];
 
     /** Bản tiếng Anh mặc định. */
@@ -97,6 +111,15 @@ class AboutPage extends SiteContent
             // Khối hành trình phát triển
             'about_history_label' => 'OUR JOURNEY',
             'about_history_heading' => 'A Legacy Shaping the Future Through Education',
+            'about_cert_label' => 'Credibility and compliance',
+            'about_cert_heading' => 'OFFICIAL CERTIFICATIONS',
+            'about_cert_items' => [],
+
+            'about_team_label' => 'OUR EXPERTS',
+            'about_team_heading' => 'The People Who Guide You',
+            'about_team_description' => 'Click on each expert to see their details.',
+            'about_team_members' => [],
+
             'about_history_description' => "Since its founding, VIGER EDU has been dedicated to guiding Vietnamese students toward outstanding academic achievements and valuable international career opportunities.\n\nWith years of experience, we have built a solid reputation for supporting students every step of the way, achieving countless successful admissions in Germany and across Europe.",
         ],
     ];

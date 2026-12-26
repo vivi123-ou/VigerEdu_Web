@@ -63,6 +63,8 @@ class ManageAboutPage extends Page
         'about_intro_' => 'Về chúng tôi › Giới thiệu',
         'about_values_' => 'Về chúng tôi › Giá trị',
         'about_history_' => 'Về chúng tôi › Hành trình',
+        'about_team_' => 'Về chúng tôi › Đội ngũ chuyên gia',
+        'about_cert_' => 'Về chúng tôi › Chứng nhận',
     ];
 
     /** @var array<string, mixed>|null */
@@ -226,6 +228,91 @@ class ManageAboutPage extends Page
                                             ->columnSpanFull(),
                                         $this->imageUpload('about_history_image', 'Ảnh bên phải')->columnSpanFull(),
                                     ])->columns(2),
+                            ]),
+
+                        Tab::make('Chứng nhận đủ điều kiện')
+                            ->icon(Heroicon::OutlinedShieldCheck)
+                            ->schema([
+                                Section::make()
+                                    ->schema([
+                                        TextInput::make('about_cert_label')->label('Nhãn nhỏ')->maxLength(100),
+                                        TextInput::make('about_cert_heading')->label('Tiêu đề')->maxLength(255),
+                                    ])->columns(2),
+                                Section::make('Danh sách giấy chứng nhận')
+                                    ->description(fn (): string => $this->isTranslating()
+                                        ? 'Khi sửa bản dịch chỉ sửa được tên giấy; ảnh, số lượng và thứ tự theo bản Tiếng Việt.'
+                                        : 'Chưa có giấy nào thì khối này không hiện trên trang. Kéo để đổi thứ tự; giấy đầu tiên hiện ở giữa.')
+                                    ->schema([
+                                        Repeater::make('about_cert_items')
+                                            ->hiddenLabel()
+                                            ->schema([
+                                                $this->shared(FileUpload::make('image'))
+                                                    ->label('Ảnh giấy chứng nhận')
+                                                    ->helperText('Ảnh chụp/scan khổ dọc (A4) hiện đẹp nhất. JPG, PNG hoặc WebP, tối đa '.BannerForm::maxUploadLabel().'.')
+                                                    ->required()
+                                                    ->image()
+                                                    ->imageEditor()
+                                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                                    ->maxSize(BannerForm::maxUploadKb())
+                                                    ->disk('public')
+                                                    ->directory('about/certificates'),
+                                                TextInput::make('title')
+                                                    ->label('Tên giấy')
+                                                    ->helperText('Hiện dưới ảnh và dùng làm mô tả ảnh, vd. Giấy chứng nhận đủ điều kiện kinh doanh dịch vụ tư vấn du học.')
+                                                    ->maxLength(255),
+                                            ])
+                                            ->addable(fn (): bool => ! $this->isTranslating())
+                                            ->deletable(fn (): bool => ! $this->isTranslating())
+                                            ->reorderable(fn (): bool => ! $this->isTranslating())
+                                            ->collapsible()
+                                            ->addActionLabel('Thêm giấy chứng nhận')
+                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null),
+                                    ]),
+                            ]),
+
+                        Tab::make('Đội ngũ chuyên gia')
+                            ->icon(Heroicon::OutlinedUserGroup)
+                            ->schema([
+                                Section::make()
+                                    ->schema([
+                                        TextInput::make('about_team_label')->label('Nhãn nhỏ')->maxLength(100),
+                                        TextInput::make('about_team_heading')->label('Tiêu đề')->maxLength(255),
+                                        Textarea::make('about_team_description')->label('Mô tả')->rows(2)->columnSpanFull(),
+                                    ])->columns(2),
+                                Section::make('Danh sách chuyên gia')
+                                    ->description(fn (): string => $this->isTranslating()
+                                        ? 'Khi sửa bản dịch chỉ sửa được Chức danh và Giới thiệu; tên, ảnh, số người và thứ tự theo bản Tiếng Việt.'
+                                        : 'Chưa có ai thì khối này không hiện trên trang. Kéo để đổi thứ tự.')
+                                    ->schema([
+                                        Repeater::make('about_team_members')
+                                            ->hiddenLabel()
+                                            ->schema([
+                                                $this->shared(TextInput::make('name')->label('Họ tên')->required()->maxLength(120)),
+                                                TextInput::make('role')->label('Chức danh')->maxLength(160),
+                                                $this->shared(FileUpload::make('avatar'))
+                                                    ->label('Ảnh đại diện')
+                                                    ->helperText('Ảnh vuông sẽ hiện đẹp nhất (hiển thị dạng tròn). JPG, PNG hoặc WebP, tối đa '.BannerForm::maxUploadLabel().'.')
+                                                    ->image()
+                                                    ->avatar()
+                                                    ->imageEditor()
+                                                    ->imageEditorAspectRatioOptions(['1:1'])
+                                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                                    ->maxSize(BannerForm::maxUploadKb())
+                                                    ->disk('public')
+                                                    ->directory('about/team'),
+                                                Textarea::make('bio')
+                                                    ->label('Giới thiệu')
+                                                    ->rows(5)
+                                                    ->helperText('Hiện bên dưới khi khách bấm vào ảnh. Cách một dòng trống để tách đoạn.'),
+                                            ])
+                                            ->addable(fn (): bool => ! $this->isTranslating())
+                                            ->deletable(fn (): bool => ! $this->isTranslating())
+                                            ->reorderable(fn (): bool => ! $this->isTranslating())
+                                            ->collapsible()
+                                            ->grid(1)
+                                            ->addActionLabel('Thêm chuyên gia')
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['name'] ?? '').(filled($state['role'] ?? null) ? ' – '.$state['role'] : '')) ?: null),
+                                    ]),
                             ]),
                     ]),
             ]);
