@@ -14,6 +14,12 @@ return new class extends Migration
             'type' => 'textarea',
             'label' => 'Địa chỉ ở Footer',
         ]);
+        Setting::firstOrCreate(['key' => 'footer_address_en'], [
+            'value' => 'VP6, Chau Thoi Street, Hoa Hung Ward, Ho Chi Minh City (Bac Hai Residential Area).',
+            'group' => 'footer',
+            'type' => 'textarea',
+            'label' => 'Địa chỉ ở Footer (tiếng Anh, trống => dùng bản tiếng Việt)',
+        ]);
         Setting::firstOrCreate(['key' => 'footer_phone'], [
             'value' => '(028) 38181287 - 081 99499 68',
             'group' => 'footer',
@@ -24,6 +30,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Setting::whereIn('key', ['footer_address', 'footer_phone'])->delete();
+        Setting::whereIn('key', ['footer_address', 'footer_address_en', 'footer_phone'])->delete();
     }
 };

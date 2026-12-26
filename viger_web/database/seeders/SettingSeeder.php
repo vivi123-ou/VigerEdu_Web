@@ -63,6 +63,13 @@ class SettingSeeder extends Seeder
                 'label' => 'Địa chỉ ở Footer',
             ],
             [
+                'key' => 'footer_address_en',
+                'value' => 'VP6, Chau Thoi Street, Hoa Hung Ward, Ho Chi Minh City (Bac Hai Residential Area).',
+                'group' => 'footer',
+                'type' => 'textarea',
+                'label' => 'Địa chỉ ở Footer (tiếng Anh, trống => dùng bản tiếng Việt)',
+            ],
+            [
                 'key' => 'footer_phone',
                 'value' => '(028) 38181287 - 081 99499 68',
                 'group' => 'footer',

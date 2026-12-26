@@ -29,6 +29,5 @@ return [
     'logout' => 'Đăng xuất',
     'menu' => 'Menu',
 
-    'footer_address' => 'VP6, Đường Châu Thới, Phường Hòa Hưng, TP.HCM (khu vực Cư xá Bắc Hải).',
     'footer_description' => 'Đồng hành cùng người trẻ Việt Nam trên hành trình chinh phục giáo dục Đức - miễn học phí, chất lượng quốc tế.',
 ];
