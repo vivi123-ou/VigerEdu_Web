@@ -17,6 +17,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
         "laravel/boost": "^2.10",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
@@ -77,6 +78,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "openspout doc XLSX chi o trang quan tri (admin da dang nhap tai file danh muc len); chua co ban 4.x da va, Filament 5 chua ho tro openspout 5.17+. Bo khi Filament cap nhat."
+                }
+            }
         }
     },
     "minimum-stability": "stable",

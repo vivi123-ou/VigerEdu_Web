@@ -1,0 +1,787 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\ContentSettingsPage\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Filament/Pages/ContentSettingsPage.php
+
+		-
+			message: '#^Access to an undefined static property static\(App\\Filament\\Pages\\ContentSettingsPage\)\:\:\$menuKey\.$#'
+			identifier: staticProperty.notFound
+			count: 4
+			path: app/Filament/Pages/ContentSettingsPage.php
+
+		-
+			message: '#^Access to an undefined static property static\(App\\Filament\\Pages\\TabbedTablePage\)\:\:\$menuKey\.$#'
+			identifier: staticProperty.notFound
+			count: 3
+			path: app/Filament/Pages/TabbedTablePage.php
+
+		-
+			message: '#^Method Filament\\Notifications\\Notification\:\:persistent\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Filament/Support/ImportActions.php
+
+		-
+			message: '#^Method App\\Models\\AdminActivity\:\:forSubject\(\) should return Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\AdminActivity\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, static\(App\\Models\\AdminActivity\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/AdminActivity.php
+
+		-
+			message: '#^Unsafe access to private property App\\Models\\Setting\:\:\$overrides through static\:\:\.$#'
+			identifier: staticClassAccess.privateProperty
+			count: 3
+			path: app/Models/Setting.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_active" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Access/Filament/Resources/Roles/Pages/EditRole.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Api/Http/Controllers/ResultController.php
+
+		-
+			message: '#^Parameter \#1 \$result of method App\\Modules\\CrmSync\\Services\\LeadPayload\:\:result\(\) expects array\<string, mixed\>, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Api/Http/Controllers/ResultController.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Api/Http/Middleware/AuthenticateApiClient.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Modules/Api/Models/ApiClient.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Modules/Assessment/Filament/Pages/HollandCodes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pair\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/HollandCodes.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Modules/Assessment/Filament/Pages/MajorsCatalog.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/MajorsCatalog.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\Assessment\\Filament\\Pages\\TestSettings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Modules/Assessment/Filament/Pages/TestSettings.php
+
+		-
+			message: '#^Parameter \#1 \$settings of static method App\\Modules\\Assessment\\Support\\TestConfig\:\:save\(\) expects array\<string, mixed\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/TestSettings.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/TestSettings.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/TestStats.php
+
+		-
+			message: '#^Offset ''customer'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/TestStats.php
+
+		-
+			message: '#^Offset ''page'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/TestStats.php
+
+		-
+			message: '#^Offset ''utm_source'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/TestStats.php
+
+		-
+			message: '#^PHPDoc tag @var for constant App\\Modules\\Assessment\\Filament\\Pages\\TestStats\:\:PERIODS with type array\<string, string\> is not subtype of value array\{7\: ''7 ngày'', 30\: ''30 ngày'', thang\: ''Tháng này'', tat\-ca\: ''Tất cả''\}\.$#'
+			identifier: classConstant.phpDocType
+			count: 1
+			path: app/Modules/Assessment/Filament/Pages/TestStats.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Assessment/Filament/Resources/Questions/Pages/EditQuestion.php
+
+		-
+			message: '#^Method App\\Modules\\Assessment\\Filament\\Resources\\Questions\\QuestionResource\:\:getRecordRouteBindingEloquentQuery\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Modules\\Assessment\\Models\\Question\> but returns Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Assessment/Filament/Resources/Questions/QuestionResource.php
+
+		-
+			message: '#^Cannot call method diffInSeconds\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Assessment/Http/Controllers/QuizController.php
+
+		-
+			message: '#^Method App\\Modules\\Assessment\\Http\\Controllers\\QuizController\:\:pages\(\) should return Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, App\\Modules\\Assessment\\Models\\SessionQuestion\>\> but returns Illuminate\\Support\\Collection\<int, Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Assessment\\Models\\SessionQuestion\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Assessment/Http/Controllers/QuizController.php
+
+		-
+			message: '#^Offset ''customer'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Assessment/Http/Controllers/QuizController.php
+
+		-
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Modules/Assessment/Services/AssessmentService.php
+
+		-
+			message: '#^Offset ''value'' on array\{value\: int, ms\?\: int\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Modules/Assessment/Services/AssessmentService.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$replacements of function array_replace expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Assessment/Services/AssessmentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Assessment/Services/AssessmentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>ms" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Assessment/Services/AssessmentService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Modules/Assessment/Services/MajorMatcher.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>majors" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Assessment/Services/MajorMatcher.php
+
+		-
+			message: '#^Offset ''customer'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Assessment/Support/CustomerReport.php
+
+		-
+			message: '#^Offset ''customer'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Modules/Assessment/Support/CustomerReport.php
+
+		-
+			message: '#^Offset ''groups'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Assessment/Support/CustomerReport.php
+
+		-
+			message: '#^Offset ''order'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Assessment/Support/CustomerReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>skills" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Assessment/Support/CustomerReport.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Assessment/Support/ReportLayout.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>settings" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Assessment/Support/TestConfig.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\CrmSync\\Filament\\Pages\\CrmConnection\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Modules/CrmSync/Filament/Pages/CrmConnection.php
+
+		-
+			message: '#^Expression on left side of \?\? is always null\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Modules/CrmSync/Filament/Pages/CrmConnection.php
+
+		-
+			message: '#^Offset ''contact'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/CrmSync/Filament/Pages/CrmConnection.php
+
+		-
+			message: '#^Parameter \#1 \$array of static method Illuminate\\Support\\Arr\:\:get\(\) expects array\|ArrayAccess, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Modules/CrmSync/Filament/Pages/CrmConnection.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Modules/CrmSync/Filament/Pages/CrmConnection.php
+
+		-
+			message: '#^Parameter \#1 \$payload of static method App\\Modules\\CrmSync\\Services\\LeadPayload\:\:forWire\(\) expects array\<string, mixed\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/CrmSync/Jobs/SendToCrm.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/CrmSync/Services/CrmSync.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Modules\\Tracking\\Models\\TrackingEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Modules/CrmSync/Services/CrmSync.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Modules/CrmSync/Services/LeadPayload.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Modules\\Tracking\\Models\\TrackingEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Modules/CrmSync/Services/LeadPayload.php
+
+		-
+			message: '#^Parameter \#1 \$result of method App\\Modules\\CrmSync\\Services\\LeadPayload\:\:result\(\) expects array\<string, mixed\>, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/CrmSync/Services/LeadPayload.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Modules\\Assessment\\Models\\Response\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Modules/CrmSync/Services/LeadPayload.php
+
+		-
+			message: '#^Method App\\Modules\\Respondent\\Filament\\Pages\\ContactsToCall\:\:contacts\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{name\: string, reportCode\: string, parentPhone\: string\|null, phone\: string\|null, email\: string, roleCode\: string\|null, role\: string\|null, birthYear\: int\|string\|null, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/ContactsToCall.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>options" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/ContactsToCall.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code3\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reliability\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$respondent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Offset ''utm_source'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Parameter \#1 \$session of method App\\Modules\\Respondent\\Services\\ReportForm\:\:values\(\) expects App\\Modules\\Assessment\\Models\\TestSession, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Parameter \#1 \$session of static method App\\Modules\\Respondent\\Support\\InternalReport\:\:code\(\) expects App\\Modules\\Assessment\\Models\\TestSession, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>birth_date" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>full_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/CustomersList.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Modules/Respondent/Filament/Pages/FormFields.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_system" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Modules/Respondent/Filament/Pages/FormFields.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>full_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/InternalReportPage.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/LookupReports.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Modules\\Assessment\\Models\\TestSession\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/LookupReports.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>full_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Respondent/Filament/Pages/LookupReports.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Respondent/Services/OtpService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 2
+			path: app/Modules/Respondent/Services/ReportForm.php
+
+		-
+			message: '#^Offset ''hide_if'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Services/ReportForm.php
+
+		-
+			message: '#^Offset ''label_if'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Services/ReportForm.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Match arm comparison between null and ''Cao'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Match arm comparison between null and ''Trung bình'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''alternates'' on string\|null in empty\(\) does not exist\.$#'
+			identifier: empty.offset
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''code3'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''consistency'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''customer'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''groups'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''groups'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''order'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Offset ''utm_source'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Modules\\Assessment\\Models\\TestSession\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Modules/Respondent/Support/CounselorReport.php
+
+		-
+			message: '#^Cannot call method diff\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Method App\\Modules\\Respondent\\Support\\InternalReport\:\:timeline\(\) should return list\<array\{Illuminate\\Support\\Carbon, string\}\> but returns array\<int, array\{Carbon\\Carbon\|string, string\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''alternates'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''code2'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''code3'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''consistency'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''customer'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''groups'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''groups'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''label'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''majors'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''order'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''profile'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''quality'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''relations'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''schema'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Offset ''utm_source'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Parameter \#1 \$result of static method App\\Modules\\Respondent\\Support\\InternalReport\:\:majors\(\) expects array\<string, mixed\>, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Parameter \#1 \$result of static method App\\Modules\\Respondent\\Support\\InternalReport\:\:summary\(\) expects array\<string, mixed\>, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Respondent/Support/InternalReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Modules/Schools/Filament/Pages/SchoolsCatalog.php
+
+		-
+			message: '#^Property App\\Modules\\Schools\\Services\\ProgramImport\:\:\$majors \(Illuminate\\Support\\Collection\<string, int\>\|null\) does not accept Illuminate\\Database\\Eloquent\\Collection\<string, int\<0, max\>\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Modules/Schools/Services/ProgramImport.php
+
+		-
+			message: '#^Property App\\Modules\\Schools\\Services\\ProgramImport\:\:\$majors \(Illuminate\\Support\\Collection\<string, int\>\|null\) is never assigned Illuminate\\Support\\Collection\<string, int\> so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: app/Modules/Schools/Services/ProgramImport.php
+
+		-
+			message: '#^Property App\\Modules\\Schools\\Services\\ProgramImport\:\:\$schools \(Illuminate\\Support\\Collection\<string, int\>\|null\) does not accept Illuminate\\Database\\Eloquent\\Collection\<string, int\<0, max\>\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Modules/Schools/Services/ProgramImport.php
+
+		-
+			message: '#^Property App\\Modules\\Schools\\Services\\ProgramImport\:\:\$schools \(Illuminate\\Support\\Collection\<string, int\>\|null\) is never assigned Illuminate\\Support\\Collection\<string, int\> so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: app/Modules/Schools/Services/ProgramImport.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Services/ImageUploader.php
+
+		-
+			message: '#^Method App\\Support\\AdminMenu\:\:items\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, non\-empty\-array\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/AdminMenu.php
+
+		-
+			message: '#^Method App\\Support\\AdminMenu\:\:shortcutsFor\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/AdminMenu.php
+
+		-
+			message: '#^Method App\\Support\\ContentPreview\:\:get\(\) never returns array\{target\: string, values\: array\<string, string\>\} so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Support/ContentPreview.php
+
+		-
+			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Support/HistoryReverter.php
+
+		-
+			message: '#^Call to function abort_if\(\) with true and 404 will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Support/HistoryReverter.php
+
+		-
+			message: '#^Offset string\|null on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Support/HistoryReverter.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$replacements of function array_replace expects array, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/HistoryReverter.php
+
+		-
+			message: '#^Parameter \#6 \$after of static method App\\Models\\AdminActivity\:\:record\(\) expects array\<string, mixed\>\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/HistoryReverter.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: app/Support/HistoryReverter.php
+
+		-
+			message: '#^Offset ''enabled'' on array\{id\: string, type\: string, enabled\: bool, data\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Support/IntroBlocks.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Support/IntroBlocks.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Support/SpreadsheetImport.php

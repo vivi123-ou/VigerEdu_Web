@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    # Mức 5: bắt sai kiểu, gọi hàm/thuộc tính không tồn tại, sai số tham số...
+    # Lỗi có sẵn nằm trong phpstan-baseline.neon (sửa dần); CI chỉ chặn lỗi MỚI.
+    level: 5
+    paths:
+        - app/
+        - config/
+        - routes/
+    tmpDir: storage/framework/cache/phpstan
