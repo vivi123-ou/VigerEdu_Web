@@ -179,6 +179,21 @@ class RuleEngine:
 
     # ---------- trả lời ----------
     def reply(self, history: list[dict]) -> Reply:
+        result = self._reply(history)
+        if os.getenv("CHATBOT_SCHOOL_SUGGESTIONS", "0") != "1":
+            # Danh sách trường / bang đang được xây lại => không gợi ý nút tìm trường, hỏi bang / thành phố
+            result.suggestions = [s for s in result.suggestions if not self._is_catalog_query(s)] or [
+                s for s in DEFAULT_SUGGESTIONS if not self._is_catalog_query(s)]
+        return result
+
+    CATALOG_INTENTS = {"school_detail", "region_info", "search", "search_count", "search_empty", "ask_filter"}
+
+    def _is_catalog_query(self, text: str) -> bool:
+        """Bấm nút này thì bot trả lời bằng danh sách trường / thông tin bang ("Trường ở Berlin", "Bang Sachsen thế nào").
+        Thử trả lời chính câu gợi ý: "Dự bị đại học là gì" ra tri thức => giữ."""
+        return self._reply([{"role": "user", "content": text}]).intent in self.CATALOG_INTENTS
+
+    def _reply(self, history: list[dict]) -> Reply:
         raw = history[-1]["content"]
         q = norm(raw)
         q = re.sub(r"[^\w\s@.+-]", " ", q)

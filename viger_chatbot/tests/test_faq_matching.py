@@ -52,3 +52,16 @@ def test_bundled_faq_still_answers_as_before():
     eng = RuleEngine(Catalog.from_excel(), faq=load_faq())
     assert ask(eng, "Học phí ở Đức").intent.startswith("faq:")
     assert ask(eng, "Trường ở Berlin").intent != "fallback"
+
+
+def test_school_and_region_suggestions_are_hidden_until_enabled(monkeypatch):
+    eng = RuleEngine(Catalog.from_excel(), faq=load_faq())
+    catalog_chips = {"Trường ở Berlin", "Trường ở München", "ĐH Ứng dụng ở Sachsen", "Bang Sachsen thế nào",
+                     "Trường công lập ở Bayern", "ĐH Ứng dụng công lập ở Bayern"}
+    for q in ["trường đại học", "Trường ở Berlin", "Học phí ở Đức", "Xin chào", "abc xyz", "chi phí sinh hoạt"]:
+        sugg = ask(eng, q).suggestions
+        assert not catalog_chips & set(sugg), (q, sugg)
+    assert not eng._is_catalog_query("Dự bị đại học là gì")
+
+    monkeypatch.setenv("CHATBOT_SCHOOL_SUGGESTIONS", "1")  # bật lại khi đã có danh sách mới
+    assert "Trường ở Berlin" in ask(eng, "abc xyz").suggestions

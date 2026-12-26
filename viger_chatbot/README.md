@@ -88,6 +88,10 @@ Nhân viên CRM bấm **Tiếp quản** trên trang phiên chat => bot ngừng t
   ngoài giờ, khách xin gặp người thật => bot báo giờ làm việc và xin SĐT ngay, không đưa vào hàng chờ CRM.
   Cấu hình sai định dạng => dùng giờ mặc định (có cảnh báo trong log).
 
+- **Nút gợi ý tìm trường / hỏi bang** ("Trường ở Berlin", "Bang Sachsen thế nào"...): đang **ẩn** vì danh sách trường được xây lại.
+  Bot thử trả lời từng nút gợi ý; nút nào dẫn tới danh sách trường / thông tin bang thì bỏ (áp dụng cho cả nút trong Tri thức Admin).
+  Bật lại: `CHATBOT_SCHOOL_SUGGESTIONS=1` trong `.env` rồi khởi động lại chatbot.
+
 ## Cập nhật dữ liệu bang + trường
 **Cách khuyên dùng:** quản trị viên tải file Excel mới ở **Admin viger_web > Chatbot AI > Dữ liệu bang & trường**.
 Web kiểm tra file (đủ sheet `DM_KHU_VUC`, `DM_TRUONG`, đủ cột, có dữ liệu) rồi mới dùng; có lịch sử để quay lại bản cũ.
