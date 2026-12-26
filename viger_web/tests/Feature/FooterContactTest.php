@@ -39,4 +39,16 @@ class FooterContactTest extends TestCase
 
         $this->assertNull(Setting::where('key', 'footer_phone')->first());
     }
+
+    public function test_footer_shows_email_and_website_and_no_gmail_icon(): void
+    {
+        Setting::set('contact_email', 'tuvan@viger.edu.vn', 'contact');
+        config(['app.url' => 'https://www.viger.edu.vn']);
+        \Illuminate\Support\Facades\URL::forceRootUrl('https://www.viger.edu.vn');
+
+        $this->get('/')->assertOk()
+            ->assertSee('<a href="mailto:tuvan@viger.edu.vn">tuvan@viger.edu.vn</a>', false)
+            ->assertSee('>viger.edu.vn</a>', false)
+            ->assertDontSee('aria-label="Gmail"', false);
+    }
 }

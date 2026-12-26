@@ -8,7 +8,7 @@
   $facebookUrl = \App\Models\Setting::get('social_facebook', 'https://www.facebook.com/duhocVIGER');
   $youtubeUrl = \App\Models\Setting::get('social_youtube', 'https://www.youtube.com/@SPN.Invest');
   $tiktokUrl = \App\Models\Setting::get('social_tiktok', 'https://www.tiktok.com/@spn.invest');
-  $contactEmail = \App\Models\Setting::get('contact_email', 'info@spn.com.vn');
+  $contactEmail = \App\Support\ContactPage::get('contact_email'); // dùng chung với trang Liên hệ
   // Địa chỉ + điện thoại: dùng chung với trang Liên hệ (admin > Trang Liên hệ > Thông tin liên hệ), trống thì ẩn
   try {
     $footAddress = \App\Support\ContactPage::get('contact_address');
@@ -20,6 +20,8 @@
     $footAddress = null;
     $footPhones = '';
   }
+  // Website: tên miền của chính trang (APP_URL), bỏ www.
+  $footWebsite = preg_replace('/^www\./', '', (string) parse_url(url('/'), PHP_URL_HOST));
   $copyright = \App\Models\Setting::get('footer_copyright', 'Copyright © ' . date('Y') . ' VIGER.EDU.VN. All rights reserved.');
 @endphp
 
@@ -71,15 +73,6 @@
           </a>
         @endif
 
-        @if ($contactEmail)
-          <a href="mailto:{{ $contactEmail }}" aria-label="Gmail">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-              <path
-                d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"
-              />
-            </svg>
-          </a>
-        @endif
       </div>
     </div>
 
@@ -92,7 +85,7 @@
         <a href="{{ localized_url('/chuong-trinh-hoc') }}">{{ __('messages.programs') }}</a>
         <a href="{{ localized_url('/blog') }}">{{ __('messages.blog') }}</a>
       </nav>
-      @if (filled($footAddress) || filled($footPhones))
+      @if (filled($footAddress) || filled($footPhones) || filled($contactEmail) || filled($footWebsite))
         <ul class="foot-contact">
           @if (filled($footAddress))
             <li>
@@ -104,6 +97,18 @@
             <li>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
               <span><strong>Tel:</strong> {!! $footPhones !!}</span>
+            </li>
+          @endif
+          @if (filled($contactEmail))
+            <li>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              <span><strong>Email:</strong> <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a></span>
+            </li>
+          @endif
+          @if (filled($footWebsite))
+            <li>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span><strong>Web:</strong> <a href="{{ url('/') }}">{{ $footWebsite }}</a></span>
             </li>
           @endif
         </ul>
