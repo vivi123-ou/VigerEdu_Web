@@ -9,14 +9,17 @@
   $youtubeUrl = \App\Models\Setting::get('social_youtube', 'https://www.youtube.com/@SPN.Invest');
   $tiktokUrl = \App\Models\Setting::get('social_tiktok', 'https://www.tiktok.com/@spn.invest');
   $contactEmail = \App\Models\Setting::get('contact_email', 'info@spn.com.vn');
-  // Địa chỉ + điện thoại của Footer: chỉ lấy từ dữ liệu (admin > Cài đặt, nhóm Footer), trống thì ẩn.
-  // Ngôn ngữ phụ: footer_address_{locale} nếu có, không thì dùng địa chỉ tiếng Việt. Số điện thoại dùng chung.
-  $footAddress = (app()->isLocale(config('app.supported_locales')[0]) ? null : \App\Models\Setting::get('footer_address_'.app()->getLocale()))
-    ?: \App\Models\Setting::get('footer_address');
-  $footPhones = collect(preg_split('/\s+-\s+|[,;\/]/', (string) \App\Models\Setting::get('footer_phone')))
-    ->map(fn ($p) => trim($p))->filter()
-    ->map(fn ($p) => '<a href="tel:'.e(preg_replace('/[^0-9+]/', '', $p)).'">'.e($p).'</a>')
-    ->implode(' - ');
+  // Địa chỉ + điện thoại: dùng chung với trang Liên hệ (admin > Trang Liên hệ > Thông tin liên hệ), trống thì ẩn
+  try {
+    $footAddress = \App\Support\ContactPage::get('contact_address');
+    $footPhones = collect(preg_split('/\s+-\s+|[,;\/]/', (string) \App\Support\ContactPage::get('contact_phone')))
+      ->map(fn ($p) => trim($p))->filter()
+      ->map(fn ($p) => '<a href="tel:'.e(preg_replace('/[^0-9+]/', '', $p)).'">'.e($p).'</a>')
+      ->implode(' - ');
+  } catch (\Throwable) {
+    $footAddress = null;
+    $footPhones = '';
+  }
   $copyright = \App\Models\Setting::get('footer_copyright', 'Copyright © ' . date('Y') . ' VIGER.EDU.VN. All rights reserved.');
 @endphp
 

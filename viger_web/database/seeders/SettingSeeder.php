@@ -56,27 +56,6 @@ class SettingSeeder extends Seeder
                 'label' => 'Đoạn giới thiệu ở Footer',
             ],
             [
-                'key' => 'footer_address',
-                'value' => 'VP6, Đường Châu Thới, Phường Hòa Hưng, TP.HCM (khu vực Cư xá Bắc Hải).',
-                'group' => 'footer',
-                'type' => 'textarea',
-                'label' => 'Địa chỉ ở Footer',
-            ],
-            [
-                'key' => 'footer_address_en',
-                'value' => 'VP6, Chau Thoi Street, Hoa Hung Ward, Ho Chi Minh City (Bac Hai Residential Area).',
-                'group' => 'footer',
-                'type' => 'textarea',
-                'label' => 'Địa chỉ ở Footer (tiếng Anh, trống => dùng bản tiếng Việt)',
-            ],
-            [
-                'key' => 'footer_phone',
-                'value' => '(028) 38181287 - 081 99499 68',
-                'group' => 'footer',
-                'type' => 'text',
-                'label' => 'Số điện thoại ở Footer (nhiều số ngăn cách bằng " - ")',
-            ],
-            [
                 'key' => 'contact_email',
                 'value' => 'info@spn.com.vn',
                 'group' => 'footer',
