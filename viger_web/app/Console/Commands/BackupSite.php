@@ -164,7 +164,8 @@ class BackupSite extends Command
 
         $count = 0;
         foreach ((array) config('backup.upload_dirs', []) as $relative) {
-            $root = base_path($relative);
+            // "storage/..." theo thư mục storage đang dùng (có thể khác base_path/storage)
+            $root = str_starts_with($relative, 'storage/') ? storage_path(substr($relative, 8)) : base_path($relative);
             if (! is_dir($root)) {
                 continue;
             }

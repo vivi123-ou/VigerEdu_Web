@@ -64,6 +64,16 @@ class ContactPage extends SiteContent
     public const DEFAULT_HERO_IMAGE = 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1600&q=80';
 
     /** Chấp nhận cả link embed lẫn nguyên đoạn <iframe ...> dán từ Google Maps; chỉ cho phép https. */
+    /** Các số điện thoại (ngăn cách bằng " - ", dấu phẩy...) thành link tel:, nối bằng " - ". */
+    public static function phoneLinks(?string $phones): string
+    {
+        return collect(preg_split('/\s+-\s+|[,;\/]/', (string) $phones))
+            ->map(fn ($p) => trim($p))
+            ->filter()
+            ->map(fn ($p) => '<a href="tel:'.e(preg_replace('/[^0-9+]/', '', $p)).'">'.e($p).'</a>')
+            ->implode(' - ');
+    }
+
     public static function mapSrc(?string $value): ?string
     {
         $value = trim((string) $value);

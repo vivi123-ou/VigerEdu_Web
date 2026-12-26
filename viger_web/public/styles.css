@@ -1345,3 +1345,24 @@ body:has(#nav-open:checked) { overflow: hidden; }
   color: var(--accent-main);
 }
 .menu-dropdown > a.nav-active .caret path { stroke: var(--accent-main); }
+
+/* Footer: địa chỉ + điện thoại (cột phải, dưới menu) */
+.foot-contact {
+  list-style: none;
+  padding: 1.25rem 0 0;
+  margin: 0;
+  border-top: 1px solid var(--border-light);
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  max-width: 460px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  text-align: left;
+}
+.foot-contact li { display: grid; grid-template-columns: 18px 1fr; column-gap: 0.65rem; align-items: start; }
+.foot-contact svg { margin-top: 0.2rem; color: var(--accent-main); }
+.foot-contact strong { color: var(--text-primary); font-weight: 600; }
+.foot-contact a { color: inherit; white-space: nowrap; }
+.foot-contact a:hover { color: var(--accent-main); }

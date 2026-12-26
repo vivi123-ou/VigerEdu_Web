@@ -11,9 +11,15 @@ class BackupSiteTest extends TestCase
 
     private string $db;
 
+    private string $storage;
+
     protected function setUp(): void
     {
         parent::setUp();
+        // Thư mục storage tạm: test không bao giờ đụng tới bản sao lưu thật trong storage/app/backups
+        $this->storage = sys_get_temp_dir().'/viger-backup-test-'.uniqid();
+        @mkdir($this->storage.'/framework', 0777, true);
+        $this->app->useStoragePath($this->storage);
         $this->dir = storage_path('app/backups');
         $this->db = storage_path('framework/testing-backup.sqlite');
         file_put_contents($this->db, 'SQLite format 3 test');
@@ -29,12 +35,13 @@ class BackupSiteTest extends TestCase
     {
         $this->cleanBackups();
         @unlink($this->db);
+        \Illuminate\Support\Facades\File::deleteDirectory($this->storage);
         parent::tearDown();
     }
 
     private function cleanBackups(): void
     {
-        foreach (glob(storage_path('app/backups').'/viger-*') ?: [] as $file) {
+        foreach (glob($this->dir.'/viger-*') ?: [] as $file) {
             @unlink($file);
         }
     }

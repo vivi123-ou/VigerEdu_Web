@@ -9,6 +9,15 @@
   $youtubeUrl = \App\Models\Setting::get('social_youtube', 'https://www.youtube.com/@SPN.Invest');
   $tiktokUrl = \App\Models\Setting::get('social_tiktok', 'https://www.tiktok.com/@spn.invest');
   $contactEmail = \App\Models\Setting::get('contact_email', 'info@spn.com.vn');
+  // Địa chỉ + điện thoại của Footer (admin > Cài đặt, nhóm Footer: footer_address, footer_phone).
+  // Tiếng Anh: địa chỉ lấy từ resources/lang (như đoạn giới thiệu), số điện thoại dùng chung.
+  $footAddress = app()->isLocale(config('app.supported_locales')[0])
+    ? \App\Models\Setting::get('footer_address', __('messages.footer_address'))
+    : __('messages.footer_address');
+  $footPhones = collect(preg_split('/\s+-\s+|[,;\/]/', (string) \App\Models\Setting::get('footer_phone', '(028) 38181287 - 081 99499 68')))
+    ->map(fn ($p) => trim($p))->filter()
+    ->map(fn ($p) => '<a href="tel:'.e(preg_replace('/[^0-9+]/', '', $p)).'">'.e($p).'</a>')
+    ->implode(' - ');
   $copyright = \App\Models\Setting::get('footer_copyright', 'Copyright © ' . date('Y') . ' VIGER.EDU.VN. All rights reserved.');
 @endphp
 
@@ -81,6 +90,22 @@
         <a href="{{ localized_url('/chuong-trinh-hoc') }}">{{ __('messages.programs') }}</a>
         <a href="{{ localized_url('/blog') }}">{{ __('messages.blog') }}</a>
       </nav>
+      @if (filled($footAddress) || filled($footPhones))
+        <ul class="foot-contact">
+          @if (filled($footAddress))
+            <li>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span><strong>{{ __('contact.address') }}:</strong> {!! nl2br(e($footAddress), false) !!}</span>
+            </li>
+          @endif
+          @if (filled($footPhones))
+            <li>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span><strong>Tel:</strong> {!! $footPhones !!}</span>
+            </li>
+          @endif
+        </ul>
+      @endif
     </div>
 
     <div class="foot-copy animate-hidden delay-200">

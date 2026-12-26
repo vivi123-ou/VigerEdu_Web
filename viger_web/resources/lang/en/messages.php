@@ -29,5 +29,6 @@ return [
     'logout' => 'Log out',
     'menu' => 'Menu',
 
+    'footer_address' => 'VP6, Chau Thoi Street, Hoa Hung Ward, Ho Chi Minh City (Bac Hai Residential Area).',
     'footer_description' => 'Supporting young Vietnamese on their journey to German education - tuition-free, world-class quality.',
 ];
